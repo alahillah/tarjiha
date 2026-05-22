@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, ScrollView, View } from 'react-native';
+import { ActivityIndicator, Image, ScrollView, View } from 'react-native';
 import { Link, Stack as NavStack, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useUnistyles } from 'react-native-unistyles';
@@ -88,7 +88,17 @@ export default function MosqueDetailScreen() {
           <Text variant="bodyMuted">Not found.</Text>
         ) : (
           <Stack gap="md">
-            <Text variant="displayMd">{title}</Text>
+            {mosque.banner_url ? (
+              <Image source={{ uri: mosque.banner_url }}
+                style={{ width: '100%', aspectRatio: 16 / 9, borderRadius: theme.radii.md }} />
+            ) : null}
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.md }}>
+              {mosque.logo_url ? (
+                <Image source={{ uri: mosque.logo_url }}
+                  style={{ width: 56, height: 56, borderRadius: theme.radii.md }} />
+              ) : null}
+              <Text variant="displayMd" style={{ flex: 1 }}>{title}</Text>
+            </View>
             <Card>
               <Stack gap="sm">
                 {mosque.address ? <Text>{mosque.address}</Text> : null}

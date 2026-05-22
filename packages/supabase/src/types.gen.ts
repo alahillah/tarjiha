@@ -586,6 +586,7 @@ export type Database = {
           accent_color: string | null
           address: string | null
           asr_school: Database["public"]["Enums"]["asr_school"]
+          banner_url: string | null
           calc_method: Database["public"]["Enums"]["calc_method"]
           city: string | null
           claim_status: Database["public"]["Enums"]["claim_status"]
@@ -601,6 +602,7 @@ export type Database = {
           isha_angle: number | null
           isha_interval: number | null
           location: unknown
+          logo_url: string | null
           name: Json
           plan_tier: Database["public"]["Enums"]["plan_tier"]
           primary_photo_id: string | null
@@ -613,6 +615,7 @@ export type Database = {
           accent_color?: string | null
           address?: string | null
           asr_school?: Database["public"]["Enums"]["asr_school"]
+          banner_url?: string | null
           calc_method?: Database["public"]["Enums"]["calc_method"]
           city?: string | null
           claim_status?: Database["public"]["Enums"]["claim_status"]
@@ -628,6 +631,7 @@ export type Database = {
           isha_angle?: number | null
           isha_interval?: number | null
           location: unknown
+          logo_url?: string | null
           name: Json
           plan_tier?: Database["public"]["Enums"]["plan_tier"]
           primary_photo_id?: string | null
@@ -640,6 +644,7 @@ export type Database = {
           accent_color?: string | null
           address?: string | null
           asr_school?: Database["public"]["Enums"]["asr_school"]
+          banner_url?: string | null
           calc_method?: Database["public"]["Enums"]["calc_method"]
           city?: string | null
           claim_status?: Database["public"]["Enums"]["claim_status"]
@@ -655,6 +660,7 @@ export type Database = {
           isha_angle?: number | null
           isha_interval?: number | null
           location?: unknown
+          logo_url?: string | null
           name?: Json
           plan_tier?: Database["public"]["Enums"]["plan_tier"]
           primary_photo_id?: string | null
@@ -983,8 +989,10 @@ export type Database = {
       get_mosque_detail: {
         Args: { p_id: string }
         Returns: {
+          accent_color: string
           address: string
           asr_school: Database["public"]["Enums"]["asr_school"]
+          banner_url: string
           calc_method: Database["public"]["Enums"]["calc_method"]
           city: string
           claim_status: Database["public"]["Enums"]["claim_status"]
@@ -999,6 +1007,7 @@ export type Database = {
           isha_angle: number
           lat: number
           lng: number
+          logo_url: string
           name: Json
           plan_tier: Database["public"]["Enums"]["plan_tier"]
           primary_photo_id: string
@@ -1332,6 +1341,18 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      update_mosque_branding: {
+        Args: {
+          p_accent_color?: string
+          p_banner_url?: string
+          p_clear_accent?: boolean
+          p_clear_banner?: boolean
+          p_clear_logo?: boolean
+          p_logo_url?: string
+          p_mosque: string
+        }
+        Returns: undefined
       }
       update_team_role: {
         Args: {

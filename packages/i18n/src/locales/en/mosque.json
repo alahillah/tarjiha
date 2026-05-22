@@ -364,5 +364,22 @@
       "all_members": "All members",
       "admins": "Admins only"
     }
+  },
+  "branding": {
+    "title": "Branding",
+    "banner": "Banner image",
+    "bannerHint": "Shown at the top of your mosque page (16:9).",
+    "noBanner": "No banner yet",
+    "logo": "Logo",
+    "logoHint": "Square image used in lists and headers.",
+    "noLogo": "No logo",
+    "accent": "Accent color",
+    "accentHint": "Pick a preset or enter a #RRGGBB hex code.",
+    "upload": "Upload",
+    "remove": "Remove",
+    "save": "Save",
+    "invalidHex": "Use a #RRGGBB hex color.",
+    "permissionDenied": "Photo library permission denied.",
+    "forbidden": "You don't have permission to edit branding."
   }
 }
