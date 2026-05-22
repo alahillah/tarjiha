@@ -1,112 +1,226 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import { useCallback, useEffect, useState } from 'react';
+import { ActivityIndicator, Alert, FlatList, Platform, Pressable, View } from 'react-native';
+import { Link } from 'expo-router';
+import * as Location from 'expo-location';
+import { useTranslation } from 'react-i18next';
+import { useUnistyles } from 'react-native-unistyles';
 
-import { Collapsible } from '@/components/ui/collapsible';
-import { ExternalLink } from '@/components/external-link';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { IconSymbol } from '@/components/ui/icon-symbol';
-import { Fonts } from '@/constants/theme';
+import { Box, Button, Card, Stack, Text } from '@tarjiha/ui';
 
-export default function TabTwoScreen() {
+import { fetchNearbyMosques, pickLocalizedName, type NearbyMosque } from '@/lib/mosques';
+
+type Coords = { lat: number; lng: number };
+
+const DEFAULT_RADIUS_M = 10_000;
+
+function formatDistance(m: number, t: (key: string, opts: Record<string, unknown>) => string): string {
+  if (m < 1000) return t('nearby.distanceM', { m: Math.round(m) });
+  return t('nearby.distanceKm', { km: (m / 1000).toFixed(1) });
+}
+
+function PlanBadge({ tier }: { tier: NearbyMosque['plan_tier'] }) {
+  const { theme } = useUnistyles();
+  const { t } = useTranslation('mosque');
+  if (tier === 'free') return null;
+  const label = tier === 'pro' ? t('nearby.pro') : t('nearby.custom');
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#D0D0D0', dark: '#353636' }}
-      headerImage={
-        <IconSymbol
-          size={310}
-          color="#808080"
-          name="chevron.left.forwardslash.chevron.right"
-          style={styles.headerImage}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText
-          type="title"
-          style={{
-            fontFamily: Fonts.rounded,
-          }}>
-          Explore
-        </ThemedText>
-      </ThemedView>
-      <ThemedText>This app includes example code to help you get started.</ThemedText>
-      <Collapsible title="File-based routing">
-        <ThemedText>
-          This app has two screens:{' '}
-          <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> and{' '}
-          <ThemedText type="defaultSemiBold">app/(tabs)/explore.tsx</ThemedText>
-        </ThemedText>
-        <ThemedText>
-          The layout file in <ThemedText type="defaultSemiBold">app/(tabs)/_layout.tsx</ThemedText>{' '}
-          sets up the tab navigator.
-        </ThemedText>
-        <ExternalLink href="https://docs.expo.dev/router/introduction">
-          <ThemedText type="link">Learn more</ThemedText>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Android, iOS, and web support">
-        <ThemedText>
-          You can open this project on Android, iOS, and the web. To open the web version, press{' '}
-          <ThemedText type="defaultSemiBold">w</ThemedText> in the terminal running this project.
-        </ThemedText>
-      </Collapsible>
-      <Collapsible title="Images">
-        <ThemedText>
-          For static images, you can use the <ThemedText type="defaultSemiBold">@2x</ThemedText> and{' '}
-          <ThemedText type="defaultSemiBold">@3x</ThemedText> suffixes to provide files for
-          different screen densities
-        </ThemedText>
-        <Image
-          source={require('@/assets/images/react-logo.png')}
-          style={{ width: 100, height: 100, alignSelf: 'center' }}
-        />
-        <ExternalLink href="https://reactnative.dev/docs/images">
-          <ThemedText type="link">Learn more</ThemedText>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Light and dark mode components">
-        <ThemedText>
-          This template has light and dark mode support. The{' '}
-          <ThemedText type="defaultSemiBold">useColorScheme()</ThemedText> hook lets you inspect
-          what the user&apos;s current color scheme is, and so you can adjust UI colors accordingly.
-        </ThemedText>
-        <ExternalLink href="https://docs.expo.dev/develop/user-interface/color-themes/">
-          <ThemedText type="link">Learn more</ThemedText>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Animations">
-        <ThemedText>
-          This template includes an example of an animated component. The{' '}
-          <ThemedText type="defaultSemiBold">components/HelloWave.tsx</ThemedText> component uses
-          the powerful{' '}
-          <ThemedText type="defaultSemiBold" style={{ fontFamily: Fonts.mono }}>
-            react-native-reanimated
-          </ThemedText>{' '}
-          library to create a waving hand animation.
-        </ThemedText>
-        {Platform.select({
-          ios: (
-            <ThemedText>
-              The <ThemedText type="defaultSemiBold">components/ParallaxScrollView.tsx</ThemedText>{' '}
-              component provides a parallax effect for the header image.
-            </ThemedText>
-          ),
-        })}
-      </Collapsible>
-    </ParallaxScrollView>
+    <View
+      style={{
+        paddingHorizontal: 8,
+        paddingVertical: 2,
+        borderRadius: 999,
+        backgroundColor: theme.colors.brand,
+      }}
+    >
+      <Text variant="caption" style={{ color: theme.colors.textOnBrand }}>
+        {label}
+      </Text>
+    </View>
   );
 }
 
-const styles = StyleSheet.create({
-  headerImage: {
-    color: '#808080',
-    bottom: -90,
-    left: -35,
-    position: 'absolute',
-  },
-  titleContainer: {
-    flexDirection: 'row',
-    gap: 8,
-  },
-});
+function VerifiedBadge({ status }: { status: NearbyMosque['claim_status'] }) {
+  const { theme } = useUnistyles();
+  const { t } = useTranslation('mosque');
+  if (status !== 'verified') return null;
+  return (
+    <View
+      style={{
+        paddingHorizontal: 8,
+        paddingVertical: 2,
+        borderRadius: 999,
+        borderWidth: 1,
+        borderColor: theme.colors.brand,
+      }}
+    >
+      <Text variant="caption" color="brand">
+        {t('nearby.verified')}
+      </Text>
+    </View>
+  );
+}
+
+export default function DiscoverScreen() {
+  const { t, i18n } = useTranslation('mosque');
+  const { theme } = useUnistyles();
+
+  const [coords, setCoords] = useState<Coords | null>(null);
+  const [locating, setLocating] = useState(false);
+  const [permissionDenied, setPermissionDenied] = useState(false);
+  const [mosques, setMosques] = useState<NearbyMosque[] | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const requestLocation = useCallback(async () => {
+    setLocating(true);
+    setError(null);
+    try {
+      const { status } = await Location.requestForegroundPermissionsAsync();
+      if (status !== 'granted') {
+        setPermissionDenied(true);
+        return;
+      }
+      setPermissionDenied(false);
+      const pos = await Location.getCurrentPositionAsync({
+        accuracy: Location.Accuracy.Balanced,
+      });
+      setCoords({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+    } catch (e) {
+      console.warn('location error', e);
+      setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setLocating(false);
+    }
+  }, []);
+
+  const load = useCallback(
+    async (c: Coords) => {
+      setLoading(true);
+      setError(null);
+      try {
+        const rows = await fetchNearbyMosques({
+          lat: c.lat,
+          lng: c.lng,
+          radiusM: DEFAULT_RADIUS_M,
+          limit: 50,
+        });
+        setMosques(rows);
+      } catch (e) {
+        console.warn('nearby load error', e);
+        setError(e instanceof Error ? e.message : String(e));
+        if (Platform.OS !== 'web') {
+          Alert.alert(t('nearby.error'));
+        }
+      } finally {
+        setLoading(false);
+      }
+    },
+    [t]
+  );
+
+  useEffect(() => {
+    void requestLocation();
+  }, [requestLocation]);
+
+  useEffect(() => {
+    if (coords) void load(coords);
+  }, [coords, load]);
+
+  const renderHeader = () => (
+    <Box padding="xl" gap="md">
+      <Stack gap="xs">
+        <Text variant="displayMd">{t('nearby.title')}</Text>
+        <Text variant="bodyMuted">{t('nearby.subtitle')}</Text>
+      </Stack>
+      <View style={{ flexDirection: 'row', gap: theme.spacing.sm, flexWrap: 'wrap' }}>
+        <Button
+          label={locating ? t('nearby.locating') : t('nearby.useMyLocation')}
+          variant="secondary"
+          onPress={requestLocation}
+          disabled={locating}
+        />
+        <Button
+          label={t('nearby.refresh')}
+          variant="ghost"
+          onPress={() => coords && load(coords)}
+          disabled={!coords || loading}
+        />
+      </View>
+      {permissionDenied ? (
+        <Text variant="bodyMuted" color="danger">
+          {t('nearby.permissionDenied')}
+        </Text>
+      ) : null}
+      {error && !loading ? (
+        <Text variant="bodyMuted" color="danger">
+          {error}
+        </Text>
+      ) : null}
+    </Box>
+  );
+
+  const renderItem = ({ item }: { item: NearbyMosque }) => {
+    const name = pickLocalizedName(item.name, i18n.language) || '—';
+    const subtitleParts = [item.city, item.country_code].filter(Boolean) as string[];
+    return (
+      <Link href={{ pathname: '/mosque/[id]', params: { id: item.id } }} asChild>
+        <Pressable>
+          <Box paddingX="xl" paddingY="sm">
+            <Card>
+              <Stack gap="sm">
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: theme.spacing.sm }}>
+                  <Text variant="headingMd" style={{ flex: 1 }}>
+                    {name}
+                  </Text>
+                  <Text variant="bodyMuted">{formatDistance(item.distance_m, t)}</Text>
+                </View>
+                {subtitleParts.length > 0 ? (
+                  <Text variant="bodyMuted">{subtitleParts.join(' · ')}</Text>
+                ) : null}
+                <View style={{ flexDirection: 'row', gap: theme.spacing.xs }}>
+                  <VerifiedBadge status={item.claim_status} />
+                  <PlanBadge tier={item.plan_tier} />
+                </View>
+              </Stack>
+            </Card>
+          </Box>
+        </Pressable>
+      </Link>
+    );
+  };
+
+  const renderEmpty = () => {
+    if (loading || locating || !coords) return null;
+    return (
+      <Box padding="xl" gap="md">
+        <Text variant="bodyMuted">
+          {t('nearby.empty', { km: Math.round(DEFAULT_RADIUS_M / 1000) })}
+        </Text>
+        <Text variant="bodyMuted">{t('nearby.emptyHint')}</Text>
+        <Link href="/add-mosque" asChild>
+          <Button label={t('nearby.addCta')} />
+        </Link>
+      </Box>
+    );
+  };
+
+  return (
+    <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
+      <FlatList
+        data={mosques ?? []}
+        keyExtractor={(m) => m.id}
+        renderItem={renderItem}
+        ListHeaderComponent={renderHeader}
+        ListEmptyComponent={renderEmpty}
+        ListFooterComponent={
+          loading ? (
+            <Box padding="xl">
+              <ActivityIndicator color={theme.colors.brand} />
+            </Box>
+          ) : null
+        }
+        contentContainerStyle={{ paddingTop: 64, paddingBottom: 64 }}
+      />
+    </View>
+  );
+}

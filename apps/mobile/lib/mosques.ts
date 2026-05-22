@@ -126,6 +126,40 @@ async function readFileAsArrayBuffer(uri: string): Promise<ArrayBuffer> {
   return await file.arrayBuffer();
 }
 
+export type NearbyMosque =
+  Database['public']['Functions']['nearby_mosques']['Returns'][number];
+
+export async function fetchNearbyMosques(opts: {
+  lat: number;
+  lng: number;
+  radiusM?: number;
+  limit?: number;
+}): Promise<NearbyMosque[]> {
+  const { data, error } = await supabase.rpc('nearby_mosques', {
+    p_lat: opts.lat,
+    p_lng: opts.lng,
+    p_radius_m: opts.radiusM ?? 10_000,
+    p_limit: opts.limit ?? 50,
+  });
+  if (error) throw error;
+  return data ?? [];
+}
+
+export function pickLocalizedName(
+  name: NearbyMosque['name'],
+  locale: string
+): string {
+  if (!name || typeof name !== 'object' || Array.isArray(name)) return '';
+  const dict = name as Record<string, string>;
+  return dict[locale] ?? dict.en ?? dict.ar ?? dict.ur ?? Object.values(dict)[0] ?? '';
+}
+
+export function getPhotoPublicUrl(storagePath: string | null | undefined): string | null {
+  if (!storagePath) return null;
+  const { data } = supabase.storage.from('mosque-photos').getPublicUrl(storagePath);
+  return data.publicUrl ?? null;
+}
+
 export async function setPrimaryPhoto(mosqueId: string, photoId: string): Promise<void> {
   const { error } = await supabase
     .from('mosques')

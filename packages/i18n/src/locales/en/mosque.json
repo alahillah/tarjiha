@@ -45,5 +45,23 @@
       "nameRequired": "Please enter at least the English name.",
       "timezoneRequired": "Timezone is required."
     }
+  },
+  "nearby": {
+    "title": "Nearby mosques",
+    "subtitle": "Mosques close to your current location",
+    "empty": "No mosques found within {{km}} km.",
+    "emptyHint": "Be the first to add one!",
+    "addCta": "Add a mosque",
+    "refresh": "Refresh",
+    "useMyLocation": "Use my location",
+    "locating": "Finding your location…",
+    "loading": "Loading nearby mosques…",
+    "permissionDenied": "Location permission denied. Enable it in Settings to discover mosques near you.",
+    "error": "Could not load nearby mosques.",
+    "distanceKm": "{{km}} km away",
+    "distanceM": "{{m}} m away",
+    "verified": "Verified",
+    "pro": "Pro",
+    "custom": "Custom"
   }
 }
