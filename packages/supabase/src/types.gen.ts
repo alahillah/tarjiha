@@ -329,6 +329,53 @@ export type Database = {
           },
         ]
       }
+      mosque_invites: {
+        Row: {
+          accepted_at: string | null
+          accepted_by: string | null
+          email: string
+          expires_at: string
+          id: string
+          invited_at: string
+          invited_by: string | null
+          mosque_id: string
+          revoked_at: string | null
+          role: Database["public"]["Enums"]["mosque_role"]
+        }
+        Insert: {
+          accepted_at?: string | null
+          accepted_by?: string | null
+          email: string
+          expires_at?: string
+          id?: string
+          invited_at?: string
+          invited_by?: string | null
+          mosque_id: string
+          revoked_at?: string | null
+          role: Database["public"]["Enums"]["mosque_role"]
+        }
+        Update: {
+          accepted_at?: string | null
+          accepted_by?: string | null
+          email?: string
+          expires_at?: string
+          id?: string
+          invited_at?: string
+          invited_by?: string | null
+          mosque_id?: string
+          revoked_at?: string | null
+          role?: Database["public"]["Enums"]["mosque_role"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mosque_invites_mosque_id_fkey"
+            columns: ["mosque_id"]
+            isOneToOne: false
+            referencedRelation: "mosques"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       mosque_members: {
         Row: {
           joined_at: string
@@ -690,6 +737,24 @@ export type Database = {
     Functions: {
       _claim_code_hash: { Args: { p_code: string }; Returns: string }
       _require_staff: { Args: never; Returns: undefined }
+      accept_team_invite: {
+        Args: { p_invite: string }
+        Returns: {
+          accepted_at: string | null
+          created_at: string
+          invited_at: string
+          invited_by: string | null
+          mosque_id: string
+          role: Database["public"]["Enums"]["mosque_role"]
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "mosque_admins"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       audit: {
         Args: {
           p_action: string
@@ -735,11 +800,57 @@ export type Database = {
         Args: { p_mosque: string; p_perm: string; p_user: string }
         Returns: boolean
       }
+      invite_team_member: {
+        Args: {
+          p_email: string
+          p_mosque: string
+          p_role: Database["public"]["Enums"]["mosque_role"]
+        }
+        Returns: {
+          accepted_at: string | null
+          accepted_by: string | null
+          email: string
+          expires_at: string
+          id: string
+          invited_at: string
+          invited_by: string | null
+          mosque_id: string
+          revoked_at: string | null
+          role: Database["public"]["Enums"]["mosque_role"]
+        }
+        SetofOptions: {
+          from: "*"
+          to: "mosque_invites"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       is_mosque_admin: {
         Args: { p_mosque: string; p_user: string }
         Returns: boolean
       }
       is_staff: { Args: { p_user: string }; Returns: boolean }
+      list_mosque_invites: {
+        Args: { p_mosque: string }
+        Returns: {
+          accepted_at: string | null
+          accepted_by: string | null
+          email: string
+          expires_at: string
+          id: string
+          invited_at: string
+          invited_by: string | null
+          mosque_id: string
+          revoked_at: string | null
+          role: Database["public"]["Enums"]["mosque_role"]
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "mosque_invites"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       list_mosque_team: {
         Args: { p_mosque: string }
         Returns: {
@@ -749,6 +860,17 @@ export type Database = {
           invited_by: string
           role: Database["public"]["Enums"]["mosque_role"]
           user_id: string
+        }[]
+      }
+      list_my_team_invites: {
+        Args: never
+        Returns: {
+          expires_at: string
+          id: string
+          invited_at: string
+          mosque_id: string
+          mosque_name: string
+          role: Database["public"]["Enums"]["mosque_role"]
         }[]
       }
       my_mosque_permissions: {
@@ -778,6 +900,11 @@ export type Database = {
           primary_photo_id: string
         }[]
       }
+      remove_team_member: {
+        Args: { p_mosque: string; p_user: string }
+        Returns: undefined
+      }
+      revoke_team_invite: { Args: { p_invite: string }; Returns: undefined }
       role_permissions: {
         Args: { p_role: Database["public"]["Enums"]["mosque_role"] }
         Returns: string[]
@@ -855,6 +982,28 @@ export type Database = {
           p_user_lng: number
         }
         Returns: string
+      }
+      update_team_role: {
+        Args: {
+          p_mosque: string
+          p_role: Database["public"]["Enums"]["mosque_role"]
+          p_user: string
+        }
+        Returns: {
+          accepted_at: string | null
+          created_at: string
+          invited_at: string
+          invited_by: string | null
+          mosque_id: string
+          role: Database["public"]["Enums"]["mosque_role"]
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "mosque_admins"
+          isOneToOne: true
+          isSetofReturn: false
+        }
       }
     }
     Enums: {

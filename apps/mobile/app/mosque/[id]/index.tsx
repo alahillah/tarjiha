@@ -144,6 +144,12 @@ export default function MosqueDetailScreen() {
                 >
                   <Button label={t('claim.generateCode.title')} variant="secondary" />
                 </Link>
+                <Link
+                  href={{ pathname: '/mosque/[id]/team', params: { id: mosque.id } }}
+                  asChild
+                >
+                  <Button label={t('team.title')} variant="secondary" />
+                </Link>
               </Stack>
             ) : null}
             <MembershipCard mosqueId={mosque.id} />

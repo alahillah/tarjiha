@@ -8,12 +8,14 @@ import { Box, Button, Stack, Text } from '@tarjiha/ui';
 
 import { supabase } from '@/lib/supabase';
 import { isStaff } from '@/lib/staff';
+import { listMyTeamInvites } from '@/lib/permissions';
 
 export default function HomeScreen() {
   const { t } = useTranslation('mosque');
   const { t: tStaff } = useTranslation('staff');
   const { theme } = useUnistyles();
   const [staff, setStaff] = useState(false);
+  const [inviteCount, setInviteCount] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -21,8 +23,14 @@ export default function HomeScreen() {
       const { data: auth } = await supabase.auth.getUser();
       if (!auth.user) return;
       try {
-        const ok = await isStaff(auth.user.id);
-        if (!cancelled) setStaff(ok);
+        const [ok, invites] = await Promise.all([
+          isStaff(auth.user.id),
+          listMyTeamInvites().catch(() => []),
+        ]);
+        if (!cancelled) {
+          setStaff(ok);
+          setInviteCount(invites.length);
+        }
       } catch {
         /* ignore */
       }
@@ -43,6 +51,15 @@ export default function HomeScreen() {
         <Link href="/add-mosque" asChild>
           <Button label={t('add.title')} size="lg" fullWidth />
         </Link>
+        {inviteCount > 0 ? (
+          <Link href="/invites" asChild>
+            <Button
+              label={`${t('team.myInvites')} (${inviteCount})`}
+              variant="secondary"
+              fullWidth
+            />
+          </Link>
+        ) : null}
         {staff ? (
           <Link href="/staff" asChild>
             <Button label={tStaff('title')} variant="secondary" fullWidth />

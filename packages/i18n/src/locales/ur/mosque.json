@@ -266,5 +266,37 @@
         "done": "ہو گیا"
       }
     }
+  },
+  "team": {
+    "title": "ٹیم",
+    "subtitle": "اس مسجد کا انتظام کرنے والوں کو منظم کریں۔",
+    "members": "اراکین",
+    "pendingInvites": "زیرِ التواء دعوتیں",
+    "noMembers": "ابھی کوئی رکن نہیں۔",
+    "noInvites": "کوئی زیرِ التواء دعوت نہیں۔",
+    "pending": "قبولیت کے منتظر",
+    "invite": "دعوت دیں",
+    "inviteEmail": "ای میل ایڈریس",
+    "inviteRole": "کردار",
+    "send": "دعوت بھیجیں",
+    "sending": "بھیجا جا رہا ہے…",
+    "revoke": "منسوخ کریں",
+    "remove": "نکالیں",
+    "removeConfirm": "اس رکن کو نکالیں؟",
+    "changeRole": "کردار تبدیل کریں",
+    "save": "محفوظ کریں",
+    "accept": "قبول کریں",
+    "decline": "مسترد کریں",
+    "myInvites": "میری دعوتیں",
+    "noMyInvites": "کوئی دعوت نہیں۔",
+    "permissionDenied": "آپ کو ٹیم منظم کرنے کی اجازت نہیں۔",
+    "error": "کچھ غلط ہو گیا۔",
+    "roles": {
+      "owner": "مالک",
+      "admin": "ایڈمن",
+      "moderator": "ماڈریٹر",
+      "muezzin": "مؤذن",
+      "content_editor": "مواد مدیر"
+    }
   }
 }

@@ -266,5 +266,37 @@
         "done": "تم"
       }
     }
+  },
+  "team": {
+    "title": "الفريق",
+    "subtitle": "إدارة من يمكنه إدارة هذا المسجد.",
+    "members": "الأعضاء",
+    "pendingInvites": "الدعوات المعلّقة",
+    "noMembers": "لا يوجد أعضاء بعد.",
+    "noInvites": "لا توجد دعوات معلّقة.",
+    "pending": "بانتظار القبول",
+    "invite": "دعوة",
+    "inviteEmail": "البريد الإلكتروني",
+    "inviteRole": "الدور",
+    "send": "إرسال الدعوة",
+    "sending": "جارٍ…",
+    "revoke": "إلغاء",
+    "remove": "إزالة",
+    "removeConfirm": "إزالة هذا العضو؟",
+    "changeRole": "تغيير الدور",
+    "save": "حفظ",
+    "accept": "قبول",
+    "decline": "رفض",
+    "myInvites": "دعواتي",
+    "noMyInvites": "لا توجد دعوات.",
+    "permissionDenied": "ليس لديك صلاحية لإدارة الفريق.",
+    "error": "حدث خطأ.",
+    "roles": {
+      "owner": "المالك",
+      "admin": "مسؤول",
+      "moderator": "مشرف",
+      "muezzin": "مؤذّن",
+      "content_editor": "محرّر المحتوى"
+    }
   }
 }

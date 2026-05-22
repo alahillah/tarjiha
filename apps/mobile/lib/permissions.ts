@@ -64,3 +64,69 @@ export async function listMosqueTeam(mosqueId: string): Promise<TeamMember[]> {
   if (error) throw error;
   return data ?? [];
 }
+
+export type MosqueInvite =
+  Database['public']['Functions']['list_mosque_invites']['Returns'][number];
+export type MyInvite =
+  Database['public']['Functions']['list_my_team_invites']['Returns'][number];
+
+export async function listMosqueInvites(mosqueId: string): Promise<MosqueInvite[]> {
+  const { data, error } = await supabase.rpc('list_mosque_invites', {
+    p_mosque: mosqueId,
+  });
+  if (error) throw error;
+  return data ?? [];
+}
+
+export async function listMyTeamInvites(): Promise<MyInvite[]> {
+  const { data, error } = await supabase.rpc('list_my_team_invites');
+  if (error) throw error;
+  return data ?? [];
+}
+
+export async function inviteTeamMember(
+  mosqueId: string,
+  email: string,
+  role: MosqueRole,
+): Promise<void> {
+  const { error } = await supabase.rpc('invite_team_member', {
+    p_mosque: mosqueId,
+    p_email: email,
+    p_role: role,
+  });
+  if (error) throw error;
+}
+
+export async function revokeTeamInvite(inviteId: string): Promise<void> {
+  const { error } = await supabase.rpc('revoke_team_invite', { p_invite: inviteId });
+  if (error) throw error;
+}
+
+export async function acceptTeamInvite(inviteId: string): Promise<void> {
+  const { error } = await supabase.rpc('accept_team_invite', { p_invite: inviteId });
+  if (error) throw error;
+}
+
+export async function updateTeamRole(
+  mosqueId: string,
+  userId: string,
+  role: MosqueRole,
+): Promise<void> {
+  const { error } = await supabase.rpc('update_team_role', {
+    p_mosque: mosqueId,
+    p_user: userId,
+    p_role: role,
+  });
+  if (error) throw error;
+}
+
+export async function removeTeamMember(
+  mosqueId: string,
+  userId: string,
+): Promise<void> {
+  const { error } = await supabase.rpc('remove_team_member', {
+    p_mosque: mosqueId,
+    p_user: userId,
+  });
+  if (error) throw error;
+}

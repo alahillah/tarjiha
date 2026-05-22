@@ -266,5 +266,37 @@
         "done": "Done"
       }
     }
+  },
+  "team": {
+    "title": "Team",
+    "subtitle": "Manage who can administrate this mosque.",
+    "members": "Members",
+    "pendingInvites": "Pending invites",
+    "noMembers": "No team members yet.",
+    "noInvites": "No pending invites.",
+    "pending": "Pending acceptance",
+    "invite": "Invite",
+    "inviteEmail": "Email address",
+    "inviteRole": "Role",
+    "send": "Send invite",
+    "sending": "Sending…",
+    "revoke": "Revoke",
+    "remove": "Remove",
+    "removeConfirm": "Remove this member?",
+    "changeRole": "Change role",
+    "save": "Save",
+    "accept": "Accept",
+    "decline": "Decline",
+    "myInvites": "My invitations",
+    "noMyInvites": "No invitations.",
+    "permissionDenied": "You don't have permission to manage the team.",
+    "error": "Something went wrong.",
+    "roles": {
+      "owner": "Owner",
+      "admin": "Admin",
+      "moderator": "Moderator",
+      "muezzin": "Muezzin",
+      "content_editor": "Content editor"
+    }
   }
 }
