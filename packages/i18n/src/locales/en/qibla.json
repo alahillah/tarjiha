@@ -1,0 +1,21 @@
+{
+  "title": "Qibla & Hijri",
+  "qibla": {
+    "title": "Qibla",
+    "subtitle": "Direction to the Kaaba",
+    "facing": "You're facing the Qibla",
+    "rotate": "Rotate to align the arrow with the Kaaba",
+    "bearing": "Bearing",
+    "distance": "Distance to Makkah",
+    "km": "{{value}} km",
+    "needLocation": "Location permission is required to compute the Qibla.",
+    "grantLocation": "Grant location access",
+    "needCompass": "Compass sensor is unavailable on this device.",
+    "webNote": "On the web, compass support depends on your browser. The bearing below is always accurate."
+  },
+  "hijri": {
+    "title": "Hijri date",
+    "today": "Today",
+    "format": "{{day}} {{monthName}} {{year}} AH"
+  }
+}
