@@ -153,3 +153,48 @@ export function computeIqamahUtc(args: ComputeIqamahArgs): Date | null {
   }
   return null;
 }
+
+// ============================================================================
+// Per-day overrides
+// ============================================================================
+
+export type PrayerOverride = {
+  id: string;
+  onDate: string;                 // YYYY-MM-DD (mosque-local)
+  prayer: PrayerName;
+  adhanTime: string | null;       // HH:MM[:SS] mosque-local
+  iqamahTime: string | null;      // HH:MM[:SS] mosque-local
+  note: Record<string, string> | null;
+};
+
+export function findOverride(
+  overrides: ReadonlyArray<PrayerOverride>,
+  prayer: PrayerName,
+  dateIso: string,
+): PrayerOverride | null {
+  return (
+    overrides.find((o) => o.prayer === prayer && o.onDate === dateIso) ?? null
+  );
+}
+
+export function applyAdhanOverride(
+  override: PrayerOverride | null,
+  dateIso: string,
+  timezone: string,
+  fallbackUtc: Date,
+): Date {
+  if (!override || !override.adhanTime) return fallbackUtc;
+  return wallTimeInTimezoneToUtc(isoDateToLocalKey(dateIso), override.adhanTime, timezone);
+}
+
+export function applyIqamahOverride(
+  override: PrayerOverride | null,
+  dateIso: string,
+  timezone: string,
+  fallbackUtc: Date | null,
+): Date | null {
+  if (override && override.iqamahTime) {
+    return wallTimeInTimezoneToUtc(isoDateToLocalKey(dateIso), override.iqamahTime, timezone);
+  }
+  return fallbackUtc;
+}

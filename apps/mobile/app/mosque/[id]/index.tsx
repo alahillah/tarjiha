@@ -5,11 +5,12 @@ import { useTranslation } from 'react-i18next';
 import { useUnistyles } from 'react-native-unistyles';
 
 import { Box, Button, Card, Stack, Text } from '@tarjiha/ui';
-import type { AsrSchool, CalcMethod, IqamahRule } from '@tarjiha/core';
+import type { AsrSchool, CalcMethod, IqamahRule, PrayerOverride } from '@tarjiha/core';
 
 import { supabase } from '@/lib/supabase';
 import { pickLocalizedName } from '@/lib/mosques';
 import { fetchIqamahRules, isMosqueAdmin } from '@/lib/iqamah';
+import { fetchPrayerOverrides } from '@/lib/prayer-overrides';
 import { MembershipCard } from '@/components/mosque/MembershipCard';
 import { PrayerTimesCard } from '@/components/mosque/PrayerTimesCard';
 import type { Database } from '@tarjiha/supabase';
@@ -25,6 +26,7 @@ export default function MosqueDetailScreen() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [iqamahRules, setIqamahRules] = useState<IqamahRule[]>([]);
+  const [overrides, setOverrides] = useState<PrayerOverride[]>([]);
   const [isAdmin, setIsAdmin] = useState(false);
 
   useEffect(() => {
@@ -47,6 +49,13 @@ export default function MosqueDetailScreen() {
         if (!cancelled) setIqamahRules(rules);
       } catch {
         /* iqamah rules are optional for display */
+      }
+      try {
+        const today = new Date().toISOString().slice(0, 10);
+        const ovs = await fetchPrayerOverrides(id, today);
+        if (!cancelled) setOverrides(ovs);
+      } catch {
+        /* overrides are optional */
       }
       const { data: auth } = await supabase.auth.getUser();
       if (auth.user) {
@@ -112,15 +121,24 @@ export default function MosqueDetailScreen() {
                 fajrAngle={mosque.fajr_angle != null ? Number(mosque.fajr_angle) : null}
                 ishaAngle={mosque.isha_angle != null ? Number(mosque.isha_angle) : null}
                 iqamahRules={iqamahRules}
+                overrides={overrides}
               />
             ) : null}
             {isAdmin ? (
-              <Link
-                href={{ pathname: '/mosque/[id]/iqamah', params: { id: mosque.id } }}
-                asChild
-              >
-                <Button label={t('iqamah.manageButton')} variant="secondary" />
-              </Link>
+              <Stack gap="sm">
+                <Link
+                  href={{ pathname: '/mosque/[id]/iqamah', params: { id: mosque.id } }}
+                  asChild
+                >
+                  <Button label={t('iqamah.manageButton')} variant="secondary" />
+                </Link>
+                <Link
+                  href={{ pathname: '/mosque/[id]/overrides', params: { id: mosque.id } }}
+                  asChild
+                >
+                  <Button label={t('overrides.manageButton')} variant="secondary" />
+                </Link>
+              </Stack>
             ) : null}
             <MembershipCard mosqueId={mosque.id} />
             <Link

@@ -5,14 +5,18 @@ import { useUnistyles } from 'react-native-unistyles';
 
 import { Card, Stack, Text } from '@tarjiha/ui';
 import {
+  applyAdhanOverride,
+  applyIqamahOverride,
   calculatePrayerTimes,
   computeIqamahUtc,
+  findOverride,
   formatInTimezone,
   type AsrSchool,
   type CalcMethod,
   type DailyPrayerTimes,
   type IqamahRule,
   type PrayerName,
+  type PrayerOverride,
 } from '@tarjiha/core';
 
 type Props = {
@@ -24,12 +28,14 @@ type Props = {
   fajrAngle?: number | null;
   ishaAngle?: number | null;
   iqamahRules?: ReadonlyArray<IqamahRule>;
+  overrides?: ReadonlyArray<PrayerOverride>;
 };
 
 type PrayerRow = {
   key: keyof DailyPrayerTimes;
   date: Date;
   iqamah: Date | null;
+  overridden: boolean;
 };
 
 const PRAYER_ORDER: ReadonlyArray<keyof DailyPrayerTimes> = [
@@ -86,19 +92,26 @@ export function PrayerTimesCard(props: Props) {
       ishaAngle: props.ishaAngle ?? undefined,
     });
     const rules = props.iqamahRules ?? [];
+    const overrides = props.overrides ?? [];
     const rs: PrayerRow[] = PRAYER_ORDER.map((k) => {
-      const adhan = times[k];
+      const baseAdhan = times[k];
       const iqamahKey = IQAMAH_PRAYERS[k];
-      const iqamah = iqamahKey
-        ? computeIqamahUtc({
-            rules,
-            prayer: iqamahKey,
-            dateIso,
-            adhanUtc: adhan,
-            timezone: props.timezone,
-          })
-        : null;
-      return { key: k, date: adhan, iqamah };
+      const ov = iqamahKey ? findOverride(overrides, iqamahKey, dateIso) : null;
+      const adhan = iqamahKey
+        ? applyAdhanOverride(ov, dateIso, props.timezone, baseAdhan)
+        : baseAdhan;
+      let iqamah: Date | null = null;
+      if (iqamahKey) {
+        const ruleIqamah = computeIqamahUtc({
+          rules,
+          prayer: iqamahKey,
+          dateIso,
+          adhanUtc: adhan,
+          timezone: props.timezone,
+        });
+        iqamah = applyIqamahOverride(ov, dateIso, props.timezone, ruleIqamah);
+      }
+      return { key: k, date: adhan, iqamah, overridden: ov != null };
     });
     const n = rs.find((r) => r.date.getTime() > now.getTime())?.key ?? null;
     return { rows: rs, nextKey: n };
@@ -111,6 +124,7 @@ export function PrayerTimesCard(props: Props) {
     props.fajrAngle,
     props.ishaAngle,
     props.iqamahRules,
+    props.overrides,
     now,
   ]);
 
@@ -179,6 +193,20 @@ export function PrayerTimesCard(props: Props) {
                     >
                       <Text variant="caption" color="textOnBrand">
                         {t('times.next')}
+                      </Text>
+                    </View>
+                  ) : null}
+                  {r.overridden ? (
+                    <View
+                      style={{
+                        paddingHorizontal: 6,
+                        paddingVertical: 1,
+                        borderRadius: 999,
+                        backgroundColor: theme.colors.accentSoft,
+                      }}
+                    >
+                      <Text variant="caption" color="text">
+                        {t('overrides.badge')}
                       </Text>
                     </View>
                   ) : null}

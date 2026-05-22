@@ -188,5 +188,30 @@
       "invalidTime": "Time must be HH:MM (24-hour).",
       "noRulesYet": "No rules yet — tap Add rule to create one."
     }
+  },
+  "overrides": {
+    "badge": "Override",
+    "manageButton": "Manage overrides",
+    "manage": {
+      "title": "Special day overrides",
+      "subtitle": "Set one-off Adhan and/or Iqamah times for a specific date (e.g. Eid, Ramadan, Jumu'ah special).",
+      "addOverride": "Add override",
+      "date": "Date (YYYY-MM-DD)",
+      "prayer": "Prayer",
+      "adhanTime": "Adhan time (HH:MM, optional)",
+      "iqamahTime": "Iqamah time (HH:MM, optional)",
+      "note": "Note (optional)",
+      "save": "Save",
+      "saving": "Saving…",
+      "delete": "Delete",
+      "deleteConfirm": "Delete this override?",
+      "cancel": "Cancel",
+      "notAdmin": "Only mosque admins can edit overrides.",
+      "invalidDate": "Date must be YYYY-MM-DD.",
+      "invalidTime": "Time must be HH:MM (24-hour).",
+      "needOneValue": "Set Adhan, Iqamah, or both.",
+      "noOverridesYet": "No overrides yet — tap Add override to create one.",
+      "upcoming": "Upcoming overrides"
+    }
   }
 }

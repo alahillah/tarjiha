@@ -409,6 +409,53 @@ export type Database = {
           },
         ]
       }
+      prayer_overrides: {
+        Row: {
+          adhan_time: string | null
+          created_at: string
+          created_by: string | null
+          id: string
+          iqamah_time: string | null
+          mosque_id: string
+          note: Json | null
+          on_date: string
+          prayer: Database["public"]["Enums"]["prayer_name"]
+          updated_at: string
+        }
+        Insert: {
+          adhan_time?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          iqamah_time?: string | null
+          mosque_id: string
+          note?: Json | null
+          on_date: string
+          prayer: Database["public"]["Enums"]["prayer_name"]
+          updated_at?: string
+        }
+        Update: {
+          adhan_time?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          iqamah_time?: string | null
+          mosque_id?: string
+          note?: Json | null
+          on_date?: string
+          prayer?: Database["public"]["Enums"]["prayer_name"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "prayer_overrides_mosque_id_fkey"
+            columns: ["mosque_id"]
+            isOneToOne: false
+            referencedRelation: "mosques"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           asr_school: Database["public"]["Enums"]["asr_school"]
