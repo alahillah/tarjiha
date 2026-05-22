@@ -314,5 +314,32 @@
       "openFlags": "بلاغات مفتوحة",
       "pendingClaims": "مطالبات معلّقة"
     }
+  },
+  "events": {
+    "title": "الفعاليات",
+    "open": "عرض الفعاليات",
+    "create": "إنشاء فعالية",
+    "edit": "تعديل",
+    "delete": "حذف",
+    "save": "حفظ",
+    "cancel": "إلغاء",
+    "empty": "لا توجد فعاليات قادمة.",
+    "showPast": "إظهار الفعاليات السابقة",
+    "hidePast": "إخفاء الفعاليات السابقة",
+    "deleteConfirm": "حذف هذه الفعالية؟",
+    "requiredMissing": "العنوان ووقت البدء مطلوبان.",
+    "fieldTitle": "العنوان",
+    "fieldDescription": "الوصف",
+    "fieldStart": "البداية (التوقيت المحلي)",
+    "fieldEnd": "النهاية (اختياري)",
+    "fieldLocation": "الموقع",
+    "fieldCapacity": "السعة (اختياري)",
+    "rsvpRequired": "تأكيد الحضور مطلوب",
+    "going": "حاضر",
+    "rsvp": {
+      "going": "حاضر",
+      "maybe": "ربما",
+      "declined": "لا أستطيع"
+    }
   }
 }

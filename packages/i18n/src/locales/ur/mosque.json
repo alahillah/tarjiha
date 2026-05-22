@@ -314,5 +314,32 @@
       "openFlags": "کھلے فلیگز",
       "pendingClaims": "زیرِ التواء دعوے"
     }
+  },
+  "events": {
+    "title": "تقریبات",
+    "open": "تقریبات دیکھیں",
+    "create": "نئی تقریب",
+    "edit": "ترمیم",
+    "delete": "حذف",
+    "save": "محفوظ کریں",
+    "cancel": "منسوخ",
+    "empty": "کوئی آنے والی تقریب نہیں۔",
+    "showPast": "گزشتہ تقریبات دکھائیں",
+    "hidePast": "گزشتہ تقریبات چھپائیں",
+    "deleteConfirm": "اس تقریب کو حذف کریں؟",
+    "requiredMissing": "عنوان اور آغاز کا وقت ضروری ہے۔",
+    "fieldTitle": "عنوان",
+    "fieldDescription": "تفصیل",
+    "fieldStart": "آغاز (مقامی وقت)",
+    "fieldEnd": "اختتام (اختیاری)",
+    "fieldLocation": "مقام",
+    "fieldCapacity": "گنجائش (اختیاری)",
+    "rsvpRequired": "RSVP ضروری ہے",
+    "going": "شریک",
+    "rsvp": {
+      "going": "شریک",
+      "maybe": "شاید",
+      "declined": "نہیں آ سکتا"
+    }
   }
 }

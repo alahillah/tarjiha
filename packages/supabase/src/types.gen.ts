@@ -91,6 +91,91 @@ export type Database = {
         }
         Relationships: []
       }
+      event_rsvps: {
+        Row: {
+          created_at: string
+          event_id: string
+          status: Database["public"]["Enums"]["event_rsvp_status"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          event_id: string
+          status: Database["public"]["Enums"]["event_rsvp_status"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          event_id?: string
+          status?: Database["public"]["Enums"]["event_rsvp_status"]
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "event_rsvps_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      events: {
+        Row: {
+          capacity: number | null
+          cover_url: string | null
+          created_at: string
+          created_by: string | null
+          description: Json
+          end_at: string | null
+          id: string
+          location: string | null
+          mosque_id: string
+          rsvp_required: boolean
+          start_at: string
+          title: Json
+          updated_at: string
+        }
+        Insert: {
+          capacity?: number | null
+          cover_url?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: Json
+          end_at?: string | null
+          id?: string
+          location?: string | null
+          mosque_id: string
+          rsvp_required?: boolean
+          start_at: string
+          title: Json
+          updated_at?: string
+        }
+        Update: {
+          capacity?: number | null
+          cover_url?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: Json
+          end_at?: string | null
+          id?: string
+          location?: string | null
+          mosque_id?: string
+          rsvp_required?: boolean
+          start_at?: string
+          title?: Json
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "events_mosque_id_fkey"
+            columns: ["mosque_id"]
+            isOneToOne: false
+            referencedRelation: "mosques"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       flags: {
         Row: {
           created_at: string
@@ -736,6 +821,10 @@ export type Database = {
     }
     Functions: {
       _claim_code_hash: { Args: { p_code: string }; Returns: string }
+      _enqueue_event_reminders: {
+        Args: { p_event: string }
+        Returns: undefined
+      }
       _require_staff: { Args: never; Returns: undefined }
       accept_team_invite: {
         Args: { p_invite: string }
@@ -768,6 +857,41 @@ export type Database = {
         Args: { p_code: string; p_mosque_id: string; p_ttl_days?: number }
         Returns: string
       }
+      create_event: {
+        Args: {
+          p_capacity: number
+          p_cover_url: string
+          p_description: Json
+          p_end_at: string
+          p_location: string
+          p_mosque: string
+          p_rsvp_required: boolean
+          p_start_at: string
+          p_title: Json
+        }
+        Returns: {
+          capacity: number | null
+          cover_url: string | null
+          created_at: string
+          created_by: string | null
+          description: Json
+          end_at: string | null
+          id: string
+          location: string | null
+          mosque_id: string
+          rsvp_required: boolean
+          start_at: string
+          title: Json
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "events"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      delete_event: { Args: { p_event: string }; Returns: undefined }
       get_mosque_detail: {
         Args: { p_id: string }
         Returns: {
@@ -830,6 +954,22 @@ export type Database = {
         Returns: boolean
       }
       is_staff: { Args: { p_user: string }; Returns: boolean }
+      list_mosque_events: {
+        Args: { p_include_past?: boolean; p_mosque: string }
+        Returns: {
+          capacity: number
+          cover_url: string
+          description: Json
+          end_at: string
+          going_count: number
+          id: string
+          location: string
+          my_rsvp: Database["public"]["Enums"]["event_rsvp_status"]
+          rsvp_required: boolean
+          start_at: string
+          title: Json
+        }[]
+      }
       list_mosque_invites: {
         Args: { p_mosque: string }
         Returns: {
@@ -923,6 +1063,24 @@ export type Database = {
         Args: { p_role: Database["public"]["Enums"]["mosque_role"] }
         Returns: string[]
       }
+      rsvp_event: {
+        Args: {
+          p_event: string
+          p_status: Database["public"]["Enums"]["event_rsvp_status"]
+        }
+        Returns: {
+          created_at: string
+          event_id: string
+          status: Database["public"]["Enums"]["event_rsvp_status"]
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "event_rsvps"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       run_prayer_scheduler: { Args: never; Returns: number }
       run_push_dispatcher: { Args: never; Returns: number }
       staff_decide_claim: {
@@ -997,6 +1155,40 @@ export type Database = {
         }
         Returns: string
       }
+      update_event: {
+        Args: {
+          p_capacity: number
+          p_cover_url: string
+          p_description: Json
+          p_end_at: string
+          p_event: string
+          p_location: string
+          p_rsvp_required: boolean
+          p_start_at: string
+          p_title: Json
+        }
+        Returns: {
+          capacity: number | null
+          cover_url: string | null
+          created_at: string
+          created_by: string | null
+          description: Json
+          end_at: string | null
+          id: string
+          location: string | null
+          mosque_id: string
+          rsvp_required: boolean
+          start_at: string
+          title: Json
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "events"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       update_team_role: {
         Args: {
           p_mosque: string
@@ -1039,6 +1231,7 @@ export type Database = {
       claim_method: "on_site_code" | "phone" | "document"
       claim_status: "unclaimed" | "pending" | "verified" | "rejected"
       device_platform: "ios" | "android" | "web"
+      event_rsvp_status: "going" | "maybe" | "declined"
       flag_reason:
         | "duplicate"
         | "incorrect_info"
@@ -1205,6 +1398,7 @@ export const Constants = {
       claim_method: ["on_site_code", "phone", "document"],
       claim_status: ["unclaimed", "pending", "verified", "rejected"],
       device_platform: ["ios", "android", "web"],
+      event_rsvp_status: ["going", "maybe", "declined"],
       flag_reason: [
         "duplicate",
         "incorrect_info",

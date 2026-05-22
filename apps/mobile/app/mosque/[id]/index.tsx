@@ -142,6 +142,12 @@ export default function MosqueDetailScreen() {
               </Link>
             ) : null}
             <Link
+              href={{ pathname: '/mosque/[id]/events', params: { id: mosque.id } }}
+              asChild
+            >
+              <Button label={t('events.open')} variant="secondary" />
+            </Link>
+            <Link
               href={{ pathname: '/mosque/flag', params: { mosqueId: mosque.id } }}
               asChild
             >

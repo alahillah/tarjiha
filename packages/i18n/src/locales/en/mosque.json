@@ -314,5 +314,32 @@
       "openFlags": "Open flags",
       "pendingClaims": "Pending claims"
     }
+  },
+  "events": {
+    "title": "Events",
+    "open": "View events",
+    "create": "Create event",
+    "edit": "Edit",
+    "delete": "Delete",
+    "save": "Save",
+    "cancel": "Cancel",
+    "empty": "No upcoming events.",
+    "showPast": "Show past events",
+    "hidePast": "Hide past events",
+    "deleteConfirm": "Delete this event?",
+    "requiredMissing": "Title and start time are required.",
+    "fieldTitle": "Title",
+    "fieldDescription": "Description",
+    "fieldStart": "Start (local time)",
+    "fieldEnd": "End (optional)",
+    "fieldLocation": "Location",
+    "fieldCapacity": "Capacity (optional)",
+    "rsvpRequired": "Require RSVP",
+    "going": "Going",
+    "rsvp": {
+      "going": "Going",
+      "maybe": "Maybe",
+      "declined": "Can't go"
+    }
   }
 }
