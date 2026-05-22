@@ -731,11 +731,33 @@ export type Database = {
           website_url: string
         }[]
       }
+      has_mosque_permission: {
+        Args: { p_mosque: string; p_perm: string; p_user: string }
+        Returns: boolean
+      }
       is_mosque_admin: {
         Args: { p_mosque: string; p_user: string }
         Returns: boolean
       }
       is_staff: { Args: { p_user: string }; Returns: boolean }
+      list_mosque_team: {
+        Args: { p_mosque: string }
+        Returns: {
+          accepted_at: string
+          display_name: string
+          invited_at: string
+          invited_by: string
+          role: Database["public"]["Enums"]["mosque_role"]
+          user_id: string
+        }[]
+      }
+      my_mosque_permissions: {
+        Args: { p_mosque: string }
+        Returns: {
+          permissions: string[]
+          role: Database["public"]["Enums"]["mosque_role"]
+        }[]
+      }
       nearby_mosques: {
         Args: {
           p_lat: number
@@ -755,6 +777,10 @@ export type Database = {
           plan_tier: Database["public"]["Enums"]["plan_tier"]
           primary_photo_id: string
         }[]
+      }
+      role_permissions: {
+        Args: { p_role: Database["public"]["Enums"]["mosque_role"] }
+        Returns: string[]
       }
       run_prayer_scheduler: { Args: never; Returns: number }
       run_push_dispatcher: { Args: never; Returns: number }
