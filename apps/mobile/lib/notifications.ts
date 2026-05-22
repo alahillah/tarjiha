@@ -25,6 +25,12 @@ async function ensureAndroidChannel() {
     vibrationPattern: [0, 250, 250, 250],
     lightColor: '#1F8B4C',
   });
+  await Notifications.setNotificationChannelAsync('announcements', {
+    name: 'Announcements & events',
+    importance: Notifications.AndroidImportance.HIGH,
+    vibrationPattern: [0, 200, 100, 200],
+    lightColor: '#1F8B4C',
+  });
 }
 
 async function getExpoPushToken(): Promise<string | null> {

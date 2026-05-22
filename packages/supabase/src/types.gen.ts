@@ -409,6 +409,74 @@ export type Database = {
           },
         ]
       }
+      notifications_queue: {
+        Row: {
+          attempts: number
+          audience: Database["public"]["Enums"]["notif_audience"]
+          audience_role: Database["public"]["Enums"]["mosque_role"] | null
+          body: Json
+          created_at: string
+          created_by: string | null
+          data: Json
+          id: string
+          kind: Database["public"]["Enums"]["notif_kind"]
+          last_error: string | null
+          mosque_id: string
+          priority: string
+          scheduled_at: string
+          sent_at: string | null
+          status: Database["public"]["Enums"]["notif_status"]
+          target_user_id: string | null
+          title: Json
+        }
+        Insert: {
+          attempts?: number
+          audience: Database["public"]["Enums"]["notif_audience"]
+          audience_role?: Database["public"]["Enums"]["mosque_role"] | null
+          body: Json
+          created_at?: string
+          created_by?: string | null
+          data?: Json
+          id?: string
+          kind: Database["public"]["Enums"]["notif_kind"]
+          last_error?: string | null
+          mosque_id: string
+          priority?: string
+          scheduled_at?: string
+          sent_at?: string | null
+          status?: Database["public"]["Enums"]["notif_status"]
+          target_user_id?: string | null
+          title: Json
+        }
+        Update: {
+          attempts?: number
+          audience?: Database["public"]["Enums"]["notif_audience"]
+          audience_role?: Database["public"]["Enums"]["mosque_role"] | null
+          body?: Json
+          created_at?: string
+          created_by?: string | null
+          data?: Json
+          id?: string
+          kind?: Database["public"]["Enums"]["notif_kind"]
+          last_error?: string | null
+          mosque_id?: string
+          priority?: string
+          scheduled_at?: string
+          sent_at?: string | null
+          status?: Database["public"]["Enums"]["notif_status"]
+          target_user_id?: string | null
+          title?: Json
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notifications_queue_mosque_id_fkey"
+            columns: ["mosque_id"]
+            isOneToOne: false
+            referencedRelation: "mosques"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       prayer_overrides: {
         Row: {
           adhan_time: string | null
@@ -591,6 +659,7 @@ export type Database = {
         }[]
       }
       run_prayer_scheduler: { Args: never; Returns: number }
+      run_push_dispatcher: { Args: never; Returns: number }
     }
     Enums: {
       app_locale: "en" | "ar" | "ur"
@@ -626,6 +695,9 @@ export type Database = {
         | "muezzin"
         | "content_editor"
       mosque_status: "draft" | "active" | "flagged" | "archived"
+      notif_audience: "all_members" | "admins" | "role" | "user"
+      notif_kind: "announcement" | "event" | "iqamah_change" | "system"
+      notif_status: "pending" | "sent" | "partial" | "failed"
       plan_tier: "free" | "pro" | "custom"
       prayer_name: "fajr" | "dhuhr" | "asr" | "maghrib" | "isha" | "jumuah"
     }
@@ -785,6 +857,9 @@ export const Constants = {
       iqamah_mode: ["offset", "fixed"],
       mosque_role: ["owner", "admin", "moderator", "muezzin", "content_editor"],
       mosque_status: ["draft", "active", "flagged", "archived"],
+      notif_audience: ["all_members", "admins", "role", "user"],
+      notif_kind: ["announcement", "event", "iqamah_change", "system"],
+      notif_status: ["pending", "sent", "partial", "failed"],
       plan_tier: ["free", "pro", "custom"],
       prayer_name: ["fajr", "dhuhr", "asr", "maghrib", "isha", "jumuah"],
     },
