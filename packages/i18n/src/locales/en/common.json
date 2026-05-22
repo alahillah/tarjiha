@@ -1,0 +1,24 @@
+{
+  "appName": "Tarjiha",
+  "tagline": "Your mosque, in your pocket",
+  "actions": {
+    "continue": "Continue",
+    "cancel": "Cancel",
+    "save": "Save",
+    "delete": "Delete",
+    "edit": "Edit",
+    "back": "Back",
+    "retry": "Try again",
+    "join": "Join",
+    "leave": "Leave"
+  },
+  "language": {
+    "label": "Language",
+    "en": "English",
+    "ar": "العربية",
+    "ur": "اردو"
+  },
+  "errors": {
+    "generic": "Something went wrong. Please try again."
+  }
+}
