@@ -341,5 +341,28 @@
       "maybe": "Maybe",
       "declined": "Can't go"
     }
+  },
+  "announcements": {
+    "title": "Announcements",
+    "create": "New announcement",
+    "edit": "Edit",
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "deleteConfirm": "Delete this announcement?",
+    "empty": "No announcements yet.",
+    "requiredMissing": "Title is required.",
+    "fieldTitle": "Title",
+    "fieldBody": "Body",
+    "fieldExpires": "Expires at (optional)",
+    "fieldAudience": "Audience",
+    "pinned": "Pin to top",
+    "sendPush": "Send push notification",
+    "showExpired": "Show expired",
+    "hideExpired": "Hide expired",
+    "audiences": {
+      "all_members": "All members",
+      "admins": "Admins only"
+    }
   }
 }

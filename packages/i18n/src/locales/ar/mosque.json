@@ -341,5 +341,28 @@
       "maybe": "ربما",
       "declined": "لا أستطيع"
     }
+  },
+  "announcements": {
+    "title": "الإعلانات",
+    "create": "إعلان جديد",
+    "edit": "تعديل",
+    "save": "حفظ",
+    "cancel": "إلغاء",
+    "delete": "حذف",
+    "deleteConfirm": "حذف هذا الإعلان؟",
+    "empty": "لا توجد إعلانات بعد.",
+    "requiredMissing": "العنوان مطلوب.",
+    "fieldTitle": "العنوان",
+    "fieldBody": "المحتوى",
+    "fieldExpires": "تاريخ الانتهاء (اختياري)",
+    "fieldAudience": "الجمهور",
+    "pinned": "تثبيت في الأعلى",
+    "sendPush": "إرسال إشعار",
+    "showExpired": "عرض المنتهية",
+    "hideExpired": "إخفاء المنتهية",
+    "audiences": {
+      "all_members": "جميع الأعضاء",
+      "admins": "المسؤولون فقط"
+    }
   }
 }

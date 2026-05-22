@@ -14,6 +14,59 @@ export type Database = {
   }
   public: {
     Tables: {
+      announcements: {
+        Row: {
+          audience: Database["public"]["Enums"]["notif_audience"]
+          audience_role: Database["public"]["Enums"]["mosque_role"] | null
+          body: Json
+          created_at: string
+          created_by: string | null
+          expires_at: string | null
+          id: string
+          mosque_id: string
+          pinned: boolean
+          publish_at: string
+          title: Json
+          updated_at: string
+        }
+        Insert: {
+          audience?: Database["public"]["Enums"]["notif_audience"]
+          audience_role?: Database["public"]["Enums"]["mosque_role"] | null
+          body?: Json
+          created_at?: string
+          created_by?: string | null
+          expires_at?: string | null
+          id?: string
+          mosque_id: string
+          pinned?: boolean
+          publish_at?: string
+          title: Json
+          updated_at?: string
+        }
+        Update: {
+          audience?: Database["public"]["Enums"]["notif_audience"]
+          audience_role?: Database["public"]["Enums"]["mosque_role"] | null
+          body?: Json
+          created_at?: string
+          created_by?: string | null
+          expires_at?: string | null
+          id?: string
+          mosque_id?: string
+          pinned?: boolean
+          publish_at?: string
+          title?: Json
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "announcements_mosque_id_fkey"
+            columns: ["mosque_id"]
+            isOneToOne: false
+            referencedRelation: "mosques"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       audit_log: {
         Row: {
           action: string
@@ -821,6 +874,7 @@ export type Database = {
     }
     Functions: {
       _claim_code_hash: { Args: { p_code: string }; Returns: string }
+      _enqueue_announcement_push: { Args: { p_id: string }; Returns: undefined }
       _enqueue_event_reminders: {
         Args: { p_event: string }
         Returns: undefined
@@ -852,6 +906,39 @@ export type Database = {
           p_target_id: string
         }
         Returns: undefined
+      }
+      create_announcement: {
+        Args: {
+          p_audience: Database["public"]["Enums"]["notif_audience"]
+          p_audience_role: Database["public"]["Enums"]["mosque_role"]
+          p_body: Json
+          p_expires_at: string
+          p_mosque: string
+          p_pinned: boolean
+          p_publish_at: string
+          p_push: boolean
+          p_title: Json
+        }
+        Returns: {
+          audience: Database["public"]["Enums"]["notif_audience"]
+          audience_role: Database["public"]["Enums"]["mosque_role"] | null
+          body: Json
+          created_at: string
+          created_by: string | null
+          expires_at: string | null
+          id: string
+          mosque_id: string
+          pinned: boolean
+          publish_at: string
+          title: Json
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "announcements"
+          isOneToOne: true
+          isSetofReturn: false
+        }
       }
       create_claim_code: {
         Args: { p_code: string; p_mosque_id: string; p_ttl_days?: number }
@@ -891,6 +978,7 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      delete_announcement: { Args: { p_id: string }; Returns: undefined }
       delete_event: { Args: { p_event: string }; Returns: undefined }
       get_mosque_detail: {
         Args: { p_id: string }
@@ -954,6 +1042,29 @@ export type Database = {
         Returns: boolean
       }
       is_staff: { Args: { p_user: string }; Returns: boolean }
+      list_mosque_announcements: {
+        Args: { p_include_expired?: boolean; p_mosque: string }
+        Returns: {
+          audience: Database["public"]["Enums"]["notif_audience"]
+          audience_role: Database["public"]["Enums"]["mosque_role"] | null
+          body: Json
+          created_at: string
+          created_by: string | null
+          expires_at: string | null
+          id: string
+          mosque_id: string
+          pinned: boolean
+          publish_at: string
+          title: Json
+          updated_at: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "announcements"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       list_mosque_events: {
         Args: { p_include_past?: boolean; p_mosque: string }
         Returns: {
@@ -1154,6 +1265,39 @@ export type Database = {
           p_user_lng: number
         }
         Returns: string
+      }
+      update_announcement: {
+        Args: {
+          p_audience: Database["public"]["Enums"]["notif_audience"]
+          p_audience_role: Database["public"]["Enums"]["mosque_role"]
+          p_body: Json
+          p_expires_at: string
+          p_id: string
+          p_pinned: boolean
+          p_publish_at: string
+          p_push: boolean
+          p_title: Json
+        }
+        Returns: {
+          audience: Database["public"]["Enums"]["notif_audience"]
+          audience_role: Database["public"]["Enums"]["mosque_role"] | null
+          body: Json
+          created_at: string
+          created_by: string | null
+          expires_at: string | null
+          id: string
+          mosque_id: string
+          pinned: boolean
+          publish_at: string
+          title: Json
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "announcements"
+          isOneToOne: true
+          isSetofReturn: false
+        }
       }
       update_event: {
         Args: {

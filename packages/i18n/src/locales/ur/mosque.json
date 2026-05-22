@@ -341,5 +341,28 @@
       "maybe": "شاید",
       "declined": "نہیں آ سکتا"
     }
+  },
+  "announcements": {
+    "title": "اعلانات",
+    "create": "نیا اعلان",
+    "edit": "ترمیم",
+    "save": "محفوظ کریں",
+    "cancel": "منسوخ",
+    "delete": "حذف",
+    "deleteConfirm": "یہ اعلان حذف کریں؟",
+    "empty": "ابھی کوئی اعلان نہیں۔",
+    "requiredMissing": "عنوان درکار ہے۔",
+    "fieldTitle": "عنوان",
+    "fieldBody": "متن",
+    "fieldExpires": "اختتامی وقت (اختیاری)",
+    "fieldAudience": "سامعین",
+    "pinned": "اوپر پن کریں",
+    "sendPush": "پش نوٹیفکیشن بھیجیں",
+    "showExpired": "ختم شدہ دکھائیں",
+    "hideExpired": "ختم شدہ چھپائیں",
+    "audiences": {
+      "all_members": "تمام اراکین",
+      "admins": "صرف منتظمین"
+    }
   }
 }
