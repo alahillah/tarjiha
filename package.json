@@ -17,6 +17,11 @@
     "clean": "turbo run clean && rm -rf node_modules .turbo",
     "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,md,yml,yaml}\" --ignore-path .gitignore",
     "format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,json,md,yml,yaml}\" --ignore-path .gitignore",
+    "db:types": "supabase gen types typescript --linked --schema public > packages/supabase/src/types.gen.ts",
+    "db:diff": "supabase db diff --linked",
+    "db:push": "supabase db push --linked",
+    "db:reset": "supabase db reset --linked",
+    "db:new-migration": "supabase migration new",
     "prepare": "husky"
   },
   "devDependencies": {
