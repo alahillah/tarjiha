@@ -140,6 +140,12 @@ export default function AdminDashboardScreen() {
                 label={t('announcements.title')}
               />
               <QuickAction
+                show={can(perms, 'insights.read')}
+                pathname="/mosque/[id]/insights"
+                id={id!}
+                label={t('insights.title')}
+              />
+              <QuickAction
                 show={can(perms, 'mosque.edit')}
                 pathname="/mosque/[id]/branding"
                 id={id!}
@@ -200,6 +206,7 @@ function QuickAction({
     | '/mosque/[id]/events'
     | '/mosque/[id]/announcements'
     | '/mosque/[id]/branding'
+    | '/mosque/[id]/insights'
     | '/mosque/[id]/claim-code';
   id: string;
   label: string;

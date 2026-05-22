@@ -381,5 +381,22 @@
     "invalidHex": "#RRGGBB رنگ استعمال کریں۔",
     "permissionDenied": "تصویر لائبریری کی اجازت نہیں۔",
     "forbidden": "آپ کو برانڈنگ ترمیم کی اجازت نہیں۔"
+  },
+  "insights": {
+    "title": "بصیرتیں",
+    "empty": "ابھی کوئی ڈیٹا نہیں۔",
+    "window": "آخری {{days}} دن",
+    "membersTotal": "اراکین",
+    "membersNew": "نئے اراکین",
+    "adminsTotal": "منتظمین",
+    "pendingInvites": "زیرِ التواء دعوتیں",
+    "upcomingEvents": "آنے والے واقعات",
+    "activeAnnouncements": "فعال اعلانات",
+    "push24h": "پش بھیجے (24گ)",
+    "pushFailed24h": "ناکام پش (24گ)",
+    "joinsChart": "روزانہ شمولیتیں",
+    "noJoins": "اس مدت میں کوئی شمولیت نہیں۔",
+    "pushBreakdown": "پش بلحاظ حالت",
+    "noPush": "کوئی پش سرگرمی نہیں۔"
   }
 }

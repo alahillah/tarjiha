@@ -381,5 +381,22 @@
     "invalidHex": "أدخل لوناً بصيغة #RRGGBB.",
     "permissionDenied": "تم رفض إذن الوصول للصور.",
     "forbidden": "ليست لديك صلاحية تعديل العلامة."
+  },
+  "insights": {
+    "title": "الإحصاءات",
+    "empty": "لا توجد بيانات بعد.",
+    "window": "آخر {{days}} يوماً",
+    "membersTotal": "الأعضاء",
+    "membersNew": "أعضاء جدد",
+    "adminsTotal": "المسؤولون",
+    "pendingInvites": "دعوات معلّقة",
+    "upcomingEvents": "فعاليات قادمة",
+    "activeAnnouncements": "إعلانات نشطة",
+    "push24h": "إشعارات مرسلة (24س)",
+    "pushFailed24h": "إشعارات فاشلة (24س)",
+    "joinsChart": "الانضمامات اليومية",
+    "noJoins": "لا انضمامات في هذه الفترة.",
+    "pushBreakdown": "الإشعارات حسب الحالة",
+    "noPush": "لا توجد إشعارات."
   }
 }

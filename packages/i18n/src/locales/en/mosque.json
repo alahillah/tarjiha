@@ -381,5 +381,22 @@
     "invalidHex": "Use a #RRGGBB hex color.",
     "permissionDenied": "Photo library permission denied.",
     "forbidden": "You don't have permission to edit branding."
+  },
+  "insights": {
+    "title": "Insights",
+    "empty": "No data yet.",
+    "window": "Last {{days}} days",
+    "membersTotal": "Members",
+    "membersNew": "New members",
+    "adminsTotal": "Admins",
+    "pendingInvites": "Pending invites",
+    "upcomingEvents": "Upcoming events",
+    "activeAnnouncements": "Active announcements",
+    "push24h": "Pushes sent (24h)",
+    "pushFailed24h": "Pushes failed (24h)",
+    "joinsChart": "Daily joins",
+    "noJoins": "No joins in this window.",
+    "pushBreakdown": "Pushes by status",
+    "noPush": "No push activity."
   }
 }

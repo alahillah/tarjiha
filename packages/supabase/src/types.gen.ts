@@ -1147,6 +1147,10 @@ export type Database = {
           pending_invites: number
         }[]
       }
+      mosque_insights: {
+        Args: { p_days?: number; p_mosque: string }
+        Returns: Json
+      }
       my_mosque_permissions: {
         Args: { p_mosque: string }
         Returns: {
