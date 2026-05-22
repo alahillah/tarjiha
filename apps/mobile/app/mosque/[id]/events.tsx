@@ -20,6 +20,7 @@ import {
   can,
   getMyMosquePermissions,
 } from '@/lib/permissions';
+import { ProGate } from '@/components/pro-gate';
 
 type EditorState = {
   id?: string;
@@ -167,6 +168,7 @@ export default function EventsScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
       <NavStack.Screen options={{ title: t('events.title'), headerShown: true }} />
+      <ProGate mosqueId={mosqueId} feature="events">
       <ScrollView contentContainerStyle={{ padding: theme.spacing.xl, gap: theme.spacing.lg }}>
         {loading ? (
           <ActivityIndicator color={theme.colors.brand} />
@@ -299,6 +301,7 @@ export default function EventsScreen() {
           </Stack>
         )}
       </ScrollView>
+      </ProGate>
     </View>
   );
 }

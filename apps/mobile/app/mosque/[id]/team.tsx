@@ -20,6 +20,7 @@ import {
   revokeTeamInvite,
   updateTeamRole,
 } from '@/lib/permissions';
+import { ProGate } from '@/components/pro-gate';
 
 const ROLES: MosqueRole[] = ['admin', 'moderator', 'muezzin', 'content_editor'];
 
@@ -117,6 +118,7 @@ export default function TeamScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
       <NavStack.Screen options={{ title: t('team.title'), headerShown: true }} />
+      <ProGate mosqueId={id} feature="team">
       <ScrollView contentContainerStyle={{ padding: theme.spacing.xl, gap: theme.spacing.lg }}>
         {loading ? (
           <ActivityIndicator color={theme.colors.brand} />
@@ -236,6 +238,7 @@ export default function TeamScreen() {
           </Stack>
         )}
       </ScrollView>
+      </ProGate>
     </View>
   );
 }

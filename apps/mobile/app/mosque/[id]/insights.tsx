@@ -7,6 +7,7 @@ import { useUnistyles } from 'react-native-unistyles';
 import { Card, Stack, Text } from '@tarjiha/ui';
 
 import { supabase } from '@/lib/supabase';
+import { ProGate } from '@/components/pro-gate';
 
 type DailyJoin = { day: string; count: number };
 type Insights = {
@@ -59,6 +60,7 @@ export default function InsightsScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
       <NavStack.Screen options={{ title: t('insights.title'), headerShown: true }} />
+      <ProGate mosqueId={mosqueId} feature="insights">
       <ScrollView contentContainerStyle={{ padding: theme.spacing.xl, gap: theme.spacing.lg }}>
         {loading ? (
           <ActivityIndicator color={theme.colors.brand} />
@@ -119,6 +121,7 @@ export default function InsightsScreen() {
           </Stack>
         )}
       </ScrollView>
+      </ProGate>
     </View>
   );
 }

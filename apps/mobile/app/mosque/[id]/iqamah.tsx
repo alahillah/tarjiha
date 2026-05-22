@@ -24,6 +24,7 @@ import {
   upsertIqamahRule,
 } from '@/lib/iqamah';
 import { refreshSchedule } from '@/lib/schedule';
+import { ProGate } from '@/components/pro-gate';
 
 type Draft = {
   id?: string;
@@ -217,6 +218,7 @@ export default function ManageIqamahScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
       <NavStack.Screen options={{ title: t('iqamah.manage.title') }} />
+      <ProGate mosqueId={id} feature="iqamah">
       <ScrollView contentContainerStyle={{ padding: theme.spacing.xl, gap: theme.spacing.lg }}>
         {loading ? (
           <ActivityIndicator color={theme.colors.brand} />
@@ -395,6 +397,7 @@ export default function ManageIqamahScreen() {
           </Stack>
         )}
       </ScrollView>
+      </ProGate>
     </View>
   );
 }

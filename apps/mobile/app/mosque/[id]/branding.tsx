@@ -10,6 +10,7 @@ import { Button, Card, Stack, Text } from '@tarjiha/ui';
 import { supabase } from '@/lib/supabase';
 import { can, getMyMosquePermissions, type MyPermissions } from '@/lib/permissions';
 import { updateMosqueBranding, uploadBrandingAsset, type BrandingKind } from '@/lib/branding';
+import { ProGate } from '@/components/pro-gate';
 
 const PRESET_COLORS = ['#0F766E', '#15803D', '#1D4ED8', '#7C3AED', '#B45309', '#BE123C'];
 const HEX_RE = /^#[0-9a-fA-F]{6}$/;
@@ -126,6 +127,7 @@ export default function BrandingScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
       <NavStack.Screen options={{ title: t('branding.title'), headerShown: true }} />
+      <ProGate mosqueId={mosqueId} feature="branding">
       <ScrollView contentContainerStyle={{ padding: theme.spacing.xl, gap: theme.spacing.lg }}>
         {loading ? (
           <ActivityIndicator color={theme.colors.brand} />
@@ -209,6 +211,7 @@ export default function BrandingScreen() {
           </Stack>
         )}
       </ScrollView>
+      </ProGate>
     </View>
   );
 }

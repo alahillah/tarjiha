@@ -20,6 +20,7 @@ import {
   can,
   getMyMosquePermissions,
 } from '@/lib/permissions';
+import { ProGate } from '@/components/pro-gate';
 
 type Editor = {
   id?: string;
@@ -160,6 +161,7 @@ export default function AnnouncementsScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
       <NavStack.Screen options={{ title: t('announcements.title'), headerShown: true }} />
+      <ProGate mosqueId={mosqueId} feature="announcements">
       <ScrollView contentContainerStyle={{ padding: theme.spacing.xl, gap: theme.spacing.lg }}>
         {loading ? (
           <ActivityIndicator color={theme.colors.brand} />
@@ -251,6 +253,7 @@ export default function AnnouncementsScreen() {
           </Stack>
         )}
       </ScrollView>
+      </ProGate>
     </View>
   );
 }

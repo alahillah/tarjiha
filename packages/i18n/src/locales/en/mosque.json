@@ -96,7 +96,12 @@
     "dndTo": "To",
     "dndHint": "24-hour format, e.g. 22:00",
     "dndOff": "Off",
-    "dndClear": "Clear"
+    "dndClear": "Clear",
+    "tiers": {
+      "free": "Free",
+      "pro": "Pro",
+      "custom": "Custom"
+    }
   },
   "flag": {
     "title": "Report mosque",
@@ -313,7 +318,10 @@
       "pendingInvites": "Pending invites",
       "openFlags": "Open flags",
       "pendingClaims": "Pending claims"
-    }
+    },
+    "plan": "Plan",
+    "manageBilling": "Manage billing",
+    "planLocked": "Pro"
   },
   "events": {
     "title": "Events",
@@ -398,5 +406,22 @@
     "noJoins": "No joins in this window.",
     "pushBreakdown": "Pushes by status",
     "noPush": "No push activity."
+  },
+  "paywall": {
+    "eyebrow": "Upgrade required",
+    "title": "{{feature}} is a Pro feature",
+    "subtitle": "Upgrade this mosque to Tarjiha Pro to unlock advanced management tools.",
+    "includes": "Pro includes",
+    "upgrade": "Upgrade to Pro",
+    "contactSales": "Talk to us about Custom",
+    "features": {
+      "team": "Team management",
+      "iqamah": "Iqamah rules",
+      "overrides": "Per-day overrides",
+      "events": "Events & RSVPs",
+      "announcements": "Announcements",
+      "branding": "Custom branding",
+      "insights": "Member insights"
+    }
   }
 }

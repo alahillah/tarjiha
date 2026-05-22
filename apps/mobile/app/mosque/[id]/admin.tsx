@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, ScrollView, View } from 'react-native';
+import { ActivityIndicator, Linking, ScrollView, View } from 'react-native';
 import { Link, Stack as NavStack, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useUnistyles } from 'react-native-unistyles';
@@ -14,6 +14,12 @@ import {
   can,
   getMyMosquePermissions,
 } from '@/lib/permissions';
+import {
+  checkoutUrl,
+  isPro,
+  portalUrl,
+  useMosqueEntitlement,
+} from '@/lib/entitlements';
 
 type Overview =
   Database['public']['Functions']['mosque_admin_overview']['Returns'][number];
@@ -26,6 +32,7 @@ export default function AdminDashboardScreen() {
   const [loading, setLoading] = useState(true);
   const [overview, setOverview] = useState<Overview | null>(null);
   const [perms, setPerms] = useState<MyPermissions | null>(null);
+  const { entitlement } = useMosqueEntitlement(id);
 
   useEffect(() => {
     if (!id) return;
@@ -64,6 +71,35 @@ export default function AdminDashboardScreen() {
               <Stack gap="xs">
                 <Text variant="caption">{t('admin.role')}</Text>
                 <Text variant="headingSm">{t(`team.roles.${perms.role}` as const)}</Text>
+              </Stack>
+            </Card>
+
+            <Card>
+              <Stack gap="sm">
+                <Stack gap="xs">
+                  <Text variant="caption">{t('admin.plan')}</Text>
+                  <Text variant="headingSm">
+                    {t(`membership.tiers.${entitlement?.tier ?? 'free'}` as const, {
+                      defaultValue: entitlement?.tier ?? 'free',
+                    })}
+                  </Text>
+                </Stack>
+                {isPro(entitlement) ? (
+                  can(perms, 'billing.manage') ? (
+                    <Button
+                      label={t('admin.manageBilling')}
+                      variant="secondary"
+                      onPress={() => Linking.openURL(portalUrl(id!))}
+                      fullWidth
+                    />
+                  ) : null
+                ) : (
+                  <Button
+                    label={t('paywall.upgrade')}
+                    onPress={() => Linking.openURL(checkoutUrl('pro', id!))}
+                    fullWidth
+                  />
+                )}
               </Stack>
             </Card>
 

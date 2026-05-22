@@ -22,6 +22,7 @@ import {
   upsertPrayerOverride,
 } from '@/lib/prayer-overrides';
 import { refreshSchedule } from '@/lib/schedule';
+import { ProGate } from '@/components/pro-gate';
 
 const PRAYER_NAMES: ReadonlyArray<PrayerName> = [
   'fajr',
@@ -196,6 +197,7 @@ export default function ManageOverridesScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
       <NavStack.Screen options={{ title: t('overrides.manage.title') }} />
+      <ProGate mosqueId={id} feature="overrides">
       <ScrollView contentContainerStyle={{ padding: theme.spacing.xl, gap: theme.spacing.lg }}>
         {loading ? (
           <ActivityIndicator color={theme.colors.brand} />
@@ -313,6 +315,7 @@ export default function ManageOverridesScreen() {
           </Stack>
         )}
       </ScrollView>
+      </ProGate>
     </View>
   );
 }
