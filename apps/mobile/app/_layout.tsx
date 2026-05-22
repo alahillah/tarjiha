@@ -11,6 +11,7 @@ import '@tarjiha/ui';
 
 import { I18nProvider } from '@/i18n/I18nProvider';
 import { AuthProvider, useAuth } from '@/hooks/use-auth';
+import { ProfileProvider, useProfile } from '@/hooks/use-profile';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 
 export const unstable_settings = {
@@ -18,21 +19,37 @@ export const unstable_settings = {
 };
 
 function AuthGate({ children }: { children: React.ReactNode }) {
-  const { session, isLoading } = useAuth();
+  const { session, isLoading: authLoading } = useAuth();
+  const { profile, isLoading: profileLoading } = useProfile();
   const segments = useSegments();
   const router = useRouter();
 
   useEffect(() => {
-    if (isLoading) return;
-    const inAuthGroup = segments[0] === '(auth)';
-    if (!session && !inAuthGroup) {
-      router.replace('/(auth)/sign-in');
-    } else if (session && inAuthGroup) {
+    if (authLoading) return;
+    const group = segments[0];
+    const inAuthGroup = group === '(auth)';
+    const inOnboardingGroup = group === '(onboarding)';
+
+    if (!session) {
+      if (!inAuthGroup) router.replace('/(auth)/sign-in');
+      return;
+    }
+
+    // Authenticated: wait for the profile fetch before deciding onboarding.
+    if (profileLoading) return;
+
+    const needsOnboarding = !profile?.onboarded_at;
+    if (needsOnboarding) {
+      if (!inOnboardingGroup) router.replace('/(onboarding)/welcome');
+      return;
+    }
+
+    if (inAuthGroup || inOnboardingGroup) {
       router.replace('/');
     }
-  }, [session, isLoading, segments, router]);
+  }, [session, authLoading, profile, profileLoading, segments, router]);
 
-  if (isLoading) return <View style={{ flex: 1 }} />;
+  if (authLoading) return <View style={{ flex: 1 }} />;
   return <>{children}</>;
 }
 
@@ -42,16 +59,19 @@ export default function RootLayout() {
   return (
     <I18nProvider>
       <AuthProvider>
-        <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-          <AuthGate>
-            <Stack>
-              <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-              <Stack.Screen name="(auth)" options={{ headerShown: false }} />
-              <Stack.Screen name="modal" options={{ presentation: 'modal', title: 'Modal' }} />
-            </Stack>
-          </AuthGate>
-          <StatusBar style="auto" />
-        </ThemeProvider>
+        <ProfileProvider>
+          <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
+            <AuthGate>
+              <Stack>
+                <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+                <Stack.Screen name="(auth)" options={{ headerShown: false }} />
+                <Stack.Screen name="(onboarding)" options={{ headerShown: false }} />
+                <Stack.Screen name="modal" options={{ presentation: 'modal', title: 'Modal' }} />
+              </Stack>
+            </AuthGate>
+            <StatusBar style="auto" />
+          </ThemeProvider>
+        </ProfileProvider>
       </AuthProvider>
     </I18nProvider>
   );

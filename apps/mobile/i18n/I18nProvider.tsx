@@ -3,7 +3,7 @@ import { I18nManager, Platform } from 'react-native';
 import * as Localization from 'expo-localization';
 import { I18nextProvider } from 'react-i18next';
 
-import { type Locale, createI18n, isRTL, resolveLocale } from '@tarjiha/i18n';
+import { type Locale, createI18n, isRTL, isSupportedLocale, resolveLocale } from '@tarjiha/i18n';
 
 const detectInitialLocale = (): Locale => {
   const tag = Localization.getLocales()[0]?.languageTag ?? null;
@@ -37,15 +37,29 @@ export interface I18nProviderProps {
  * Mount this once near the root of the Expo app. It detects the device locale
  * via expo-localization, falls back to the default locale, and applies the
  * correct text direction for web (`dir` attribute) and native (`I18nManager`).
+ *
+ * Locale changes triggered elsewhere via `i18n.changeLanguage(...)` are
+ * observed here and re-apply the text-direction.
  */
 export const I18nProvider = ({ children, initialLocale }: I18nProviderProps) => {
-  const [locale] = useState<Locale>(() => initialLocale ?? detectInitialLocale());
+  const [locale, setLocale] = useState<Locale>(() => initialLocale ?? detectInitialLocale());
 
   const i18nRef = useRef(createI18n({ locale, debug: __DEV__ }));
 
   useEffect(() => {
     applyRTL(locale);
   }, [locale]);
+
+  useEffect(() => {
+    const handler = (lng: string) => {
+      if (isSupportedLocale(lng)) setLocale(lng);
+    };
+    const instance = i18nRef.current;
+    instance.on('languageChanged', handler);
+    return () => {
+      instance.off('languageChanged', handler);
+    };
+  }, []);
 
   const instance = useMemo(() => i18nRef.current, []);
 

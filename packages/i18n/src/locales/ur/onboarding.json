@@ -1,0 +1,55 @@
+{
+  "step": "قدم {{current}} از {{total}}",
+  "next": "اگلا",
+  "back": "پیچھے",
+  "finish": "ختم",
+  "skip": "چھوڑیں",
+  "welcome": {
+    "title": "ترجیحہ میں خوش آمدید",
+    "subtitle": "چند آسان مراحل میں اپنا پروفائل ترتیب دیں",
+    "displayNameLabel": "آپ کا نام",
+    "displayNamePlaceholder": "ہم آپ کو کس نام سے پکاریں؟",
+    "localeLabel": "پسندیدہ زبان"
+  },
+  "prayer": {
+    "title": "نماز کی ترجیحات",
+    "subtitle": "یہ آپ کے ڈیفالٹس ہیں۔ ہر مسجد انہیں اوور رائیڈ کر سکتی ہے۔",
+    "timezoneLabel": "ٹائم زون",
+    "timezoneDetected": "پتہ چلا: {{tz}}",
+    "calcMethodLabel": "حساب کا طریقہ",
+    "asrSchoolLabel": "عصر کا حساب",
+    "asrStandard": "معیاری (شافعی/مالکی/حنبلی)",
+    "asrHanafi": "حنفی"
+  },
+  "calcMethods": {
+    "muslim_world_league": "مسلم ورلڈ لیگ",
+    "egyptian": "مصری جنرل اتھارٹی",
+    "karachi": "یونیورسٹی آف اسلامک سائنسز، کراچی",
+    "umm_al_qura": "ام القریٰ، مکہ",
+    "dubai": "دبئی",
+    "qatar": "قطر",
+    "kuwait": "کویت",
+    "moonsighting_committee": "مون سائٹنگ کمیٹی",
+    "singapore": "سنگاپور",
+    "turkey": "دیانت (ترکی)",
+    "tehran": "تہران (شیعہ)",
+    "north_america": "ISNA (شمالی امریکہ)"
+  },
+  "notifs": {
+    "title": "اطلاعات",
+    "subtitle": "منتخب کریں کس بات کی یاد دہانی چاہیے",
+    "adhan": "اذان کی یاد دہانی",
+    "iqamah": "اقامت کی یاد دہانی",
+    "perPrayer": "ہر نماز کے لیے",
+    "sound": "اطلاع کی آواز",
+    "soundAdhan": "مکمل اذان",
+    "soundBeep": "مختصر آواز",
+    "soundSilent": "خاموش (صرف بینر)",
+    "fajr": "فجر",
+    "dhuhr": "ظہر",
+    "asr": "عصر",
+    "maghrib": "مغرب",
+    "isha": "عشاء",
+    "jumuah": "جمعہ"
+  }
+}

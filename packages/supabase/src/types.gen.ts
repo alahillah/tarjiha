@@ -14,7 +14,45 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      profiles: {
+        Row: {
+          asr_school: Database["public"]["Enums"]["asr_school"]
+          calc_method: Database["public"]["Enums"]["calc_method"]
+          created_at: string
+          display_name: string | null
+          id: string
+          locale: Database["public"]["Enums"]["app_locale"]
+          notif_prefs: Json
+          onboarded_at: string | null
+          timezone: string
+          updated_at: string
+        }
+        Insert: {
+          asr_school?: Database["public"]["Enums"]["asr_school"]
+          calc_method?: Database["public"]["Enums"]["calc_method"]
+          created_at?: string
+          display_name?: string | null
+          id: string
+          locale?: Database["public"]["Enums"]["app_locale"]
+          notif_prefs?: Json
+          onboarded_at?: string | null
+          timezone?: string
+          updated_at?: string
+        }
+        Update: {
+          asr_school?: Database["public"]["Enums"]["asr_school"]
+          calc_method?: Database["public"]["Enums"]["calc_method"]
+          created_at?: string
+          display_name?: string | null
+          id?: string
+          locale?: Database["public"]["Enums"]["app_locale"]
+          notif_prefs?: Json
+          onboarded_at?: string | null
+          timezone?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -23,7 +61,21 @@ export type Database = {
       [_ in never]: never
     }
     Enums: {
-      [_ in never]: never
+      app_locale: "en" | "ar" | "ur"
+      asr_school: "standard" | "hanafi"
+      calc_method:
+        | "muslim_world_league"
+        | "egyptian"
+        | "karachi"
+        | "umm_al_qura"
+        | "dubai"
+        | "qatar"
+        | "kuwait"
+        | "moonsighting_committee"
+        | "singapore"
+        | "turkey"
+        | "tehran"
+        | "north_america"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +202,23 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_locale: ["en", "ar", "ur"],
+      asr_school: ["standard", "hanafi"],
+      calc_method: [
+        "muslim_world_league",
+        "egyptian",
+        "karachi",
+        "umm_al_qura",
+        "dubai",
+        "qatar",
+        "kuwait",
+        "moonsighting_committee",
+        "singapore",
+        "turkey",
+        "tehran",
+        "north_america",
+      ],
+    },
   },
 } as const

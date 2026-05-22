@@ -1,0 +1,55 @@
+{
+  "step": "Step {{current}} of {{total}}",
+  "next": "Next",
+  "back": "Back",
+  "finish": "Finish",
+  "skip": "Skip",
+  "welcome": {
+    "title": "Welcome to Tarjiha",
+    "subtitle": "Let's set up your profile in a few quick steps",
+    "displayNameLabel": "Your name",
+    "displayNamePlaceholder": "How should we address you?",
+    "localeLabel": "Preferred language"
+  },
+  "prayer": {
+    "title": "Prayer preferences",
+    "subtitle": "These are your defaults. Each mosque you join can override them.",
+    "timezoneLabel": "Timezone",
+    "timezoneDetected": "Detected: {{tz}}",
+    "calcMethodLabel": "Calculation method",
+    "asrSchoolLabel": "Asr calculation",
+    "asrStandard": "Standard (Shafi'i / Maliki / Hanbali)",
+    "asrHanafi": "Hanafi"
+  },
+  "calcMethods": {
+    "muslim_world_league": "Muslim World League",
+    "egyptian": "Egyptian General Authority",
+    "karachi": "University of Islamic Sciences, Karachi",
+    "umm_al_qura": "Umm al-Qura, Makkah",
+    "dubai": "Dubai",
+    "qatar": "Qatar",
+    "kuwait": "Kuwait",
+    "moonsighting_committee": "Moonsighting Committee",
+    "singapore": "Singapore",
+    "turkey": "Diyanet (Turkey)",
+    "tehran": "Tehran (Shia)",
+    "north_america": "ISNA (North America)"
+  },
+  "notifs": {
+    "title": "Notifications",
+    "subtitle": "Choose what to be reminded about",
+    "adhan": "Adhan reminders",
+    "iqamah": "Iqamah reminders",
+    "perPrayer": "Per-prayer toggles",
+    "sound": "Reminder sound",
+    "soundAdhan": "Full adhan",
+    "soundBeep": "Short beep",
+    "soundSilent": "Silent (banner only)",
+    "fajr": "Fajr",
+    "dhuhr": "Dhuhr",
+    "asr": "Asr",
+    "maghrib": "Maghrib",
+    "isha": "Isha",
+    "jumuah": "Jumu'ah"
+  }
+}

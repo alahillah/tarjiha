@@ -1,0 +1,55 @@
+{
+  "step": "الخطوة {{current}} من {{total}}",
+  "next": "التالي",
+  "back": "السابق",
+  "finish": "إنهاء",
+  "skip": "تخطي",
+  "welcome": {
+    "title": "أهلاً بك في ترجيحة",
+    "subtitle": "لنُعدّ ملفك الشخصي في خطوات سريعة",
+    "displayNameLabel": "اسمك",
+    "displayNamePlaceholder": "كيف نناديك؟",
+    "localeLabel": "اللغة المفضلة"
+  },
+  "prayer": {
+    "title": "تفضيلات الصلاة",
+    "subtitle": "هذه إعداداتك الافتراضية، ويمكن لكل مسجد تجاوزها.",
+    "timezoneLabel": "المنطقة الزمنية",
+    "timezoneDetected": "تم اكتشاف: {{tz}}",
+    "calcMethodLabel": "طريقة الحساب",
+    "asrSchoolLabel": "حساب العصر",
+    "asrStandard": "القياسي (شافعي / مالكي / حنبلي)",
+    "asrHanafi": "حنفي"
+  },
+  "calcMethods": {
+    "muslim_world_league": "رابطة العالم الإسلامي",
+    "egyptian": "الهيئة المصرية العامة",
+    "karachi": "جامعة العلوم الإسلامية، كراتشي",
+    "umm_al_qura": "أم القرى، مكة",
+    "dubai": "دبي",
+    "qatar": "قطر",
+    "kuwait": "الكويت",
+    "moonsighting_committee": "لجنة رؤية الهلال",
+    "singapore": "سنغافورة",
+    "turkey": "ديانت (تركيا)",
+    "tehran": "طهران (شيعي)",
+    "north_america": "ISNA (أمريكا الشمالية)"
+  },
+  "notifs": {
+    "title": "الإشعارات",
+    "subtitle": "اختر ما تريد التذكير به",
+    "adhan": "تذكير الأذان",
+    "iqamah": "تذكير الإقامة",
+    "perPrayer": "تفعيل لكل صلاة",
+    "sound": "صوت التنبيه",
+    "soundAdhan": "أذان كامل",
+    "soundBeep": "نغمة قصيرة",
+    "soundSilent": "صامت (إشعار فقط)",
+    "fajr": "الفجر",
+    "dhuhr": "الظهر",
+    "asr": "العصر",
+    "maghrib": "المغرب",
+    "isha": "العشاء",
+    "jumuah": "الجمعة"
+  }
+}
