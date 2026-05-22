@@ -47,6 +47,12 @@
       "@react-native-google-signin/google-signin",
       [
         "expo-apple-authentication"
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#1F8B4C"
+        }
       ]
     ],
     "experiments": {

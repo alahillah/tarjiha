@@ -13,6 +13,7 @@ import { I18nProvider } from '@/i18n/I18nProvider';
 import { AuthProvider, useAuth } from '@/hooks/use-auth';
 import { ProfileProvider, useProfile } from '@/hooks/use-profile';
 import { useColorScheme } from '@/hooks/use-color-scheme';
+import { registerDeviceForUser } from '@/lib/notifications';
 
 export const unstable_settings = {
   anchor: '(tabs)',
@@ -23,6 +24,11 @@ function AuthGate({ children }: { children: React.ReactNode }) {
   const { profile, isLoading: profileLoading } = useProfile();
   const segments = useSegments();
   const router = useRouter();
+
+  useEffect(() => {
+    if (!session?.user?.id) return;
+    void registerDeviceForUser(session.user.id);
+  }, [session?.user?.id]);
 
   useEffect(() => {
     if (authLoading) return;

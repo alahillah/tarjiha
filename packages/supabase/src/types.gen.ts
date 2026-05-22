@@ -14,6 +14,45 @@ export type Database = {
   }
   public: {
     Tables: {
+      devices: {
+        Row: {
+          app_version: string | null
+          created_at: string
+          expo_push_token: string
+          id: string
+          last_seen_at: string
+          locale: string | null
+          platform: Database["public"]["Enums"]["device_platform"]
+          timezone: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          app_version?: string | null
+          created_at?: string
+          expo_push_token: string
+          id?: string
+          last_seen_at?: string
+          locale?: string | null
+          platform: Database["public"]["Enums"]["device_platform"]
+          timezone?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          app_version?: string | null
+          created_at?: string
+          expo_push_token?: string
+          id?: string
+          last_seen_at?: string
+          locale?: string | null
+          platform?: Database["public"]["Enums"]["device_platform"]
+          timezone?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           asr_school: Database["public"]["Enums"]["asr_school"]
@@ -76,6 +115,7 @@ export type Database = {
         | "turkey"
         | "tehran"
         | "north_america"
+      device_platform: "ios" | "android" | "web"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -219,6 +259,7 @@ export const Constants = {
         "tehran",
         "north_america",
       ],
+      device_platform: ["ios", "android", "web"],
     },
   },
 } as const
