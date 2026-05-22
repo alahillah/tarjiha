@@ -53,6 +53,306 @@ export type Database = {
         }
         Relationships: []
       }
+      flags: {
+        Row: {
+          created_at: string
+          details: string | null
+          id: string
+          mosque_id: string
+          reason: Database["public"]["Enums"]["flag_reason"]
+          reporter_id: string | null
+          resolved_at: string | null
+          resolver_id: string | null
+          resolver_notes: string | null
+          status: Database["public"]["Enums"]["flag_status"]
+        }
+        Insert: {
+          created_at?: string
+          details?: string | null
+          id?: string
+          mosque_id: string
+          reason: Database["public"]["Enums"]["flag_reason"]
+          reporter_id?: string | null
+          resolved_at?: string | null
+          resolver_id?: string | null
+          resolver_notes?: string | null
+          status?: Database["public"]["Enums"]["flag_status"]
+        }
+        Update: {
+          created_at?: string
+          details?: string | null
+          id?: string
+          mosque_id?: string
+          reason?: Database["public"]["Enums"]["flag_reason"]
+          reporter_id?: string | null
+          resolved_at?: string | null
+          resolver_id?: string | null
+          resolver_notes?: string | null
+          status?: Database["public"]["Enums"]["flag_status"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "flags_mosque_id_fkey"
+            columns: ["mosque_id"]
+            isOneToOne: false
+            referencedRelation: "mosques"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      mosque_admins: {
+        Row: {
+          accepted_at: string | null
+          created_at: string
+          invited_at: string
+          invited_by: string | null
+          mosque_id: string
+          role: Database["public"]["Enums"]["mosque_role"]
+          user_id: string
+        }
+        Insert: {
+          accepted_at?: string | null
+          created_at?: string
+          invited_at?: string
+          invited_by?: string | null
+          mosque_id: string
+          role: Database["public"]["Enums"]["mosque_role"]
+          user_id: string
+        }
+        Update: {
+          accepted_at?: string | null
+          created_at?: string
+          invited_at?: string
+          invited_by?: string | null
+          mosque_id?: string
+          role?: Database["public"]["Enums"]["mosque_role"]
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mosque_admins_mosque_id_fkey"
+            columns: ["mosque_id"]
+            isOneToOne: false
+            referencedRelation: "mosques"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      mosque_claims: {
+        Row: {
+          claimant_id: string
+          contact_phone: string | null
+          created_at: string
+          evidence_url: string | null
+          id: string
+          method: Database["public"]["Enums"]["claim_method"]
+          mosque_id: string
+          notes: string | null
+          reviewed_at: string | null
+          reviewer_id: string | null
+          reviewer_notes: string | null
+          status: Database["public"]["Enums"]["claim_status"]
+          updated_at: string
+        }
+        Insert: {
+          claimant_id: string
+          contact_phone?: string | null
+          created_at?: string
+          evidence_url?: string | null
+          id?: string
+          method: Database["public"]["Enums"]["claim_method"]
+          mosque_id: string
+          notes?: string | null
+          reviewed_at?: string | null
+          reviewer_id?: string | null
+          reviewer_notes?: string | null
+          status?: Database["public"]["Enums"]["claim_status"]
+          updated_at?: string
+        }
+        Update: {
+          claimant_id?: string
+          contact_phone?: string | null
+          created_at?: string
+          evidence_url?: string | null
+          id?: string
+          method?: Database["public"]["Enums"]["claim_method"]
+          mosque_id?: string
+          notes?: string | null
+          reviewed_at?: string | null
+          reviewer_id?: string | null
+          reviewer_notes?: string | null
+          status?: Database["public"]["Enums"]["claim_status"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mosque_claims_mosque_id_fkey"
+            columns: ["mosque_id"]
+            isOneToOne: false
+            referencedRelation: "mosques"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      mosque_members: {
+        Row: {
+          joined_at: string
+          mosque_id: string
+          notif_prefs: Json
+          user_id: string
+        }
+        Insert: {
+          joined_at?: string
+          mosque_id: string
+          notif_prefs?: Json
+          user_id: string
+        }
+        Update: {
+          joined_at?: string
+          mosque_id?: string
+          notif_prefs?: Json
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mosque_members_mosque_id_fkey"
+            columns: ["mosque_id"]
+            isOneToOne: false
+            referencedRelation: "mosques"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      mosque_photos: {
+        Row: {
+          caption: string | null
+          created_at: string
+          id: string
+          mosque_id: string
+          sort_order: number
+          storage_path: string
+          uploaded_by: string | null
+        }
+        Insert: {
+          caption?: string | null
+          created_at?: string
+          id?: string
+          mosque_id: string
+          sort_order?: number
+          storage_path: string
+          uploaded_by?: string | null
+        }
+        Update: {
+          caption?: string | null
+          created_at?: string
+          id?: string
+          mosque_id?: string
+          sort_order?: number
+          storage_path?: string
+          uploaded_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mosque_photos_mosque_id_fkey"
+            columns: ["mosque_id"]
+            isOneToOne: false
+            referencedRelation: "mosques"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      mosques: {
+        Row: {
+          accent_color: string | null
+          address: string | null
+          asr_school: Database["public"]["Enums"]["asr_school"]
+          calc_method: Database["public"]["Enums"]["calc_method"]
+          city: string | null
+          claim_status: Database["public"]["Enums"]["claim_status"]
+          contact_email: string | null
+          contact_phone: string | null
+          country_code: string | null
+          created_at: string
+          created_by: string | null
+          description: Json | null
+          external_donation_url: string | null
+          fajr_angle: number | null
+          id: string
+          isha_angle: number | null
+          isha_interval: number | null
+          location: unknown
+          name: Json
+          plan_tier: Database["public"]["Enums"]["plan_tier"]
+          primary_photo_id: string | null
+          status: Database["public"]["Enums"]["mosque_status"]
+          timezone: string
+          updated_at: string
+          website_url: string | null
+        }
+        Insert: {
+          accent_color?: string | null
+          address?: string | null
+          asr_school?: Database["public"]["Enums"]["asr_school"]
+          calc_method?: Database["public"]["Enums"]["calc_method"]
+          city?: string | null
+          claim_status?: Database["public"]["Enums"]["claim_status"]
+          contact_email?: string | null
+          contact_phone?: string | null
+          country_code?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: Json | null
+          external_donation_url?: string | null
+          fajr_angle?: number | null
+          id?: string
+          isha_angle?: number | null
+          isha_interval?: number | null
+          location: unknown
+          name: Json
+          plan_tier?: Database["public"]["Enums"]["plan_tier"]
+          primary_photo_id?: string | null
+          status?: Database["public"]["Enums"]["mosque_status"]
+          timezone: string
+          updated_at?: string
+          website_url?: string | null
+        }
+        Update: {
+          accent_color?: string | null
+          address?: string | null
+          asr_school?: Database["public"]["Enums"]["asr_school"]
+          calc_method?: Database["public"]["Enums"]["calc_method"]
+          city?: string | null
+          claim_status?: Database["public"]["Enums"]["claim_status"]
+          contact_email?: string | null
+          contact_phone?: string | null
+          country_code?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: Json | null
+          external_donation_url?: string | null
+          fajr_angle?: number | null
+          id?: string
+          isha_angle?: number | null
+          isha_interval?: number | null
+          location?: unknown
+          name?: Json
+          plan_tier?: Database["public"]["Enums"]["plan_tier"]
+          primary_photo_id?: string | null
+          status?: Database["public"]["Enums"]["mosque_status"]
+          timezone?: string
+          updated_at?: string
+          website_url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mosques_primary_photo_fk"
+            columns: ["primary_photo_id"]
+            isOneToOne: false
+            referencedRelation: "mosque_photos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           asr_school: Database["public"]["Enums"]["asr_school"]
@@ -97,7 +397,30 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      is_mosque_admin: {
+        Args: { p_mosque: string; p_user: string }
+        Returns: boolean
+      }
+      nearby_mosques: {
+        Args: {
+          p_lat: number
+          p_limit?: number
+          p_lng: number
+          p_radius_m?: number
+        }
+        Returns: {
+          city: string
+          claim_status: Database["public"]["Enums"]["claim_status"]
+          country_code: string
+          distance_m: number
+          id: string
+          lat: number
+          lng: number
+          name: Json
+          plan_tier: Database["public"]["Enums"]["plan_tier"]
+          primary_photo_id: string
+        }[]
+      }
     }
     Enums: {
       app_locale: "en" | "ar" | "ur"
@@ -115,7 +438,24 @@ export type Database = {
         | "turkey"
         | "tehran"
         | "north_america"
+      claim_method: "on_site_code" | "phone" | "document"
+      claim_status: "unclaimed" | "pending" | "verified" | "rejected"
       device_platform: "ios" | "android" | "web"
+      flag_reason:
+        | "duplicate"
+        | "incorrect_info"
+        | "inappropriate"
+        | "closed_permanently"
+        | "other"
+      flag_status: "open" | "reviewing" | "resolved" | "dismissed"
+      mosque_role:
+        | "owner"
+        | "admin"
+        | "moderator"
+        | "muezzin"
+        | "content_editor"
+      mosque_status: "draft" | "active" | "flagged" | "archived"
+      plan_tier: "free" | "pro" | "custom"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -259,7 +599,20 @@ export const Constants = {
         "tehran",
         "north_america",
       ],
+      claim_method: ["on_site_code", "phone", "document"],
+      claim_status: ["unclaimed", "pending", "verified", "rejected"],
       device_platform: ["ios", "android", "web"],
+      flag_reason: [
+        "duplicate",
+        "incorrect_info",
+        "inappropriate",
+        "closed_permanently",
+        "other",
+      ],
+      flag_status: ["open", "reviewing", "resolved", "dismissed"],
+      mosque_role: ["owner", "admin", "moderator", "muezzin", "content_editor"],
+      mosque_status: ["draft", "active", "flagged", "archived"],
+      plan_tier: ["free", "pro", "custom"],
     },
   },
 } as const
