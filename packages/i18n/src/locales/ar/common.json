@@ -1,6 +1,7 @@
 {
   "appName": "ترجيحة",
   "tagline": "مسجدك في جيبك",
+  "or": "أو",
   "actions": {
     "continue": "متابعة",
     "cancel": "إلغاء",

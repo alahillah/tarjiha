@@ -43,7 +43,11 @@
       ],
       "expo-localization",
       "react-native-edge-to-edge",
-      "expo-secure-store"
+      "expo-secure-store",
+      "@react-native-google-signin/google-signin",
+      [
+        "expo-apple-authentication"
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

@@ -1,5 +1,6 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Platform, StyleSheet, TextInput, View } from 'react-native';
+import * as AppleAuthentication from 'expo-apple-authentication';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useUnistyles } from 'react-native-unistyles';
@@ -7,6 +8,13 @@ import { useUnistyles } from 'react-native-unistyles';
 import { Box, Button, Stack, Text } from '@tarjiha/ui';
 
 import { supabase } from '@/lib/supabase';
+import {
+  SocialAuthCancelled,
+  isAppleSignInAvailable,
+  isGoogleSignInAvailable,
+  signInWithApple,
+  signInWithGoogle,
+} from '@/lib/social-auth';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -17,6 +25,13 @@ export default function SignInScreen() {
   const [email, setEmail] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [appleAvailable, setAppleAvailable] = useState(false);
+  const [busyProvider, setBusyProvider] = useState<'google' | 'apple' | null>(null);
+  const googleAvailable = isGoogleSignInAvailable();
+
+  useEffect(() => {
+    void isAppleSignInAvailable().then(setAppleAvailable);
+  }, []);
 
   const handleSendCode = useCallback(async () => {
     const normalized = email.trim().toLowerCase();
@@ -29,10 +44,7 @@ export default function SignInScreen() {
     try {
       const { error: signInError } = await supabase.auth.signInWithOtp({
         email: normalized,
-        options: {
-          // We use enter-the-code flow only — no magic-link fallback.
-          shouldCreateUser: true,
-        },
+        options: { shouldCreateUser: true },
       });
       if (signInError) {
         if (signInError.status === 429) setError(t('errors.rateLimited'));
@@ -46,6 +58,24 @@ export default function SignInScreen() {
       setIsSubmitting(false);
     }
   }, [email, t]);
+
+  const handleSocial = useCallback(
+    async (provider: 'google' | 'apple') => {
+      setError(null);
+      setBusyProvider(provider);
+      try {
+        if (provider === 'google') await signInWithGoogle();
+        else await signInWithApple();
+        // onAuthStateChange in AuthProvider will redirect.
+      } catch (err) {
+        if (err instanceof SocialAuthCancelled) return;
+        setError(err instanceof Error ? err.message : t('errors.unknown'));
+      } finally {
+        setBusyProvider(null);
+      }
+    },
+    [t],
+  );
 
   return (
     <KeyboardAvoidingView
@@ -104,6 +134,44 @@ export default function SignInScreen() {
               size="lg"
             />
           </Stack>
+
+          {(appleAvailable || googleAvailable) && (
+            <Stack gap="md">
+              <Stack direction="row" align="center" gap="md">
+                <View style={[styles.divider, { backgroundColor: theme.colors.border }]} />
+                <Text variant="caption" color="textMuted">
+                  {tCommon('or') ?? 'or'}
+                </Text>
+                <View style={[styles.divider, { backgroundColor: theme.colors.border }]} />
+              </Stack>
+
+              {appleAvailable && (
+                <AppleAuthentication.AppleAuthenticationButton
+                  buttonType={AppleAuthentication.AppleAuthenticationButtonType.SIGN_IN}
+                  buttonStyle={
+                    theme.name === 'dark'
+                      ? AppleAuthentication.AppleAuthenticationButtonStyle.WHITE
+                      : AppleAuthentication.AppleAuthenticationButtonStyle.BLACK
+                  }
+                  cornerRadius={theme.radii.md}
+                  style={styles.appleButton}
+                  onPress={() => handleSocial('apple')}
+                />
+              )}
+
+              {googleAvailable && (
+                <Button
+                  label={t('signIn.continueWithGoogle')}
+                  onPress={() => handleSocial('google')}
+                  variant="secondary"
+                  size="lg"
+                  fullWidth
+                  loading={busyProvider === 'google'}
+                  disabled={busyProvider !== null}
+                />
+              )}
+            </Stack>
+          )}
         </Box>
       </View>
     </KeyboardAvoidingView>
@@ -117,4 +185,13 @@ const styles = StyleSheet.create({
     minHeight: 52,
     textAlign: 'left',
   },
+  divider: {
+    flex: 1,
+    height: 1,
+  },
+  appleButton: {
+    width: '100%',
+    height: 52,
+  },
 });
+
