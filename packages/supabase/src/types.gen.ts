@@ -100,6 +100,62 @@ export type Database = {
           },
         ]
       }
+      iqamah_rules: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          fixed_time: string | null
+          id: string
+          mode: Database["public"]["Enums"]["iqamah_mode"]
+          mosque_id: string
+          note: string | null
+          offset_minutes: number | null
+          prayer: Database["public"]["Enums"]["prayer_name"]
+          updated_at: string
+          valid_from: string | null
+          valid_to: string | null
+          weekday_mask: number
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          fixed_time?: string | null
+          id?: string
+          mode: Database["public"]["Enums"]["iqamah_mode"]
+          mosque_id: string
+          note?: string | null
+          offset_minutes?: number | null
+          prayer: Database["public"]["Enums"]["prayer_name"]
+          updated_at?: string
+          valid_from?: string | null
+          valid_to?: string | null
+          weekday_mask?: number
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          fixed_time?: string | null
+          id?: string
+          mode?: Database["public"]["Enums"]["iqamah_mode"]
+          mosque_id?: string
+          note?: string | null
+          offset_minutes?: number | null
+          prayer?: Database["public"]["Enums"]["prayer_name"]
+          updated_at?: string
+          valid_from?: string | null
+          valid_to?: string | null
+          weekday_mask?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "iqamah_rules_mosque_id_fkey"
+            columns: ["mosque_id"]
+            isOneToOne: false
+            referencedRelation: "mosques"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       mosque_admins: {
         Row: {
           accepted_at: string | null
@@ -476,6 +532,7 @@ export type Database = {
         | "closed_permanently"
         | "other"
       flag_status: "open" | "reviewing" | "resolved" | "dismissed"
+      iqamah_mode: "offset" | "fixed"
       mosque_role:
         | "owner"
         | "admin"
@@ -484,6 +541,7 @@ export type Database = {
         | "content_editor"
       mosque_status: "draft" | "active" | "flagged" | "archived"
       plan_tier: "free" | "pro" | "custom"
+      prayer_name: "fajr" | "dhuhr" | "asr" | "maghrib" | "isha" | "jumuah"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -638,9 +696,11 @@ export const Constants = {
         "other",
       ],
       flag_status: ["open", "reviewing", "resolved", "dismissed"],
+      iqamah_mode: ["offset", "fixed"],
       mosque_role: ["owner", "admin", "moderator", "muezzin", "content_editor"],
       mosque_status: ["draft", "active", "flagged", "archived"],
       plan_tier: ["free", "pro", "custom"],
+      prayer_name: ["fajr", "dhuhr", "asr", "maghrib", "isha", "jumuah"],
     },
   },
 } as const

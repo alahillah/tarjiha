@@ -5,10 +5,11 @@ import { useTranslation } from 'react-i18next';
 import { useUnistyles } from 'react-native-unistyles';
 
 import { Box, Button, Card, Stack, Text } from '@tarjiha/ui';
-import type { AsrSchool, CalcMethod } from '@tarjiha/core';
+import type { AsrSchool, CalcMethod, IqamahRule } from '@tarjiha/core';
 
 import { supabase } from '@/lib/supabase';
 import { pickLocalizedName } from '@/lib/mosques';
+import { fetchIqamahRules, isMosqueAdmin } from '@/lib/iqamah';
 import { MembershipCard } from '@/components/mosque/MembershipCard';
 import { PrayerTimesCard } from '@/components/mosque/PrayerTimesCard';
 import type { Database } from '@tarjiha/supabase';
@@ -23,6 +24,8 @@ export default function MosqueDetailScreen() {
   const [mosque, setMosque] = useState<MosqueDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [iqamahRules, setIqamahRules] = useState<IqamahRule[]>([]);
+  const [isAdmin, setIsAdmin] = useState(false);
 
   useEffect(() => {
     if (!id) return;
@@ -32,9 +35,28 @@ export default function MosqueDetailScreen() {
         .rpc('get_mosque_detail', { p_id: id })
         .maybeSingle();
       if (cancelled) return;
-      if (err) setError(err.message);
-      else setMosque(data);
+      if (err) {
+        setError(err.message);
+        setLoading(false);
+        return;
+      }
+      setMosque(data);
       setLoading(false);
+      try {
+        const rules = await fetchIqamahRules(id);
+        if (!cancelled) setIqamahRules(rules);
+      } catch {
+        /* iqamah rules are optional for display */
+      }
+      const { data: auth } = await supabase.auth.getUser();
+      if (auth.user) {
+        try {
+          const admin = await isMosqueAdmin(id, auth.user.id);
+          if (!cancelled) setIsAdmin(admin);
+        } catch {
+          /* ignore */
+        }
+      }
     })();
     return () => {
       cancelled = true;
@@ -89,7 +111,16 @@ export default function MosqueDetailScreen() {
                 asrSchool={mosque.asr_school as AsrSchool}
                 fajrAngle={mosque.fajr_angle != null ? Number(mosque.fajr_angle) : null}
                 ishaAngle={mosque.isha_angle != null ? Number(mosque.isha_angle) : null}
+                iqamahRules={iqamahRules}
               />
+            ) : null}
+            {isAdmin ? (
+              <Link
+                href={{ pathname: '/mosque/[id]/iqamah', params: { id: mosque.id } }}
+                asChild
+              >
+                <Button label={t('iqamah.manageButton')} variant="secondary" />
+              </Link>
             ) : null}
             <MembershipCard mosqueId={mosque.id} />
             <Link

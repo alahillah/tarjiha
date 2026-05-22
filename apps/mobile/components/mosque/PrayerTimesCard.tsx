@@ -6,10 +6,13 @@ import { useUnistyles } from 'react-native-unistyles';
 import { Card, Stack, Text } from '@tarjiha/ui';
 import {
   calculatePrayerTimes,
+  computeIqamahUtc,
   formatInTimezone,
   type AsrSchool,
   type CalcMethod,
   type DailyPrayerTimes,
+  type IqamahRule,
+  type PrayerName,
 } from '@tarjiha/core';
 
 type Props = {
@@ -20,9 +23,14 @@ type Props = {
   asrSchool: AsrSchool;
   fajrAngle?: number | null;
   ishaAngle?: number | null;
+  iqamahRules?: ReadonlyArray<IqamahRule>;
 };
 
-type PrayerRow = { key: keyof DailyPrayerTimes; date: Date };
+type PrayerRow = {
+  key: keyof DailyPrayerTimes;
+  date: Date;
+  iqamah: Date | null;
+};
 
 const PRAYER_ORDER: ReadonlyArray<keyof DailyPrayerTimes> = [
   'fajr',
@@ -32,6 +40,15 @@ const PRAYER_ORDER: ReadonlyArray<keyof DailyPrayerTimes> = [
   'maghrib',
   'isha',
 ];
+
+// Sunrise is not a prayer for Iqamah purposes.
+const IQAMAH_PRAYERS: Record<string, PrayerName | undefined> = {
+  fajr: 'fajr',
+  dhuhr: 'dhuhr',
+  asr: 'asr',
+  maghrib: 'maghrib',
+  isha: 'isha',
+};
 
 function todayIsoInTimezone(timezone: string): string {
   // YYYY-MM-DD in the mosque's local calendar day.
@@ -68,7 +85,21 @@ export function PrayerTimesCard(props: Props) {
       fajrAngle: props.fajrAngle ?? undefined,
       ishaAngle: props.ishaAngle ?? undefined,
     });
-    const rs: PrayerRow[] = PRAYER_ORDER.map((k) => ({ key: k, date: times[k] }));
+    const rules = props.iqamahRules ?? [];
+    const rs: PrayerRow[] = PRAYER_ORDER.map((k) => {
+      const adhan = times[k];
+      const iqamahKey = IQAMAH_PRAYERS[k];
+      const iqamah = iqamahKey
+        ? computeIqamahUtc({
+            rules,
+            prayer: iqamahKey,
+            dateIso,
+            adhanUtc: adhan,
+            timezone: props.timezone,
+          })
+        : null;
+      return { key: k, date: adhan, iqamah };
+    });
     const n = rs.find((r) => r.date.getTime() > now.getTime())?.key ?? null;
     return { rows: rs, nextKey: n };
   }, [
@@ -79,8 +110,11 @@ export function PrayerTimesCard(props: Props) {
     props.asrSchool,
     props.fajrAngle,
     props.ishaAngle,
+    props.iqamahRules,
     now,
   ]);
+
+  const hasIqamah = rows.some((r) => r.iqamah != null);
 
   return (
     <Card>
@@ -97,6 +131,24 @@ export function PrayerTimesCard(props: Props) {
         </Stack>
 
         <Stack gap="xs">
+          {hasIqamah ? (
+            <View
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                paddingHorizontal: 12,
+                paddingBottom: 4,
+              }}
+            >
+              <Text variant="caption" color="textMuted">
+                {t('iqamah.adhan')}
+              </Text>
+              <Text variant="caption" color="textMuted">
+                {t('iqamah.iqamah')}
+              </Text>
+            </View>
+          ) : null}
           {rows.map((r) => {
             const isNext = r.key === nextKey;
             return (
@@ -134,6 +186,15 @@ export function PrayerTimesCard(props: Props) {
                 <Text variant={isNext ? 'headingSm' : 'body'}>
                   {formatInTimezone(r.date, props.timezone, localeTag)}
                 </Text>
+                {hasIqamah ? (
+                  <Text
+                    variant={isNext ? 'headingSm' : 'body'}
+                    color="textMuted"
+                    style={{ minWidth: 64, textAlign: 'right' }}
+                  >
+                    {r.iqamah ? formatInTimezone(r.iqamah, props.timezone, localeTag) : t('iqamah.noRule')}
+                  </Text>
+                ) : null}
               </View>
             );
           })}

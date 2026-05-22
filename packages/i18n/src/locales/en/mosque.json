@@ -141,5 +141,52 @@
       "standard": "Standard (Shafi'i, Maliki, Hanbali)",
       "hanafi": "Hanafi"
     }
+  },
+  "iqamah": {
+    "title": "Iqamah times",
+    "adhan": "Adhan",
+    "iqamah": "Iqamah",
+    "noRule": "—",
+    "manageButton": "Manage Iqamah",
+    "manage": {
+      "title": "Manage Iqamah",
+      "subtitle": "Set how Iqamah is computed for each prayer. Use an offset after Adhan, or a fixed wall-clock time.",
+      "mode": "Mode",
+      "modeOffset": "Offset after Adhan",
+      "modeFixed": "Fixed time",
+      "offsetMinutes": "Offset (minutes)",
+      "fixedTime": "Fixed time (HH:MM)",
+      "weekdays": "Active weekdays",
+      "validFrom": "Valid from (YYYY-MM-DD, optional)",
+      "validTo": "Valid to (YYYY-MM-DD, optional)",
+      "note": "Note (optional)",
+      "addRule": "Add rule",
+      "save": "Save",
+      "saving": "Saving…",
+      "saved": "Saved",
+      "delete": "Delete",
+      "deleteConfirm": "Delete this rule?",
+      "cancel": "Cancel",
+      "weekdayShort": {
+        "0": "Sun",
+        "1": "Mon",
+        "2": "Tue",
+        "3": "Wed",
+        "4": "Thu",
+        "5": "Fri",
+        "6": "Sat"
+      },
+      "presets": {
+        "all": "Every day",
+        "weekdays": "Mon–Fri",
+        "weekend": "Sat & Sun",
+        "fridayOnly": "Friday only"
+      },
+      "newRule": "New rule",
+      "notAdmin": "Only mosque admins can edit Iqamah rules.",
+      "invalidOffset": "Offset must be a whole number of minutes.",
+      "invalidTime": "Time must be HH:MM (24-hour).",
+      "noRulesYet": "No rules yet — tap Add rule to create one."
+    }
   }
 }
