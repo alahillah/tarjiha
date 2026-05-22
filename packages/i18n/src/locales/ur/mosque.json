@@ -298,5 +298,21 @@
       "muezzin": "مؤذن",
       "content_editor": "مواد مدیر"
     }
+  },
+  "admin": {
+    "title": "ایڈمن ڈیش بورڈ",
+    "notAdmin": "آپ اس مسجد کے ایڈمن نہیں ہیں۔",
+    "role": "آپ کا کردار",
+    "nextPrayer": "اگلی نماز",
+    "iqamah": "اقامہ:",
+    "quickActions": "فوری اقدامات",
+    "open": "ڈیش بورڈ کھولیں",
+    "kpis": {
+      "members": "اراکین",
+      "admins": "ایڈمنز",
+      "pendingInvites": "زیرِ التواء دعوتیں",
+      "openFlags": "کھلے فلیگز",
+      "pendingClaims": "زیرِ التواء دعوے"
+    }
   }
 }

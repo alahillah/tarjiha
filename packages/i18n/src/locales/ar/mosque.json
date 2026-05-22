@@ -298,5 +298,21 @@
       "muezzin": "مؤذّن",
       "content_editor": "محرّر المحتوى"
     }
+  },
+  "admin": {
+    "title": "لوحة الإدارة",
+    "notAdmin": "أنت لست مسؤولاً عن هذا المسجد.",
+    "role": "دورك",
+    "nextPrayer": "الصلاة القادمة",
+    "iqamah": "الإقامة:",
+    "quickActions": "إجراءات سريعة",
+    "open": "فتح لوحة الإدارة",
+    "kpis": {
+      "members": "الأعضاء",
+      "admins": "المسؤولون",
+      "pendingInvites": "دعوات معلّقة",
+      "openFlags": "بلاغات مفتوحة",
+      "pendingClaims": "مطالبات معلّقة"
+    }
   }
 }

@@ -298,5 +298,21 @@
       "muezzin": "Muezzin",
       "content_editor": "Content editor"
     }
+  },
+  "admin": {
+    "title": "Admin dashboard",
+    "notAdmin": "You are not an admin of this mosque.",
+    "role": "Your role",
+    "nextPrayer": "Next prayer",
+    "iqamah": "Iqamah:",
+    "quickActions": "Quick actions",
+    "open": "Open dashboard",
+    "kpis": {
+      "members": "Members",
+      "admins": "Admins",
+      "pendingInvites": "Pending invites",
+      "openFlags": "Open flags",
+      "pendingClaims": "Pending claims"
+    }
   }
 }

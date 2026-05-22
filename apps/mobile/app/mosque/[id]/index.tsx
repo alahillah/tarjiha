@@ -125,32 +125,12 @@ export default function MosqueDetailScreen() {
               />
             ) : null}
             {isAdmin ? (
-              <Stack gap="sm">
-                <Link
-                  href={{ pathname: '/mosque/[id]/iqamah', params: { id: mosque.id } }}
-                  asChild
-                >
-                  <Button label={t('iqamah.manageButton')} variant="secondary" />
-                </Link>
-                <Link
-                  href={{ pathname: '/mosque/[id]/overrides', params: { id: mosque.id } }}
-                  asChild
-                >
-                  <Button label={t('overrides.manageButton')} variant="secondary" />
-                </Link>
-                <Link
-                  href={{ pathname: '/mosque/[id]/claim-code', params: { id: mosque.id } }}
-                  asChild
-                >
-                  <Button label={t('claim.generateCode.title')} variant="secondary" />
-                </Link>
-                <Link
-                  href={{ pathname: '/mosque/[id]/team', params: { id: mosque.id } }}
-                  asChild
-                >
-                  <Button label={t('team.title')} variant="secondary" />
-                </Link>
-              </Stack>
+              <Link
+                href={{ pathname: '/mosque/[id]/admin', params: { id: mosque.id } }}
+                asChild
+              >
+                <Button label={t('admin.open')} />
+              </Link>
             ) : null}
             <MembershipCard mosqueId={mosque.id} />
             {!isAdmin && mosque.claim_status !== 'verified' ? (

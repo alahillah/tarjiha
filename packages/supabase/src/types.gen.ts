@@ -873,6 +873,20 @@ export type Database = {
           role: Database["public"]["Enums"]["mosque_role"]
         }[]
       }
+      mosque_admin_overview: {
+        Args: { p_mosque: string }
+        Returns: {
+          admin_count: number
+          caller_role: Database["public"]["Enums"]["mosque_role"]
+          member_count: number
+          next_adhan_at: string
+          next_iqamah_at: string
+          next_prayer: Database["public"]["Enums"]["prayer_name"]
+          open_flags: number
+          pending_claims: number
+          pending_invites: number
+        }[]
+      }
       my_mosque_permissions: {
         Args: { p_mosque: string }
         Returns: {
