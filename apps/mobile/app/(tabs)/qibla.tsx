@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Platform, View } from 'react-native';
 import * as Location from 'expo-location';
-import { Magnetometer } from 'expo-sensors';
 import { useTranslation } from 'react-i18next';
 import { useUnistyles } from 'react-native-unistyles';
 
@@ -41,8 +40,11 @@ function useDeviceHeading(): number | null {
       };
     }
 
+    // Native only: lazy-require so web bundling (where expo-sensors has no Magnetometer) doesn't crash.
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { Magnetometer } = require('expo-sensors') as typeof import('expo-sensors');
     Magnetometer.setUpdateInterval(120);
-    const sub = Magnetometer.addListener(({ x, y }) => {
+    const sub = Magnetometer.addListener(({ x, y }: { x: number; y: number }) => {
       if (!mounted) return;
       // Heading from magnetometer, assuming device held flat with screen up.
       let angle = Math.atan2(y, x) * (180 / Math.PI);
