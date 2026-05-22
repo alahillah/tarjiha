@@ -1,0 +1,107 @@
+import { useState } from 'react';
+import { Alert, Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import * as ImagePicker from 'expo-image-picker';
+import { router } from 'expo-router';
+import { useTranslation } from 'react-i18next';
+import { useUnistyles } from 'react-native-unistyles';
+
+import { Box, Button, Stack, Text } from '@tarjiha/ui';
+import { useAddMosque } from '@/hooks/use-add-mosque';
+
+const MAX_PHOTOS = 5;
+
+export default function PhotosStep() {
+  const { t } = useTranslation('mosque');
+  const { theme } = useUnistyles();
+  const { draft, patch } = useAddMosque();
+  const [picking, setPicking] = useState(false);
+
+  const handlePick = async () => {
+    setPicking(true);
+    try {
+      const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (!perm.granted) return;
+      const slotsLeft = MAX_PHOTOS - draft.photos.length;
+      if (slotsLeft <= 0) return;
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ImagePicker.MediaTypeOptions.Images,
+        allowsMultipleSelection: true,
+        quality: 0.85,
+        selectionLimit: slotsLeft,
+      });
+      if (result.canceled) return;
+      const added = result.assets.map((a) => ({
+        uri: a.uri,
+        mimeType: a.mimeType ?? null,
+        fileName: a.fileName ?? null,
+      }));
+      patch({ photos: [...draft.photos, ...added].slice(0, MAX_PHOTOS) });
+    } catch (e) {
+      Alert.alert(String((e as Error)?.message ?? e));
+    } finally {
+      setPicking(false);
+    }
+  };
+
+  const removeAt = (idx: number) => {
+    patch({ photos: draft.photos.filter((_, i) => i !== idx) });
+  };
+
+  return (
+    <ScrollView
+      style={{ flex: 1, backgroundColor: theme.colors.background }}
+      contentContainerStyle={{ paddingBottom: 32 }}
+    >
+      <Box padding="xl" gap="lg">
+        <Text variant="bodyMuted">{t('add.photosHelp')}</Text>
+
+        <Stack direction="row" gap="md" style={styles.grid}>
+          {draft.photos.map((p, idx) => (
+            <View key={`${p.uri}-${idx}`} style={styles.tile}>
+              <Image source={{ uri: p.uri }} style={styles.thumb} />
+              <Pressable
+                onPress={() => removeAt(idx)}
+                style={[
+                  styles.removeBtn,
+                  { backgroundColor: theme.colors.surface, borderColor: theme.colors.border },
+                ]}
+                accessibilityLabel={t('add.remove')}
+              >
+                <Text variant="caption">{t('add.remove')}</Text>
+              </Pressable>
+            </View>
+          ))}
+        </Stack>
+
+        <Button
+          label={t('add.pickPhotos')}
+          onPress={handlePick}
+          disabled={picking || draft.photos.length >= MAX_PHOTOS}
+          variant="secondary"
+          fullWidth
+        />
+
+        <Button
+          label={t('add.next')}
+          onPress={() => router.push('/add-mosque/review')}
+          fullWidth
+          size="lg"
+        />
+      </Box>
+    </ScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  grid: { flexWrap: 'wrap' },
+  tile: { width: 96 },
+  thumb: { width: 96, height: 96, borderRadius: 12 },
+  removeBtn: {
+    marginTop: 6,
+    paddingVertical: 4,
+    paddingHorizontal: 8,
+    borderWidth: 1,
+    borderRadius: 8,
+    alignItems: 'center',
+  },
+});

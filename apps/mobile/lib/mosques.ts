@@ -1,0 +1,135 @@
+import { File } from 'expo-file-system';
+import { Platform } from 'react-native';
+import { supabase } from './supabase';
+import type { Database } from '@tarjiha/supabase';
+
+type MosqueInsert = Database['public']['Tables']['mosques']['Insert'];
+type CalcMethod = Database['public']['Enums']['calc_method'];
+type AsrSchool = Database['public']['Enums']['asr_school'];
+
+export type CreateMosqueInput = {
+  nameEn: string;
+  nameAr?: string;
+  nameUr?: string;
+  descriptionEn?: string;
+  descriptionAr?: string;
+  descriptionUr?: string;
+  address?: string;
+  city?: string;
+  countryCode?: string;
+  lat: number;
+  lng: number;
+  timezone: string;
+  calcMethod: CalcMethod;
+  asrSchool: AsrSchool;
+  contactEmail?: string;
+  contactPhone?: string;
+  websiteUrl?: string;
+};
+
+function buildNameJson(input: CreateMosqueInput) {
+  const name: Record<string, string> = { en: input.nameEn };
+  if (input.nameAr?.trim()) name.ar = input.nameAr.trim();
+  if (input.nameUr?.trim()) name.ur = input.nameUr.trim();
+  return name;
+}
+
+function buildDescriptionJson(input: CreateMosqueInput) {
+  const desc: Record<string, string> = {};
+  if (input.descriptionEn?.trim()) desc.en = input.descriptionEn.trim();
+  if (input.descriptionAr?.trim()) desc.ar = input.descriptionAr.trim();
+  if (input.descriptionUr?.trim()) desc.ur = input.descriptionUr.trim();
+  return Object.keys(desc).length === 0 ? null : desc;
+}
+
+export async function createMosque(
+  input: CreateMosqueInput,
+  userId: string
+): Promise<{ id: string }> {
+  // PostGIS geography column accepts EWKT 'SRID=4326;POINT(lng lat)' over PostgREST.
+  const locationEwkt = `SRID=4326;POINT(${input.lng} ${input.lat})`;
+
+  const row: MosqueInsert = {
+    name: buildNameJson(input),
+    description: buildDescriptionJson(input),
+    address: input.address?.trim() || null,
+    city: input.city?.trim() || null,
+    country_code: input.countryCode?.trim().toUpperCase() || null,
+    location: locationEwkt as unknown as MosqueInsert['location'],
+    timezone: input.timezone,
+    calc_method: input.calcMethod,
+    asr_school: input.asrSchool,
+    status: 'active',
+    contact_email: input.contactEmail?.trim() || null,
+    contact_phone: input.contactPhone?.trim() || null,
+    website_url: input.websiteUrl?.trim() || null,
+    created_by: userId,
+  };
+
+  const { data, error } = await supabase
+    .from('mosques')
+    .insert(row)
+    .select('id')
+    .single();
+
+  if (error) throw error;
+  return { id: data.id };
+}
+
+export type LocalPhoto = { uri: string; mimeType?: string | null; fileName?: string | null };
+
+/**
+ * Uploads a single image to the mosque-photos bucket under
+ * `<uid>/<mosque_id>/<timestamp>-<n>.<ext>` and inserts a row in mosque_photos.
+ */
+export async function uploadMosquePhoto(
+  photo: LocalPhoto,
+  index: number,
+  ctx: { userId: string; mosqueId: string }
+): Promise<{ id: string; storagePath: string }> {
+  const mime = photo.mimeType ?? 'image/jpeg';
+  const ext =
+    photo.fileName?.split('.').pop()?.toLowerCase() ??
+    (mime === 'image/png' ? 'png' : mime === 'image/webp' ? 'webp' : 'jpg');
+  const storagePath = `${ctx.userId}/${ctx.mosqueId}/${Date.now()}-${index}.${ext}`;
+
+  const body =
+    Platform.OS === 'web'
+      ? await (await fetch(photo.uri)).blob()
+      : await readFileAsArrayBuffer(photo.uri);
+
+  const { error: uploadErr } = await supabase.storage
+    .from('mosque-photos')
+    .upload(storagePath, body as Blob | ArrayBuffer, {
+      contentType: mime,
+      upsert: false,
+    });
+  if (uploadErr) throw uploadErr;
+
+  const { data, error: insertErr } = await supabase
+    .from('mosque_photos')
+    .insert({
+      mosque_id: ctx.mosqueId,
+      storage_path: storagePath,
+      sort_order: index,
+      uploaded_by: ctx.userId,
+    })
+    .select('id')
+    .single();
+  if (insertErr) throw insertErr;
+
+  return { id: data.id, storagePath };
+}
+
+async function readFileAsArrayBuffer(uri: string): Promise<ArrayBuffer> {
+  const file = new File(uri);
+  return await file.arrayBuffer();
+}
+
+export async function setPrimaryPhoto(mosqueId: string, photoId: string): Promise<void> {
+  const { error } = await supabase
+    .from('mosques')
+    .update({ primary_photo_id: photoId })
+    .eq('id', mosqueId);
+  if (error) throw error;
+}
