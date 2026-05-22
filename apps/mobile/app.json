@@ -28,6 +28,9 @@
       "permissions": [
         "android.permission.ACCESS_COARSE_LOCATION",
         "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_FINE_LOCATION",
         "android.permission.RECORD_AUDIO"
       ]
     },
@@ -86,6 +89,12 @@
         "projectId": "897110a5-daf9-459e-8e1a-2eac23dbaa03"
       }
     },
-    "owner": "bashik"
+    "owner": "bashik",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/897110a5-daf9-459e-8e1a-2eac23dbaa03"
+    }
   }
 }

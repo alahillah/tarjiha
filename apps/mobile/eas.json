@@ -21,7 +21,8 @@
       "ios": {
         "resourceClass": "m-medium",
         "simulator": true
-      }
+      },
+      "channel": "development-simulator"
     },
     "preview": {
       "distribution": "internal",
