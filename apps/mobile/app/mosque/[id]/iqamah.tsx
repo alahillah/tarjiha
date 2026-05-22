@@ -23,6 +23,7 @@ import {
   isMosqueAdmin,
   upsertIqamahRule,
 } from '@/lib/iqamah';
+import { refreshSchedule } from '@/lib/schedule';
 
 type Draft = {
   id?: string;
@@ -174,6 +175,8 @@ export default function ManageIqamahScreen() {
         return [...without, saved].sort((a, b) => a.createdAt.localeCompare(b.createdAt));
       });
       setDrafts((prev) => prev.map((x, i) => (i === idx ? ruleToDraft(saved) : x)));
+      // Best-effort: refresh server schedule cache so notifications stay in sync.
+      refreshSchedule(id).catch(() => {});
     } catch (e) {
       Alert.alert(String((e as Error).message ?? e));
     } finally {
@@ -198,6 +201,7 @@ export default function ManageIqamahScreen() {
             await deleteIqamahRule(d.id!);
             setRules((prev) => prev.filter((r) => r.id !== d.id));
             setDrafts((prev) => prev.filter((_, i) => i !== idx));
+            refreshSchedule(id).catch(() => {});
           } catch (e) {
             Alert.alert(String((e as Error).message ?? e));
           }

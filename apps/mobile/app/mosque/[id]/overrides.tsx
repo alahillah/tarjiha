@@ -21,6 +21,7 @@ import {
   fetchPrayerOverrides,
   upsertPrayerOverride,
 } from '@/lib/prayer-overrides';
+import { refreshSchedule } from '@/lib/schedule';
 
 const PRAYER_NAMES: ReadonlyArray<PrayerName> = [
   'fajr',
@@ -146,6 +147,7 @@ export default function ManageOverridesScreen() {
         note: d.note.trim() ? { en: d.note.trim() } : null,
       });
       setDrafts((prev) => prev.map((x, i) => (i === idx ? overrideToDraft(saved) : x)));
+      refreshSchedule(id).catch(() => {});
     } catch (e) {
       Alert.alert(String((e as Error).message ?? e));
     } finally {
@@ -169,6 +171,7 @@ export default function ManageOverridesScreen() {
           try {
             await deletePrayerOverride(d.id!);
             setDrafts((prev) => prev.filter((_, i) => i !== idx));
+            refreshSchedule(id).catch(() => {});
           } catch (e) {
             Alert.alert(String((e as Error).message ?? e));
           }

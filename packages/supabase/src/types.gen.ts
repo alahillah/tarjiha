@@ -456,6 +456,44 @@ export type Database = {
           },
         ]
       }
+      prayer_schedule_cache: {
+        Row: {
+          adhan_at: string
+          computed_at: string
+          iqamah_at: string | null
+          is_override: boolean
+          mosque_id: string
+          on_date: string
+          prayer: Database["public"]["Enums"]["prayer_name"]
+        }
+        Insert: {
+          adhan_at: string
+          computed_at?: string
+          iqamah_at?: string | null
+          is_override?: boolean
+          mosque_id: string
+          on_date: string
+          prayer: Database["public"]["Enums"]["prayer_name"]
+        }
+        Update: {
+          adhan_at?: string
+          computed_at?: string
+          iqamah_at?: string | null
+          is_override?: boolean
+          mosque_id?: string
+          on_date?: string
+          prayer?: Database["public"]["Enums"]["prayer_name"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "prayer_schedule_cache_mosque_id_fkey"
+            columns: ["mosque_id"]
+            isOneToOne: false
+            referencedRelation: "mosques"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           asr_school: Database["public"]["Enums"]["asr_school"]
@@ -552,6 +590,7 @@ export type Database = {
           primary_photo_id: string
         }[]
       }
+      run_prayer_scheduler: { Args: never; Returns: number }
     }
     Enums: {
       app_locale: "en" | "ar" | "ur"
