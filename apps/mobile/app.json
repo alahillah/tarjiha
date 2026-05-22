@@ -9,9 +9,11 @@
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "ios": {
+      "bundleIdentifier": "com.tarjiha.app",
       "supportsTablet": true
     },
     "android": {
+      "package": "com.tarjiha.app",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -39,7 +41,8 @@
           }
         }
       ],
-      "expo-localization"
+      "expo-localization",
+      "react-native-edge-to-edge"
     ],
     "experiments": {
       "typedRoutes": true,

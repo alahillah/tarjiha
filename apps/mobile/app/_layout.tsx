@@ -3,6 +3,10 @@ import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import 'react-native-reanimated';
 
+// Side-effect import: registers Tarjiha themes/breakpoints with Unistyles.
+// MUST run before any component that calls StyleSheet.create from @tarjiha/ui.
+import '@tarjiha/ui';
+
 import { I18nProvider } from '@/i18n/I18nProvider';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 
