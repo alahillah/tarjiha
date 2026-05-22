@@ -55,3 +55,5 @@ test-results/
 
 # Misc
 *.local
+apps/mobile/dist
+apps/mobile/expo-env.d.ts
