@@ -242,3 +242,42 @@ export async function updateMemberNotifPrefs(
     .eq('user_id', userId);
   if (error) throw error;
 }
+
+// ============================================================================
+// Flags (community reports)
+// ============================================================================
+
+export type FlagReason =
+  | 'duplicate'
+  | 'incorrect_info'
+  | 'inappropriate'
+  | 'closed_permanently'
+  | 'other';
+
+export const FLAG_REASONS: readonly FlagReason[] = [
+  'duplicate',
+  'incorrect_info',
+  'inappropriate',
+  'closed_permanently',
+  'other',
+] as const;
+
+export async function reportMosque(input: {
+  mosqueId: string;
+  reporterId: string;
+  reason: FlagReason;
+  details?: string;
+}): Promise<{ id: string }> {
+  const { data, error } = await supabase
+    .from('flags')
+    .insert({
+      mosque_id: input.mosqueId,
+      reporter_id: input.reporterId,
+      reason: input.reason,
+      details: input.details?.trim() || null,
+    })
+    .select('id')
+    .single();
+  if (error) throw error;
+  return { id: data.id };
+}

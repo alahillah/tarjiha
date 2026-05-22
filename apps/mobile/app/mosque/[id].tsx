@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, ScrollView, View } from 'react-native';
-import { Stack as NavStack, useLocalSearchParams } from 'expo-router';
+import { Link, Stack as NavStack, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useUnistyles } from 'react-native-unistyles';
 
-import { Box, Card, Stack, Text } from '@tarjiha/ui';
+import { Box, Button, Card, Stack, Text } from '@tarjiha/ui';
 
 import { supabase } from '@/lib/supabase';
 import { pickLocalizedName } from '@/lib/mosques';
@@ -15,7 +15,7 @@ type MosqueRow = Database['public']['Tables']['mosques']['Row'];
 
 export default function MosqueDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { i18n } = useTranslation();
+  const { i18n, t } = useTranslation('mosque');
   const { theme } = useUnistyles();
 
   const [mosque, setMosque] = useState<MosqueRow | null>(null);
@@ -81,6 +81,12 @@ export default function MosqueDetailScreen() {
               <Text variant="bodyMuted">{mosque.contact_phone}</Text>
             ) : null}
             <MembershipCard mosqueId={mosque.id} />
+            <Link
+              href={{ pathname: '/mosque/flag', params: { mosqueId: mosque.id } }}
+              asChild
+            >
+              <Button label={t('flag.report')} variant="ghost" />
+            </Link>
           </Stack>
         )}
       </ScrollView>

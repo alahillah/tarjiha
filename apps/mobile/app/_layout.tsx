@@ -74,6 +74,7 @@ export default function RootLayout() {
                 <Stack.Screen name="(onboarding)" options={{ headerShown: false }} />
                 <Stack.Screen name="add-mosque" options={{ headerShown: true, presentation: 'modal' }} />
                 <Stack.Screen name="mosque/[id]" options={{ headerShown: true }} />
+                <Stack.Screen name="mosque/flag" options={{ headerShown: true, presentation: 'modal', title: 'Report mosque' }} />
                 <Stack.Screen name="modal" options={{ presentation: 'modal', title: 'Modal' }} />
               </Stack>
             </AuthGate>

@@ -85,5 +85,28 @@
       "jumuah": "Jumu'ah"
     },
     "error": "Could not update notification preferences."
+  },
+  "flag": {
+    "title": "Report mosque",
+    "subtitle": "Help keep Tarjiha accurate. Reports are reviewed by moderators and remain confidential.",
+    "report": "Report this mosque",
+    "submit": "Submit report",
+    "submitting": "Submitting…",
+    "cancel": "Cancel",
+    "successTitle": "Report submitted",
+    "successBody": "Thank you. Our team will review this mosque shortly.",
+    "errorTitle": "Could not submit report",
+    "detailsLabel": "Details (optional)",
+    "detailsPlaceholder": "Tell us what's wrong…",
+    "reasons": {
+      "duplicate": "Duplicate of another mosque",
+      "incorrect_info": "Incorrect information",
+      "inappropriate": "Inappropriate content",
+      "closed_permanently": "Permanently closed",
+      "other": "Other"
+    },
+    "validation": {
+      "reasonRequired": "Please choose a reason."
+    }
   }
 }
