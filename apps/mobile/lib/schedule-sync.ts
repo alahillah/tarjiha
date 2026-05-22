@@ -117,11 +117,13 @@ type ScheduledItem = {
   title: string;
   body: string;
   data: Record<string, unknown>;
+  sound: NonNullable<NotifPrefs['sound']>;
 };
 
 function buildItemsForMosque(plan: MosquePlan, entries: ScheduleEntry[]): ScheduledItem[] {
   const out: ScheduledItem[] = [];
   const now = Date.now();
+  const sound: NonNullable<NotifPrefs['sound']> = plan.prefs.sound ?? 'adhan';
   for (const e of entries) {
     if (e.adhanAt.getTime() > now && prayerEnabled(plan.prefs, e.prayer, 'adhan')) {
       if (!inDnd(e.adhanAt, plan.prefs.dnd)) {
@@ -131,6 +133,7 @@ function buildItemsForMosque(plan: MosquePlan, entries: ScheduleEntry[]): Schedu
           title: plan.mosqueName,
           body: `Adhan — ${e.prayer.charAt(0).toUpperCase()}${e.prayer.slice(1)}`,
           data: { mosqueId: plan.mosqueId, prayer: e.prayer, kind: 'adhan', onDate: e.onDate },
+          sound,
         });
       }
     }
@@ -146,6 +149,7 @@ function buildItemsForMosque(plan: MosquePlan, entries: ScheduleEntry[]): Schedu
           title: plan.mosqueName,
           body: `Iqamah — ${e.prayer.charAt(0).toUpperCase()}${e.prayer.slice(1)}`,
           data: { mosqueId: plan.mosqueId, prayer: e.prayer, kind: 'iqamah', onDate: e.onDate },
+          sound,
         });
       }
     }
@@ -163,7 +167,7 @@ async function scheduleItems(items: ScheduledItem[]): Promise<void> {
           title: item.title,
           body: item.body,
           data: item.data,
-          sound: 'default',
+          sound: item.sound === 'silent' ? undefined : 'default',
         },
         trigger: {
           type: Notifications.SchedulableTriggerInputTypes.DATE,

@@ -84,7 +84,19 @@
       "isha": "Isha",
       "jumuah": "Jumu'ah"
     },
-    "error": "Could not update notification preferences."
+    "error": "Could not update notification preferences.",
+    "sound": "Adhan sound",
+    "sounds": {
+      "adhan": "Full adhan",
+      "beep": "Short beep",
+      "silent": "Silent"
+    },
+    "dnd": "Do not disturb",
+    "dndFrom": "From",
+    "dndTo": "To",
+    "dndHint": "24-hour format, e.g. 22:00",
+    "dndOff": "Off",
+    "dndClear": "Clear"
   },
   "flag": {
     "title": "Report mosque",
