@@ -108,5 +108,38 @@
     "validation": {
       "reasonRequired": "Please choose a reason."
     }
+  },
+  "times": {
+    "title": "Today's prayer times",
+    "computed": "Computed from {{method}} · Asr: {{asr}}",
+    "timezone": "Times shown in {{tz}}",
+    "next": "Next",
+    "prayers": {
+      "fajr": "Fajr",
+      "sunrise": "Sunrise",
+      "dhuhr": "Dhuhr",
+      "asr": "Asr",
+      "maghrib": "Maghrib",
+      "isha": "Isha"
+    },
+    "calcMethods": {
+      "muslim_world_league": "Muslim World League",
+      "egyptian": "Egyptian General Authority",
+      "karachi": "University of Islamic Sciences, Karachi",
+      "umm_al_qura": "Umm Al-Qura, Makkah",
+      "dubai": "Dubai",
+      "qatar": "Qatar",
+      "kuwait": "Kuwait",
+      "moonsighting_committee": "Moonsighting Committee",
+      "singapore": "Singapore",
+      "turkey": "Turkey (Diyanet)",
+      "tehran": "Institute of Geophysics, Tehran",
+      "north_america": "ISNA (North America)",
+      "custom": "Custom"
+    },
+    "asrSchools": {
+      "standard": "Standard (Shafi'i, Maliki, Hanbali)",
+      "hanafi": "Hanafi"
+    }
   }
 }

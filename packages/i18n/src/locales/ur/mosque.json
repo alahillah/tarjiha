@@ -108,5 +108,38 @@
     "validation": {
       "reasonRequired": "براہ کرم وجہ منتخب کریں۔"
     }
+  },
+  "times": {
+    "title": "آج کے نمازوں کے اوقات",
+    "computed": "{{method}} سے حساب کردہ · عصر: {{asr}}",
+    "timezone": "اوقات {{tz}} میں دکھائے گئے ہیں",
+    "next": "اگلی",
+    "prayers": {
+      "fajr": "فجر",
+      "sunrise": "طلوع آفتاب",
+      "dhuhr": "ظہر",
+      "asr": "عصر",
+      "maghrib": "مغرب",
+      "isha": "عشاء"
+    },
+    "calcMethods": {
+      "muslim_world_league": "مسلم ورلڈ لیگ",
+      "egyptian": "مصری جنرل اتھارٹی",
+      "karachi": "جامعہ علوم اسلامیہ، کراچی",
+      "umm_al_qura": "ام القریٰ، مکہ",
+      "dubai": "دبئی",
+      "qatar": "قطر",
+      "kuwait": "کویت",
+      "moonsighting_committee": "مون سائٹنگ کمیٹی",
+      "singapore": "سنگاپور",
+      "turkey": "ترکی (دیانت)",
+      "tehran": "جیو فزکس انسٹیٹیوٹ، تہران",
+      "north_america": "آئی ایس این اے (شمالی امریکہ)",
+      "custom": "حسبِ ضرورت"
+    },
+    "asrSchools": {
+      "standard": "معیاری (شافعی، مالکی، حنبلی)",
+      "hanafi": "حنفی"
+    }
   }
 }

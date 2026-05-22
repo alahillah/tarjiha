@@ -5,20 +5,22 @@ import { useTranslation } from 'react-i18next';
 import { useUnistyles } from 'react-native-unistyles';
 
 import { Box, Button, Card, Stack, Text } from '@tarjiha/ui';
+import type { AsrSchool, CalcMethod } from '@tarjiha/core';
 
 import { supabase } from '@/lib/supabase';
 import { pickLocalizedName } from '@/lib/mosques';
 import { MembershipCard } from '@/components/mosque/MembershipCard';
+import { PrayerTimesCard } from '@/components/mosque/PrayerTimesCard';
 import type { Database } from '@tarjiha/supabase';
 
-type MosqueRow = Database['public']['Tables']['mosques']['Row'];
+type MosqueDetail = Database['public']['Functions']['get_mosque_detail']['Returns'][number];
 
 export default function MosqueDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { i18n, t } = useTranslation('mosque');
   const { theme } = useUnistyles();
 
-  const [mosque, setMosque] = useState<MosqueRow | null>(null);
+  const [mosque, setMosque] = useState<MosqueDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -27,9 +29,7 @@ export default function MosqueDetailScreen() {
     let cancelled = false;
     (async () => {
       const { data, error: err } = await supabase
-        .from('mosques')
-        .select('*')
-        .eq('id', id)
+        .rpc('get_mosque_detail', { p_id: id })
         .maybeSingle();
       if (cancelled) return;
       if (err) setError(err.message);
@@ -79,6 +79,17 @@ export default function MosqueDetailScreen() {
             ) : null}
             {mosque.contact_phone ? (
               <Text variant="bodyMuted">{mosque.contact_phone}</Text>
+            ) : null}
+            {mosque.lat != null && mosque.lng != null && mosque.timezone ? (
+              <PrayerTimesCard
+                lat={mosque.lat}
+                lng={mosque.lng}
+                timezone={mosque.timezone}
+                calcMethod={mosque.calc_method as CalcMethod}
+                asrSchool={mosque.asr_school as AsrSchool}
+                fajrAngle={mosque.fajr_angle != null ? Number(mosque.fajr_angle) : null}
+                ishaAngle={mosque.isha_angle != null ? Number(mosque.isha_angle) : null}
+              />
             ) : null}
             <MembershipCard mosqueId={mosque.id} />
             <Link

@@ -108,5 +108,38 @@
     "validation": {
       "reasonRequired": "يرجى اختيار سبب."
     }
+  },
+  "times": {
+    "title": "أوقات الصلاة اليوم",
+    "computed": "محسوبة من {{method}} · العصر: {{asr}}",
+    "timezone": "الأوقات بتوقيت {{tz}}",
+    "next": "التالية",
+    "prayers": {
+      "fajr": "الفجر",
+      "sunrise": "الشروق",
+      "dhuhr": "الظهر",
+      "asr": "العصر",
+      "maghrib": "المغرب",
+      "isha": "العشاء"
+    },
+    "calcMethods": {
+      "muslim_world_league": "رابطة العالم الإسلامي",
+      "egyptian": "الهيئة المصرية العامة",
+      "karachi": "جامعة العلوم الإسلامية، كراتشي",
+      "umm_al_qura": "أم القرى، مكة",
+      "dubai": "دبي",
+      "qatar": "قطر",
+      "kuwait": "الكويت",
+      "moonsighting_committee": "لجنة رؤية الهلال",
+      "singapore": "سنغافورة",
+      "turkey": "تركيا (ديانت)",
+      "tehran": "معهد الجيوفيزياء، طهران",
+      "north_america": "ISNA (أمريكا الشمالية)",
+      "custom": "مخصّص"
+    },
+    "asrSchools": {
+      "standard": "القياسية (شافعي، مالكي، حنبلي)",
+      "hanafi": "حنفي"
+    }
   }
 }

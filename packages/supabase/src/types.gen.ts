@@ -397,6 +397,34 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      get_mosque_detail: {
+        Args: { p_id: string }
+        Returns: {
+          address: string
+          asr_school: Database["public"]["Enums"]["asr_school"]
+          calc_method: Database["public"]["Enums"]["calc_method"]
+          city: string
+          claim_status: Database["public"]["Enums"]["claim_status"]
+          contact_email: string
+          contact_phone: string
+          country_code: string
+          created_at: string
+          created_by: string
+          description: Json
+          fajr_angle: number
+          id: string
+          isha_angle: number
+          lat: number
+          lng: number
+          name: Json
+          plan_tier: Database["public"]["Enums"]["plan_tier"]
+          primary_photo_id: string
+          status: Database["public"]["Enums"]["mosque_status"]
+          timezone: string
+          updated_at: string
+          website_url: string
+        }[]
+      }
       is_mosque_admin: {
         Args: { p_mosque: string; p_user: string }
         Returns: boolean
