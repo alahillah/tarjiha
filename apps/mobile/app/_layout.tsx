@@ -2,7 +2,7 @@ import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native
 import { Stack, useRouter, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
-import { View } from 'react-native';
+import { AppState, View } from 'react-native';
 import 'react-native-reanimated';
 
 // Side-effect import: registers Tarjiha themes/breakpoints with Unistyles.
@@ -14,6 +14,7 @@ import { AuthProvider, useAuth } from '@/hooks/use-auth';
 import { ProfileProvider, useProfile } from '@/hooks/use-profile';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { registerDeviceForUser } from '@/lib/notifications';
+import { syncPrayerNotifications } from '@/lib/schedule-sync';
 
 export const unstable_settings = {
   anchor: '(tabs)',
@@ -28,6 +29,16 @@ function AuthGate({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!session?.user?.id) return;
     void registerDeviceForUser(session.user.id);
+    void syncPrayerNotifications(session.user.id);
+  }, [session?.user?.id]);
+
+  useEffect(() => {
+    const userId = session?.user?.id;
+    if (!userId) return;
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active') void syncPrayerNotifications(userId);
+    });
+    return () => sub.remove();
   }, [session?.user?.id]);
 
   useEffect(() => {

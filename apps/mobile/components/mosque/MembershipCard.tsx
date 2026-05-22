@@ -16,6 +16,10 @@ import {
   type NotifPrefs,
   type PrayerKey,
 } from '@/lib/mosques';
+import {
+  cancelPrayerNotificationsForMosque,
+  syncPrayerNotifications,
+} from '@/lib/schedule-sync';
 
 type Props = { mosqueId: string };
 
@@ -79,6 +83,7 @@ export function MembershipCard({ mosqueId }: Props) {
     try {
       const m = await joinMosque(mosqueId, userId);
       setMembership(m);
+      void syncPrayerNotifications(userId);
     } catch (e) {
       console.warn('joinMosque error', e);
       Alert.alert(String(e instanceof Error ? e.message : e));
@@ -93,6 +98,7 @@ export function MembershipCard({ mosqueId }: Props) {
     try {
       await leaveMosque(mosqueId, userId);
       setMembership(null);
+      await cancelPrayerNotificationsForMosque(mosqueId);
     } catch (e) {
       console.warn('leaveMosque error', e);
       Alert.alert(String(e instanceof Error ? e.message : e));
@@ -108,6 +114,7 @@ export function MembershipCard({ mosqueId }: Props) {
       setMembership({ ...membership, notif_prefs: next });
       try {
         await updateMemberNotifPrefs(mosqueId, userId, next);
+        void syncPrayerNotifications(userId);
       } catch (e) {
         console.warn('updateMemberNotifPrefs', e);
         setMembership(prev);
