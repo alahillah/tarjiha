@@ -8,6 +8,7 @@ import { Box, Card, Stack, Text } from '@tarjiha/ui';
 
 import { supabase } from '@/lib/supabase';
 import { pickLocalizedName } from '@/lib/mosques';
+import { MembershipCard } from '@/components/mosque/MembershipCard';
 import type { Database } from '@tarjiha/supabase';
 
 type MosqueRow = Database['public']['Tables']['mosques']['Row'];
@@ -79,6 +80,7 @@ export default function MosqueDetailScreen() {
             {mosque.contact_phone ? (
               <Text variant="bodyMuted">{mosque.contact_phone}</Text>
             ) : null}
+            <MembershipCard mosqueId={mosque.id} />
           </Stack>
         )}
       </ScrollView>

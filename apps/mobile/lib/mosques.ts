@@ -167,3 +167,78 @@ export async function setPrimaryPhoto(mosqueId: string, photoId: string): Promis
     .eq('id', mosqueId);
   if (error) throw error;
 }
+
+// ============================================================================
+// Membership (join / leave / per-mosque notification preferences)
+// ============================================================================
+
+export type PrayerKey = 'fajr' | 'dhuhr' | 'asr' | 'maghrib' | 'isha' | 'jumuah';
+export const PRAYER_KEYS: readonly PrayerKey[] = [
+  'fajr',
+  'dhuhr',
+  'asr',
+  'maghrib',
+  'isha',
+  'jumuah',
+] as const;
+
+export type NotifPrefs = {
+  adhan?: boolean;
+  iqamah?: boolean;
+  perPrayer?: Partial<Record<PrayerKey, boolean>>;
+  sound?: 'adhan' | 'beep' | 'silent';
+  dnd?: { from: string | null; to: string | null };
+};
+
+export type Membership = {
+  mosque_id: string;
+  user_id: string;
+  joined_at: string;
+  notif_prefs: NotifPrefs;
+};
+
+export async function getMembership(
+  mosqueId: string,
+  userId: string
+): Promise<Membership | null> {
+  const { data, error } = await supabase
+    .from('mosque_members')
+    .select('*')
+    .eq('mosque_id', mosqueId)
+    .eq('user_id', userId)
+    .maybeSingle();
+  if (error) throw error;
+  return data ? (data as unknown as Membership) : null;
+}
+
+export async function joinMosque(mosqueId: string, userId: string): Promise<Membership> {
+  const { data, error } = await supabase
+    .from('mosque_members')
+    .insert({ mosque_id: mosqueId, user_id: userId })
+    .select('*')
+    .single();
+  if (error) throw error;
+  return data as unknown as Membership;
+}
+
+export async function leaveMosque(mosqueId: string, userId: string): Promise<void> {
+  const { error } = await supabase
+    .from('mosque_members')
+    .delete()
+    .eq('mosque_id', mosqueId)
+    .eq('user_id', userId);
+  if (error) throw error;
+}
+
+export async function updateMemberNotifPrefs(
+  mosqueId: string,
+  userId: string,
+  prefs: NotifPrefs
+): Promise<void> {
+  const { error } = await supabase
+    .from('mosque_members')
+    .update({ notif_prefs: prefs as unknown as Database['public']['Tables']['mosque_members']['Update']['notif_prefs'] })
+    .eq('mosque_id', mosqueId)
+    .eq('user_id', userId);
+  if (error) throw error;
+}

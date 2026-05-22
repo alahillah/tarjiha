@@ -63,5 +63,27 @@
     "verified": "Verified",
     "pro": "Pro",
     "custom": "Custom"
+  },
+  "membership": {
+    "title": "Notifications",
+    "subtitle": "Choose which prayer alerts you receive from this mosque.",
+    "join": "Join mosque",
+    "joining": "Joining…",
+    "leave": "Leave mosque",
+    "leaving": "Leaving…",
+    "joined": "You're a member",
+    "loginRequired": "Sign in to join this mosque.",
+    "adhanMaster": "Adhan notifications",
+    "iqamahMaster": "Iqamah notifications",
+    "perPrayer": "Per-prayer overrides",
+    "prayers": {
+      "fajr": "Fajr",
+      "dhuhr": "Dhuhr",
+      "asr": "Asr",
+      "maghrib": "Maghrib",
+      "isha": "Isha",
+      "jumuah": "Jumu'ah"
+    },
+    "error": "Could not update notification preferences."
   }
 }
