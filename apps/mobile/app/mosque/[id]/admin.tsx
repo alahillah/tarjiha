@@ -89,7 +89,19 @@ export default function AdminDashboardScreen() {
                     <Button
                       label={t('admin.manageBilling')}
                       variant="secondary"
-                      onPress={() => Linking.openURL(portalUrl(id!))}
+                      onPress={async () => {
+                        try {
+                          const { data, error } = await supabase.functions.invoke<{
+                            url: string;
+                          }>('stripe-portal', {
+                            body: { mosque_id: id! },
+                          });
+                          if (error) throw error;
+                          if (data?.url) await Linking.openURL(data.url);
+                        } catch (e) {
+                          await Linking.openURL(portalUrl(id!));
+                        }
+                      }}
                       fullWidth
                     />
                   ) : null
