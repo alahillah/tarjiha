@@ -12,14 +12,16 @@ import {
   decideClaim,
   getClaimEvidenceSignedUrl,
   isStaff,
+  listAuditEntries,
   listOpenFlags,
   listPendingClaims,
   resolveFlag,
+  type AuditEntry,
   type OpenFlag,
   type PendingClaim,
 } from '@/lib/staff';
 
-type Tab = 'claims' | 'flags';
+type Tab = 'claims' | 'flags' | 'audit';
 
 export default function StaffScreen() {
   const { i18n, t } = useTranslation('staff');
@@ -30,13 +32,15 @@ export default function StaffScreen() {
   const [tab, setTab] = useState<Tab>('claims');
   const [claims, setClaims] = useState<PendingClaim[]>([]);
   const [flags, setFlags] = useState<OpenFlag[]>([]);
+  const [audit, setAudit] = useState<AuditEntry[]>([]);
   const [notesById, setNotesById] = useState<Record<string, string>>({});
   const [busyId, setBusyId] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
-    const [c, f] = await Promise.all([listPendingClaims(), listOpenFlags()]);
+    const [c, f, a] = await Promise.all([listPendingClaims(), listOpenFlags(), listAuditEntries()]);
     setClaims(c);
     setFlags(f);
+    setAudit(a);
   }, []);
 
   useEffect(() => {
@@ -103,7 +107,7 @@ export default function StaffScreen() {
         ) : (
           <Stack gap="md">
             <View style={{ flexDirection: 'row', gap: theme.spacing.sm }}>
-              {(['claims', 'flags'] as Tab[]).map((k) => {
+              {(['claims', 'flags', 'audit'] as Tab[]).map((k) => {
                 const active = tab === k;
                 return (
                   <Pressable
@@ -181,33 +185,59 @@ export default function StaffScreen() {
                   </Card>
                 ))
               )
-            ) : flags.length === 0 ? (
-              <Text variant="bodyMuted">{t('flags.empty')}</Text>
+            ) : tab === 'flags' ? (
+              flags.length === 0 ? (
+                <Text variant="bodyMuted">{t('flags.empty')}</Text>
+              ) : (
+                flags.map((f) => (
+                  <Card key={f.id}>
+                    <Stack gap="sm">
+                      <Text variant="headingSm">{pickLocalizedName(f.mosque_name, i18n.language)}</Text>
+                      <Text>{t('flags.reason')}: {f.reason}</Text>
+                      {f.details ? <Text variant="bodyMuted">{t('flags.details')}: {f.details}</Text> : null}
+                      <TextInput
+                        value={notesById[f.id] ?? ''}
+                        onChangeText={(v) => setNotesById((m) => ({ ...m, [f.id]: v }))}
+                        placeholder={t('flags.resolverNotes')}
+                        placeholderTextColor={theme.colors.textMuted}
+                        style={inputStyle(theme)}
+                      />
+                      <Button
+                        label={t('flags.resolve')}
+                        onPress={() => onResolve(f, false)}
+                        disabled={busyId === f.id}
+                      />
+                      <Button
+                        label={t('flags.resolveAndArchive')}
+                        variant="secondary"
+                        onPress={() => onResolve(f, true)}
+                        disabled={busyId === f.id}
+                      />
+                    </Stack>
+                  </Card>
+                ))
+              )
+            ) : audit.length === 0 ? (
+              <Text variant="bodyMuted">{t('audit.empty')}</Text>
             ) : (
-              flags.map((f) => (
-                <Card key={f.id}>
+              audit.map((a) => (
+                <Card key={a.id}>
                   <Stack gap="sm">
-                    <Text variant="headingSm">{pickLocalizedName(f.mosque_name, i18n.language)}</Text>
-                    <Text>{t('flags.reason')}: {f.reason}</Text>
-                    {f.details ? <Text variant="bodyMuted">{t('flags.details')}: {f.details}</Text> : null}
-                    <TextInput
-                      value={notesById[f.id] ?? ''}
-                      onChangeText={(v) => setNotesById((m) => ({ ...m, [f.id]: v }))}
-                      placeholder={t('flags.resolverNotes')}
-                      placeholderTextColor={theme.colors.textMuted}
-                      style={inputStyle(theme)}
-                    />
-                    <Button
-                      label={t('flags.resolve')}
-                      onPress={() => onResolve(f, false)}
-                      disabled={busyId === f.id}
-                    />
-                    <Button
-                      label={t('flags.resolveAndArchive')}
-                      variant="secondary"
-                      onPress={() => onResolve(f, true)}
-                      disabled={busyId === f.id}
-                    />
+                    <Text variant="headingSm">{a.action}</Text>
+                    {a.mosque_name ? (
+                      <Text variant="bodyMuted">
+                        {pickLocalizedName(a.mosque_name, i18n.language)}
+                      </Text>
+                    ) : null}
+                    {a.actor_email ? (
+                      <Text variant="bodyMuted">{a.actor_email}</Text>
+                    ) : null}
+                    <Text variant="bodyMuted">
+                      {new Date(a.created_at).toLocaleString(i18n.language)}
+                    </Text>
+                    {a.details ? (
+                      <Text variant="caption">{JSON.stringify(a.details)}</Text>
+                    ) : null}
                   </Stack>
                 </Card>
               ))

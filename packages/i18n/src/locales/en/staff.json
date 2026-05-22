@@ -3,7 +3,8 @@
   "notAllowed": "You are not a Tarjiha staff member.",
   "tabs": {
     "claims": "Claims",
-    "flags": "Flags"
+    "flags": "Flags",
+    "audit": "Audit"
   },
   "claims": {
     "empty": "No pending claims.",
@@ -28,5 +29,8 @@
     "resolverNotes": "Resolver notes",
     "resolved": "Resolved",
     "error": "Could not resolve flag"
+  },
+  "audit": {
+    "empty": "No audit entries yet."
   }
 }

@@ -14,6 +14,44 @@ export type Database = {
   }
   public: {
     Tables: {
+      audit_log: {
+        Row: {
+          action: string
+          actor_id: string | null
+          created_at: string
+          details: Json | null
+          id: string
+          mosque_id: string | null
+          target_id: string | null
+        }
+        Insert: {
+          action: string
+          actor_id?: string | null
+          created_at?: string
+          details?: Json | null
+          id?: string
+          mosque_id?: string | null
+          target_id?: string | null
+        }
+        Update: {
+          action?: string
+          actor_id?: string | null
+          created_at?: string
+          details?: Json | null
+          id?: string
+          mosque_id?: string | null
+          target_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "audit_log_mosque_id_fkey"
+            columns: ["mosque_id"]
+            isOneToOne: false
+            referencedRelation: "mosques"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       devices: {
         Row: {
           app_version: string | null
@@ -652,6 +690,15 @@ export type Database = {
     Functions: {
       _claim_code_hash: { Args: { p_code: string }; Returns: string }
       _require_staff: { Args: never; Returns: undefined }
+      audit: {
+        Args: {
+          p_action: string
+          p_details: Json
+          p_mosque_id: string
+          p_target_id: string
+        }
+        Returns: undefined
+      }
       create_claim_code: {
         Args: { p_code: string; p_mosque_id: string; p_ttl_days?: number }
         Returns: string
@@ -714,6 +761,20 @@ export type Database = {
       staff_decide_claim: {
         Args: { p_approve: boolean; p_claim_id: string; p_notes?: string }
         Returns: undefined
+      }
+      staff_list_audit: {
+        Args: { p_limit?: number }
+        Returns: {
+          action: string
+          actor_email: string
+          actor_id: string
+          created_at: string
+          details: Json
+          id: string
+          mosque_id: string
+          mosque_name: Json
+          target_id: string
+        }[]
       }
       staff_list_open_flags: {
         Args: { p_limit?: number }

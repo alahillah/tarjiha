@@ -5,6 +5,8 @@ export type PendingClaim =
   Database['public']['Functions']['staff_list_pending_claims']['Returns'][number];
 export type OpenFlag =
   Database['public']['Functions']['staff_list_open_flags']['Returns'][number];
+export type AuditEntry =
+  Database['public']['Functions']['staff_list_audit']['Returns'][number];
 
 export async function isStaff(userId: string): Promise<boolean> {
   const { data, error } = await supabase
@@ -52,6 +54,12 @@ export async function resolveFlag(
     p_notes: (notes ?? '') as string,
   });
   if (error) throw error;
+}
+
+export async function listAuditEntries(limit = 100): Promise<AuditEntry[]> {
+  const { data, error } = await supabase.rpc('staff_list_audit', { p_limit: limit });
+  if (error) throw error;
+  return data ?? [];
 }
 
 export async function getClaimEvidenceSignedUrl(
