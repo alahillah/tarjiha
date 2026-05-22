@@ -1,0 +1,32 @@
+{
+  "title": "الفريق",
+  "notAllowed": "أنت لست عضوًا في فريق ترجيحة.",
+  "tabs": {
+    "claims": "المطالبات",
+    "flags": "البلاغات"
+  },
+  "claims": {
+    "empty": "لا توجد مطالبات قيد المراجعة.",
+    "method": "الطريقة",
+    "phone": "الهاتف",
+    "notes": "ملاحظات",
+    "evidence": "الدليل",
+    "openEvidence": "فتح الدليل",
+    "approve": "قبول",
+    "reject": "رفض",
+    "reviewerNotes": "ملاحظات المراجِع",
+    "approved": "تم القبول",
+    "rejected": "تم الرفض",
+    "error": "تعذّر اتخاذ قرار بشأن المطالبة"
+  },
+  "flags": {
+    "empty": "لا توجد بلاغات مفتوحة.",
+    "reason": "السبب",
+    "details": "التفاصيل",
+    "resolve": "حلّ",
+    "resolveAndArchive": "حلّ وأرشفة المسجد",
+    "resolverNotes": "ملاحظات الحل",
+    "resolved": "تم الحل",
+    "error": "تعذّر حلّ البلاغ"
+  }
+}

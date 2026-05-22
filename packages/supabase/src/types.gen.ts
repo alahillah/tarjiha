@@ -610,6 +610,7 @@ export type Database = {
           created_at: string
           display_name: string | null
           id: string
+          is_staff: boolean
           locale: Database["public"]["Enums"]["app_locale"]
           notif_prefs: Json
           onboarded_at: string | null
@@ -622,6 +623,7 @@ export type Database = {
           created_at?: string
           display_name?: string | null
           id: string
+          is_staff?: boolean
           locale?: Database["public"]["Enums"]["app_locale"]
           notif_prefs?: Json
           onboarded_at?: string | null
@@ -634,6 +636,7 @@ export type Database = {
           created_at?: string
           display_name?: string | null
           id?: string
+          is_staff?: boolean
           locale?: Database["public"]["Enums"]["app_locale"]
           notif_prefs?: Json
           onboarded_at?: string | null
@@ -648,6 +651,7 @@ export type Database = {
     }
     Functions: {
       _claim_code_hash: { Args: { p_code: string }; Returns: string }
+      _require_staff: { Args: never; Returns: undefined }
       create_claim_code: {
         Args: { p_code: string; p_mosque_id: string; p_ttl_days?: number }
         Returns: string
@@ -684,6 +688,7 @@ export type Database = {
         Args: { p_mosque: string; p_user: string }
         Returns: boolean
       }
+      is_staff: { Args: { p_user: string }; Returns: boolean }
       nearby_mosques: {
         Args: {
           p_lat: number
@@ -706,6 +711,44 @@ export type Database = {
       }
       run_prayer_scheduler: { Args: never; Returns: number }
       run_push_dispatcher: { Args: never; Returns: number }
+      staff_decide_claim: {
+        Args: { p_approve: boolean; p_claim_id: string; p_notes?: string }
+        Returns: undefined
+      }
+      staff_list_open_flags: {
+        Args: { p_limit?: number }
+        Returns: {
+          created_at: string
+          details: string
+          id: string
+          mosque_id: string
+          mosque_name: Json
+          reason: string
+          reporter_id: string
+        }[]
+      }
+      staff_list_pending_claims: {
+        Args: { p_limit?: number }
+        Returns: {
+          claimant_email: string
+          claimant_id: string
+          claimant_name: string
+          contact_phone: string
+          created_at: string
+          evidence_url: string
+          id: string
+          method: Database["public"]["Enums"]["claim_method"]
+          mosque_city: string
+          mosque_country: string
+          mosque_id: string
+          mosque_name: Json
+          notes: string
+        }[]
+      }
+      staff_resolve_flag: {
+        Args: { p_archive?: boolean; p_flag_id: string; p_notes?: string }
+        Returns: undefined
+      }
       submit_claim_for_review: {
         Args: {
           p_contact_phone: string

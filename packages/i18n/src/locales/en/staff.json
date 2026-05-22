@@ -1,0 +1,32 @@
+{
+  "title": "Staff",
+  "notAllowed": "You are not a Tarjiha staff member.",
+  "tabs": {
+    "claims": "Claims",
+    "flags": "Flags"
+  },
+  "claims": {
+    "empty": "No pending claims.",
+    "method": "Method",
+    "phone": "Phone",
+    "notes": "Notes",
+    "evidence": "Evidence",
+    "openEvidence": "Open evidence",
+    "approve": "Approve",
+    "reject": "Reject",
+    "reviewerNotes": "Reviewer notes",
+    "approved": "Approved",
+    "rejected": "Rejected",
+    "error": "Could not decide claim"
+  },
+  "flags": {
+    "empty": "No open flags.",
+    "reason": "Reason",
+    "details": "Details",
+    "resolve": "Resolve",
+    "resolveAndArchive": "Resolve & archive mosque",
+    "resolverNotes": "Resolver notes",
+    "resolved": "Resolved",
+    "error": "Could not resolve flag"
+  }
+}
