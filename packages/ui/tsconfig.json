@@ -1,0 +1,4 @@
+{
+  "extends": "@tarjiha/config/tsconfig/react-native.json",
+  "include": ["src/**/*"]
+}
