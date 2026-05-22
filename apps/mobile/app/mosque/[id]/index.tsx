@@ -138,9 +138,23 @@ export default function MosqueDetailScreen() {
                 >
                   <Button label={t('overrides.manageButton')} variant="secondary" />
                 </Link>
+                <Link
+                  href={{ pathname: '/mosque/[id]/claim-code', params: { id: mosque.id } }}
+                  asChild
+                >
+                  <Button label={t('claim.generateCode.title')} variant="secondary" />
+                </Link>
               </Stack>
             ) : null}
             <MembershipCard mosqueId={mosque.id} />
+            {!isAdmin && mosque.claim_status !== 'verified' ? (
+              <Link
+                href={{ pathname: '/mosque/[id]/claim', params: { id: mosque.id } }}
+                asChild
+              >
+                <Button label={t('claim.openClaim')} variant="secondary" />
+              </Link>
+            ) : null}
             <Link
               href={{ pathname: '/mosque/flag', params: { mosqueId: mosque.id } }}
               asChild

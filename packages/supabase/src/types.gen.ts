@@ -194,6 +194,47 @@ export type Database = {
           },
         ]
       }
+      mosque_claim_codes: {
+        Row: {
+          code_hash: string
+          created_at: string
+          created_by: string | null
+          expires_at: string
+          id: string
+          mosque_id: string
+          used_at: string | null
+          used_by: string | null
+        }
+        Insert: {
+          code_hash: string
+          created_at?: string
+          created_by?: string | null
+          expires_at: string
+          id?: string
+          mosque_id: string
+          used_at?: string | null
+          used_by?: string | null
+        }
+        Update: {
+          code_hash?: string
+          created_at?: string
+          created_by?: string | null
+          expires_at?: string
+          id?: string
+          mosque_id?: string
+          used_at?: string | null
+          used_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mosque_claim_codes_mosque_id_fkey"
+            columns: ["mosque_id"]
+            isOneToOne: false
+            referencedRelation: "mosques"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       mosque_claims: {
         Row: {
           claimant_id: string
@@ -606,6 +647,11 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      _claim_code_hash: { Args: { p_code: string }; Returns: string }
+      create_claim_code: {
+        Args: { p_code: string; p_mosque_id: string; p_ttl_days?: number }
+        Returns: string
+      }
       get_mosque_detail: {
         Args: { p_id: string }
         Returns: {
@@ -660,6 +706,26 @@ export type Database = {
       }
       run_prayer_scheduler: { Args: never; Returns: number }
       run_push_dispatcher: { Args: never; Returns: number }
+      submit_claim_for_review: {
+        Args: {
+          p_contact_phone: string
+          p_evidence_url: string
+          p_method: Database["public"]["Enums"]["claim_method"]
+          p_mosque_id: string
+          p_notes: string
+        }
+        Returns: string
+      }
+      submit_claim_with_code: {
+        Args: {
+          p_code: string
+          p_mosque_id: string
+          p_radius_m?: number
+          p_user_lat: number
+          p_user_lng: number
+        }
+        Returns: string
+      }
     }
     Enums: {
       app_locale: "en" | "ar" | "ur"
