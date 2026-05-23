@@ -89,6 +89,8 @@ export default function RootLayout() {
                 <Stack.Screen name="notifications" options={{ headerShown: true }} />
                 <Stack.Screen name="language" options={{ headerShown: true }} />
                 <Stack.Screen name="qibla" options={{ headerShown: false }} />
+                <Stack.Screen name="quran" options={{ headerShown: true }} />
+                <Stack.Screen name="adhkar" options={{ headerShown: true }} />
                 <Stack.Screen name="mosque/[id]" options={{ headerShown: true }} />
                 <Stack.Screen name="mosque/[id]/iqamah" options={{ headerShown: true, title: 'Manage Iqamah' }} />
                 <Stack.Screen name="mosque/[id]/overrides" options={{ headerShown: true, title: 'Special day overrides' }} />

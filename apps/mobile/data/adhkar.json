@@ -1,0 +1,170 @@
+{
+  "morning": [
+    {
+      "id": "morn-1",
+      "arabic": "أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ. اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ، لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ، لَهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ، مَنْ ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلَّا بِإِذْنِهِ، يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ، وَلَا يُحِيطُونَ بِشَيْءٍ مِنْ عِلْمِهِ إِلَّا بِمَا شَاءَ، وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ، وَلَا يَئُودُهُ حِفْظُهُمَا، وَهُوَ الْعَلِيُّ الْعَظِيمُ",
+      "transliteration": "A'udhu billahi min ash-shaytanir-rajeem. Allahu la ilaha illa huwa Al-Hayyul-Qayyum...",
+      "translation": "Ayat al-Kursi — recite once in the morning for protection until evening.",
+      "reference": "Al-Baqarah 2:255 (Al-Hakim, sahih)",
+      "count": 1
+    },
+    {
+      "id": "morn-2",
+      "arabic": "أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ. رَبِّ أَسْأَلُكَ خَيْرَ مَا فِي هَذَا الْيَوْمِ وَخَيْرَ مَا بَعْدَهُ، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِي هَذَا الْيَوْمِ وَشَرِّ مَا بَعْدَهُ",
+      "transliteration": "Asbahna wa asbahal-mulku lillah, wal-hamdu lillah...",
+      "translation": "We have reached the morning and at this very time all sovereignty belongs to Allah. O Lord, I ask You for the good of this day and the good of what follows it.",
+      "reference": "Muslim",
+      "count": 1
+    },
+    {
+      "id": "morn-3",
+      "arabic": "اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ النُّشُورُ",
+      "transliteration": "Allahumma bika asbahna, wa bika amsayna, wa bika nahya, wa bika namutu, wa ilaykan-nushur",
+      "translation": "O Allah, by You we enter the morning and the evening, by You we live and die, and to You is the resurrection.",
+      "reference": "Tirmidhi, Abu Dawud",
+      "count": 1
+    },
+    {
+      "id": "morn-4",
+      "arabic": "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ",
+      "transliteration": "SubhanAllahi wa bihamdih",
+      "translation": "Glory is to Allah and praise is to Him. (Whoever says this 100 times in the morning, none will come on the Day of Judgement with better than what he has.)",
+      "reference": "Muslim",
+      "count": 100
+    },
+    {
+      "id": "morn-5",
+      "arabic": "أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ",
+      "transliteration": "A'udhu bikalimatillahi-t-tammati min sharri ma khalaq",
+      "translation": "I seek refuge in the perfect words of Allah from the evil of what He has created.",
+      "reference": "Muslim",
+      "count": 3
+    }
+  ],
+  "evening": [
+    {
+      "id": "eve-1",
+      "arabic": "أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ. رَبِّ أَسْأَلُكَ خَيْرَ مَا فِي هَذِهِ اللَّيْلَةِ وَخَيْرَ مَا بَعْدَهَا، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِي هَذِهِ اللَّيْلَةِ وَشَرِّ مَا بَعْدَهَا",
+      "transliteration": "Amsayna wa amsal-mulku lillah, wal-hamdu lillah...",
+      "translation": "We have reached the evening and at this time all sovereignty belongs to Allah. O Lord, I ask You for the good of this night and the good of what follows it.",
+      "reference": "Muslim",
+      "count": 1
+    },
+    {
+      "id": "eve-2",
+      "arabic": "اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي فَاغْفِرْ لِي فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ",
+      "transliteration": "Allahumma anta rabbi la ilaha illa anta, khalaqtani wa ana 'abduka...",
+      "translation": "Sayyid al-Istighfar — the master of seeking forgiveness.",
+      "reference": "Bukhari",
+      "count": 1
+    },
+    {
+      "id": "eve-3",
+      "arabic": "أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ",
+      "transliteration": "A'udhu bikalimatillahi-t-tammati min sharri ma khalaq",
+      "translation": "I seek refuge in the perfect words of Allah from the evil of what He has created. (Said 3 times in the evening — nothing will harm you.)",
+      "reference": "Tirmidhi, Ahmad",
+      "count": 3
+    },
+    {
+      "id": "eve-4",
+      "arabic": "بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ، وَهُوَ السَّمِيعُ الْعَلِيمُ",
+      "transliteration": "Bismillahil-ladhi la yadurru ma'asmihi shay'un fil-ardi wa la fis-sama', wa huwas-Sami'ul-'Alim",
+      "translation": "In the name of Allah with whose name nothing is harmed on earth nor in the heavens, and He is the All-Hearing, the All-Knowing.",
+      "reference": "Abu Dawud, Tirmidhi",
+      "count": 3
+    },
+    {
+      "id": "eve-5",
+      "arabic": "اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ",
+      "transliteration": "Allahumma salli wa sallim 'ala nabiyyina Muhammad",
+      "translation": "O Allah, send prayers and peace upon our Prophet Muhammad.",
+      "reference": "Sunnah",
+      "count": 10
+    }
+  ],
+  "afterSalah": [
+    {
+      "id": "as-1",
+      "arabic": "أَسْتَغْفِرُ اللَّهَ",
+      "transliteration": "Astaghfirullah",
+      "translation": "I seek forgiveness from Allah.",
+      "reference": "Muslim",
+      "count": 3
+    },
+    {
+      "id": "as-2",
+      "arabic": "اللَّهُمَّ أَنْتَ السَّلَامُ وَمِنْكَ السَّلَامُ، تَبَارَكْتَ يَا ذَا الْجَلَالِ وَالْإِكْرَامِ",
+      "transliteration": "Allahumma antas-Salamu wa minkas-Salam, tabarakta ya Dhal-Jalali wal-Ikram",
+      "translation": "O Allah, You are Peace and from You comes peace. Blessed are You, Owner of majesty and honor.",
+      "reference": "Muslim",
+      "count": 1
+    },
+    {
+      "id": "as-3",
+      "arabic": "سُبْحَانَ اللَّهِ",
+      "transliteration": "SubhanAllah",
+      "translation": "Glory is to Allah.",
+      "reference": "Muslim",
+      "count": 33
+    },
+    {
+      "id": "as-4",
+      "arabic": "الْحَمْدُ لِلَّهِ",
+      "transliteration": "Alhamdulillah",
+      "translation": "All praise is for Allah.",
+      "reference": "Muslim",
+      "count": 33
+    },
+    {
+      "id": "as-5",
+      "arabic": "اللَّهُ أَكْبَرُ",
+      "transliteration": "Allahu Akbar",
+      "translation": "Allah is the Greatest.",
+      "reference": "Muslim",
+      "count": 34
+    }
+  ],
+  "common": [
+    {
+      "id": "c-1",
+      "arabic": "رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ",
+      "transliteration": "Rabbana atina fid-dunya hasanatan wa fil-akhirati hasanatan wa qina 'adhaban-nar",
+      "translation": "Our Lord, give us in this world good and in the Hereafter good, and protect us from the punishment of the Fire.",
+      "reference": "Al-Baqarah 2:201",
+      "count": 1
+    },
+    {
+      "id": "c-2",
+      "arabic": "اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي الدُّنْيَا وَالْآخِرَةِ",
+      "transliteration": "Allahumma inni as'alukal-'afwa wal-'afiyata fid-dunya wal-akhirah",
+      "translation": "O Allah, I ask You for pardon and well-being in this life and the next.",
+      "reference": "Ibn Majah",
+      "count": 1
+    },
+    {
+      "id": "c-3",
+      "arabic": "حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ",
+      "transliteration": "Hasbunallahu wa ni'mal-wakeel",
+      "translation": "Allah is sufficient for us and an excellent Trustee.",
+      "reference": "Al-Imran 3:173",
+      "count": 1
+    },
+    {
+      "id": "c-4",
+      "arabic": "اللَّهُمَّ اغْفِرْ لِي وَارْحَمْنِي وَاهْدِنِي وَعَافِنِي وَارْزُقْنِي",
+      "transliteration": "Allahumma-ghfir li warhamni wahdini wa 'afini warzuqni",
+      "translation": "O Allah, forgive me, have mercy on me, guide me, grant me well-being, and provide for me.",
+      "reference": "Muslim",
+      "count": 1
+    },
+    {
+      "id": "c-5",
+      "arabic": "رَبِّ زِدْنِي عِلْمًا",
+      "transliteration": "Rabbi zidni 'ilma",
+      "translation": "My Lord, increase me in knowledge.",
+      "reference": "Ta-Ha 20:114",
+      "count": 1
+    }
+  ]
+}

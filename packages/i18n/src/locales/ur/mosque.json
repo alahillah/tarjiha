@@ -23,6 +23,12 @@
       "minAgo": "{{m}} منٹ پہلے",
       "hAgo": "{{h}} گھنٹے پہلے",
       "dAgo": "{{d}} دن پہلے"
+    },
+    "quickActions": {
+      "title": "فوری اعمال",
+      "quran": "قرآن",
+      "adhkar": "اذکار",
+      "qibla": "قبلہ"
     }
   },
   "add": {
@@ -457,6 +463,20 @@
       "announcements": "اعلانات",
       "branding": "حسبِ ضرورت برانڈنگ",
       "insights": "اراکین کی بصیرت"
+    }
+  },
+  "quran": {
+    "intro": "کسی بھی سورت پر دبائیں تاکہ quran.com پر کھل جائے۔",
+    "searchPlaceholder": "نام یا نمبر سے تلاش کریں",
+    "verses_one": "آیت",
+    "verses_other": "آیات"
+  },
+  "adhkar": {
+    "tabs": {
+      "morning": "صبح",
+      "evening": "شام",
+      "afterSalah": "نماز کے بعد",
+      "common": "دعائیں"
     }
   }
 }

@@ -23,6 +23,12 @@
       "minAgo": "{{m}}m ago",
       "hAgo": "{{h}}h ago",
       "dAgo": "{{d}}d ago"
+    },
+    "quickActions": {
+      "title": "Quick actions",
+      "quran": "Quran",
+      "adhkar": "Adhkar",
+      "qibla": "Qibla"
     }
   },
   "add": {
@@ -457,6 +463,20 @@
       "announcements": "Announcements",
       "branding": "Custom branding",
       "insights": "Member insights"
+    }
+  },
+  "quran": {
+    "intro": "Tap any surah to open it on quran.com.",
+    "searchPlaceholder": "Search by name or number",
+    "verses_one": "verse",
+    "verses_other": "verses"
+  },
+  "adhkar": {
+    "tabs": {
+      "morning": "Morning",
+      "evening": "Evening",
+      "afterSalah": "After Salah",
+      "common": "Duas"
     }
   }
 }

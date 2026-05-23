@@ -1,0 +1,914 @@
+[
+  {
+    "id": 1,
+    "nameArabic": "الفاتحة",
+    "nameTransliteration": "Al-Fatihah",
+    "translatedName": "The Opener",
+    "versesCount": 7,
+    "revelationPlace": "makkah"
+  },
+  {
+    "id": 2,
+    "nameArabic": "البقرة",
+    "nameTransliteration": "Al-Baqarah",
+    "translatedName": "The Cow",
+    "versesCount": 286,
+    "revelationPlace": "madinah"
+  },
+  {
+    "id": 3,
+    "nameArabic": "آل عمران",
+    "nameTransliteration": "Ali 'Imran",
+    "translatedName": "Family of Imran",
+    "versesCount": 200,
+    "revelationPlace": "madinah"
+  },
+  {
+    "id": 4,
+    "nameArabic": "النساء",
+    "nameTransliteration": "An-Nisa",
+    "translatedName": "The Women",
+    "versesCount": 176,
+    "revelationPlace": "madinah"
+  },
+  {
+    "id": 5,
+    "nameArabic": "المائدة",
+    "nameTransliteration": "Al-Ma'idah",
+    "translatedName": "The Table Spread",
+    "versesCount": 120,
+    "revelationPlace": "madinah"
+  },
+  {
+    "id": 6,
+    "nameArabic": "الأنعام",
+    "nameTransliteration": "Al-An'am",
+    "translatedName": "The Cattle",
+    "versesCount": 165,
+    "revelationPlace": "makkah"
+  },
+  {
+    "id": 7,
+    "nameArabic": "الأعراف",
+    "nameTransliteration": "Al-A'raf",
+    "translatedName": "The Heights",
+    "versesCount": 206,
+    "revelationPlace": "makkah"
+  },
+  {
+    "id": 8,
+    "nameArabic": "الأنفال",
+    "nameTransliteration": "Al-Anfal",
+    "translatedName": "The Spoils of War",
+    "versesCount": 75,
+    "revelationPlace": "madinah"
+  },
+  {
+    "id": 9,
+    "nameArabic": "التوبة",
+    "nameTransliteration": "At-Tawbah",
+    "translatedName": "The Repentance",
+    "versesCount": 129,
+    "revelationPlace": "madinah"
+  },
+  {
+    "id": 10,
+    "nameArabic": "يونس",
+    "nameTransliteration": "Yunus",
+    "translatedName": "Jonah",
+    "versesCount": 109,
+    "revelationPlace": "makkah"
+  },
+  {
+    "id": 11,
+    "nameArabic": "هود",
+    "nameTransliteration": "Hud",
+    "translatedName": "Hud",
+    "versesCount": 123,
+    "revelationPlace": "makkah"
+  },
+  {
+    "id": 12,
+    "nameArabic": "يوسف",
+    "nameTransliteration": "Yusuf",
+    "translatedName": "Joseph",
+    "versesCount": 111,
+    "revelationPlace": "makkah"
+  },
+  {
+    "id": 13,
+    "nameArabic": "الرعد",
+    "nameTransliteration": "Ar-Ra'd",
+    "translatedName": "The Thunder",
+    "versesCount": 43,
+    "revelationPlace": "madinah"
+  },
+  {
+    "id": 14,
+    "nameArabic": "ابراهيم",
+    "nameTransliteration": "Ibrahim",
+    "translatedName": "Abraham",
+    "versesCount": 52,
+    "revelationPlace": "makkah"
+  },
+  {
+    "id": 15,
+    "nameArabic": "الحجر",
+    "nameTransliteration": "Al-Hijr",
+    "translatedName": "The Rocky Tract",
+    "versesCount": 99,
+    "revelationPlace": "makkah"
+  },
+  {
+    "id": 16,
+    "nameArabic": "النحل",
+    "nameTransliteration": "An-Nahl",
+    "translatedName": "The Bee",
+    "versesCount": 128,
+    "revelationPlace": "makkah"
+  },
+  {
+    "id": 17,
+    "nameArabic": "الإسراء",
+    "nameTransliteration": "Al-Isra",
+    "translatedName": "The Night Journey",
+    "versesCount": 111,
+    "revelationPlace": "makkah"
+  },
+  {
+    "id": 18,
+    "nameArabic": "الكهف",
+    "nameTransliteration": "Al-Kahf",
+    "translatedName": "The Cave",
+    "versesCount": 110,
+    "revelationPlace": "makkah"
+  },
+  {
+    "id": 19,
+    "nameArabic": "مريم",
+    "nameTransliteration": "Maryam",
+    "translatedName": "Mary",
+    "versesCount": 98,
+    "revelationPlace": "makkah"
+  },
+  {
+    "id": 20,
+    "nameArabic": "طه",
+    "nameTransliteration": "Taha",
+    "translatedName": "Ta-Ha",
+    "versesCount": 135,
+    "revelationPlace": "makkah"
+  },
+  {
+    "id": 21,
+    "nameArabic": "الأنبياء",
+    "nameTransliteration": "Al-Anbya",
+    "translatedName": "The Prophets",
+    "versesCount": 112,
+    "revelationPlace": "makkah"
+  },
+  {
+    "id": 22,
+    "nameArabic": "الحج",
+    "nameTransliteration": "Al-Hajj",
+    "translatedName": "The Pilgrimage",
+    "versesCount": 78,
+    "revelationPlace": "madinah"
+  },
+  {
+    "id": 23,
+    "nameArabic": "المؤمنون",
+    "nameTransliteration": "Al-Mu'minun",
+    "translatedName": "The Believers",
+    "versesCount": 118,
+    "revelationPlace": "makkah"
+  },
+  {
+    "id": 24,
+    "nameArabic": "النور",
+    "nameTransliteration": "An-Nur",
+    "translatedName": "The Light",
+    "versesCount": 64,
+    "revelationPlace": "madinah"
+  },
+  {
+    "id": 25,
+    "nameArabic": "الفرقان",
+    "nameTransliteration": "Al-Furqan",
+    "translatedName": "The Criterion",
+    "versesCount": 77,
+    "revelationPlace": "makkah"
+  },
+  {
+    "id": 26,
+    "nameArabic": "الشعراء",
+    "nameTransliteration": "Ash-Shu'ara",
+    "translatedName": "The Poets",
+    "versesCount": 227,
+    "revelationPlace": "makkah"
+  },
+  {
+    "id": 27,
+    "nameArabic": "النمل",
+    "nameTransliteration": "An-Naml",
+    "translatedName": "The Ant",
+    "versesCount": 93,
+    "revelationPlace": "makkah"
+  },
+  {
+    "id": 28,
+    "nameArabic": "القصص",
+    "nameTransliteration": "Al-Qasas",
+    "translatedName": "The Stories",
+    "versesCount": 88,
+    "revelationPlace": "makkah"
+  },
+  {
+    "id": 29,
+    "nameArabic": "العنكبوت",
+    "nameTransliteration": "Al-'Ankabut",
+    "translatedName": "The Spider",
+    "versesCount": 69,
+    "revelationPlace": "makkah"
+  },
+  {
+    "id": 30,
+    "nameArabic": "الروم",
+    "nameTransliteration": "Ar-Rum",
+    "translatedName": "The Romans",
+    "versesCount": 60,
+    "revelationPlace": "makkah"
+  },
+  {
+    "id": 31,
+    "nameArabic": "لقمان",
+    "nameTransliteration": "Luqman",
+    "translatedName": "Luqman",
+    "versesCount": 34,
+    "revelationPlace": "makkah"
+  },
+  {
+    "id": 32,
+    "nameArabic": "السجدة",
+    "nameTransliteration": "As-Sajdah",
+    "translatedName": "The Prostration",
+    "versesCount": 30,
+    "revelationPlace": "makkah"
+  },
+  {
+    "id": 33,
+    "nameArabic": "الأحزاب",
+    "nameTransliteration": "Al-Ahzab",
+    "translatedName": "The Combined Forces",
+    "versesCount": 73,
+    "revelationPlace": "madinah"
+  },
+  {
+    "id": 34,
+    "nameArabic": "سبإ",
+    "nameTransliteration": "Saba",
+    "translatedName": "Sheba",
+    "versesCount": 54,
+    "revelationPlace": "makkah"
+  },
+  {
+    "id": 35,
+    "nameArabic": "فاطر",
+    "nameTransliteration": "Fatir",
+    "translatedName": "Originator",
+    "versesCount": 45,
+    "revelationPlace": "makkah"
+  },
+  {
+    "id": 36,
+    "nameArabic": "يس",
+    "nameTransliteration": "Ya-Sin",
+    "translatedName": "Ya Sin",
+    "versesCount": 83,
+    "revelationPlace": "makkah"
+  },
+  {
+    "id": 37,
+    "nameArabic": "الصافات",
+    "nameTransliteration": "As-Saffat",
+    "translatedName": "Those who set the Ranks",
+    "versesCount": 182,
+    "revelationPlace": "makkah"
+  },
+  {
+    "id": 38,
+    "nameArabic": "ص",
+    "nameTransliteration": "Sad",
+    "translatedName": "The Letter \"Saad\"",
+    "versesCount": 88,
+    "revelationPlace": "makkah"
+  },
+  {
+    "id": 39,
+    "nameArabic": "الزمر",
+    "nameTransliteration": "Az-Zumar",
+    "translatedName": "The Troops",
+    "versesCount": 75,
+    "revelationPlace": "makkah"
+  },
+  {
+    "id": 40,
+    "nameArabic": "غافر",
+    "nameTransliteration": "Ghafir",
+    "translatedName": "The Forgiver",
+    "versesCount": 85,
+    "revelationPlace": "makkah"
+  },
+  {
+    "id": 41,
+    "nameArabic": "فصلت",
+    "nameTransliteration": "Fussilat",
+    "translatedName": "Explained in Detail",
+    "versesCount": 54,
+    "revelationPlace": "makkah"
+  },
+  {
+    "id": 42,
+    "nameArabic": "الشورى",
+    "nameTransliteration": "Ash-Shuraa",
+    "translatedName": "The Consultation",
+    "versesCount": 53,
+    "revelationPlace": "makkah"
+  },
+  {
+    "id": 43,
+    "nameArabic": "الزخرف",
+    "nameTransliteration": "Az-Zukhruf",
+    "translatedName": "The Ornaments of Gold",
+    "versesCount": 89,
+    "revelationPlace": "makkah"
+  },
+  {
+    "id": 44,
+    "nameArabic": "الدخان",
+    "nameTransliteration": "Ad-Dukhan",
+    "translatedName": "The Smoke",
+    "versesCount": 59,
+    "revelationPlace": "makkah"
+  },
+  {
+    "id": 45,
+    "nameArabic": "الجاثية",
+    "nameTransliteration": "Al-Jathiyah",
+    "translatedName": "The Crouching",
+    "versesCount": 37,
+    "revelationPlace": "makkah"
+  },
+  {
+    "id": 46,
+    "nameArabic": "الأحقاف",
+    "nameTransliteration": "Al-Ahqaf",
+    "translatedName": "The Wind-Curved Sandhills",
+    "versesCount": 35,
+    "revelationPlace": "makkah"
+  },
+  {
+    "id": 47,
+    "nameArabic": "محمد",
+    "nameTransliteration": "Muhammad",
+    "translatedName": "Muhammad",
+    "versesCount": 38,
+    "revelationPlace": "madinah"
+  },
+  {
+    "id": 48,
+    "nameArabic": "الفتح",
+    "nameTransliteration": "Al-Fath",
+    "translatedName": "The Victory",
+    "versesCount": 29,
+    "revelationPlace": "madinah"
+  },
+  {
+    "id": 49,
+    "nameArabic": "الحجرات",
+    "nameTransliteration": "Al-Hujurat",
+    "translatedName": "The Rooms",
+    "versesCount": 18,
+    "revelationPlace": "madinah"
+  },
+  {
+    "id": 50,
+    "nameArabic": "ق",
+    "nameTransliteration": "Qaf",
+    "translatedName": "The Letter \"Qaf\"",
+    "versesCount": 45,
+    "revelationPlace": "makkah"
+  },
+  {
+    "id": 51,
+    "nameArabic": "الذاريات",
+    "nameTransliteration": "Adh-Dhariyat",
+    "translatedName": "The Winnowing Winds",
+    "versesCount": 60,
+    "revelationPlace": "makkah"
+  },
+  {
+    "id": 52,
+    "nameArabic": "الطور",
+    "nameTransliteration": "At-Tur",
+    "translatedName": "The Mount",
+    "versesCount": 49,
+    "revelationPlace": "makkah"
+  },
+  {
+    "id": 53,
+    "nameArabic": "النجم",
+    "nameTransliteration": "An-Najm",
+    "translatedName": "The Star",
+    "versesCount": 62,
+    "revelationPlace": "makkah"
+  },
+  {
+    "id": 54,
+    "nameArabic": "القمر",
+    "nameTransliteration": "Al-Qamar",
+    "translatedName": "The Moon",
+    "versesCount": 55,
+    "revelationPlace": "makkah"
+  },
+  {
+    "id": 55,
+    "nameArabic": "الرحمن",
+    "nameTransliteration": "Ar-Rahman",
+    "translatedName": "The Beneficent",
+    "versesCount": 78,
+    "revelationPlace": "madinah"
+  },
+  {
+    "id": 56,
+    "nameArabic": "الواقعة",
+    "nameTransliteration": "Al-Waqi'ah",
+    "translatedName": "The Inevitable",
+    "versesCount": 96,
+    "revelationPlace": "makkah"
+  },
+  {
+    "id": 57,
+    "nameArabic": "الحديد",
+    "nameTransliteration": "Al-Hadid",
+    "translatedName": "The Iron",
+    "versesCount": 29,
+    "revelationPlace": "madinah"
+  },
+  {
+    "id": 58,
+    "nameArabic": "المجادلة",
+    "nameTransliteration": "Al-Mujadila",
+    "translatedName": "The Pleading Woman",
+    "versesCount": 22,
+    "revelationPlace": "madinah"
+  },
+  {
+    "id": 59,
+    "nameArabic": "الحشر",
+    "nameTransliteration": "Al-Hashr",
+    "translatedName": "The Exile",
+    "versesCount": 24,
+    "revelationPlace": "madinah"
+  },
+  {
+    "id": 60,
+    "nameArabic": "الممتحنة",
+    "nameTransliteration": "Al-Mumtahanah",
+    "translatedName": "She that is to be examined",
+    "versesCount": 13,
+    "revelationPlace": "madinah"
+  },
+  {
+    "id": 61,
+    "nameArabic": "الصف",
+    "nameTransliteration": "As-Saf",
+    "translatedName": "The Ranks",
+    "versesCount": 14,
+    "revelationPlace": "madinah"
+  },
+  {
+    "id": 62,
+    "nameArabic": "الجمعة",
+    "nameTransliteration": "Al-Jumu'ah",
+    "translatedName": "The Congregation, Friday",
+    "versesCount": 11,
+    "revelationPlace": "madinah"
+  },
+  {
+    "id": 63,
+    "nameArabic": "المنافقون",
+    "nameTransliteration": "Al-Munafiqun",
+    "translatedName": "The Hypocrites",
+    "versesCount": 11,
+    "revelationPlace": "madinah"
+  },
+  {
+    "id": 64,
+    "nameArabic": "التغابن",
+    "nameTransliteration": "At-Taghabun",
+    "translatedName": "The Mutual Disillusion",
+    "versesCount": 18,
+    "revelationPlace": "madinah"
+  },
+  {
+    "id": 65,
+    "nameArabic": "الطلاق",
+    "nameTransliteration": "At-Talaq",
+    "translatedName": "The Divorce",
+    "versesCount": 12,
+    "revelationPlace": "madinah"
+  },
+  {
+    "id": 66,
+    "nameArabic": "التحريم",
+    "nameTransliteration": "At-Tahrim",
+    "translatedName": "The Prohibition",
+    "versesCount": 12,
+    "revelationPlace": "madinah"
+  },
+  {
+    "id": 67,
+    "nameArabic": "الملك",
+    "nameTransliteration": "Al-Mulk",
+    "translatedName": "The Sovereignty",
+    "versesCount": 30,
+    "revelationPlace": "makkah"
+  },
+  {
+    "id": 68,
+    "nameArabic": "القلم",
+    "nameTransliteration": "Al-Qalam",
+    "translatedName": "The Pen",
+    "versesCount": 52,
+    "revelationPlace": "makkah"
+  },
+  {
+    "id": 69,
+    "nameArabic": "الحاقة",
+    "nameTransliteration": "Al-Haqqah",
+    "translatedName": "The Reality",
+    "versesCount": 52,
+    "revelationPlace": "makkah"
+  },
+  {
+    "id": 70,
+    "nameArabic": "المعارج",
+    "nameTransliteration": "Al-Ma'arij",
+    "translatedName": "The Ascending Stairways",
+    "versesCount": 44,
+    "revelationPlace": "makkah"
+  },
+  {
+    "id": 71,
+    "nameArabic": "نوح",
+    "nameTransliteration": "Nuh",
+    "translatedName": "Noah",
+    "versesCount": 28,
+    "revelationPlace": "makkah"
+  },
+  {
+    "id": 72,
+    "nameArabic": "الجن",
+    "nameTransliteration": "Al-Jinn",
+    "translatedName": "The Jinn",
+    "versesCount": 28,
+    "revelationPlace": "makkah"
+  },
+  {
+    "id": 73,
+    "nameArabic": "المزمل",
+    "nameTransliteration": "Al-Muzzammil",
+    "translatedName": "The Enshrouded One",
+    "versesCount": 20,
+    "revelationPlace": "makkah"
+  },
+  {
+    "id": 74,
+    "nameArabic": "المدثر",
+    "nameTransliteration": "Al-Muddaththir",
+    "translatedName": "The Cloaked One",
+    "versesCount": 56,
+    "revelationPlace": "makkah"
+  },
+  {
+    "id": 75,
+    "nameArabic": "القيامة",
+    "nameTransliteration": "Al-Qiyamah",
+    "translatedName": "The Resurrection",
+    "versesCount": 40,
+    "revelationPlace": "makkah"
+  },
+  {
+    "id": 76,
+    "nameArabic": "الانسان",
+    "nameTransliteration": "Al-Insan",
+    "translatedName": "The Man",
+    "versesCount": 31,
+    "revelationPlace": "madinah"
+  },
+  {
+    "id": 77,
+    "nameArabic": "المرسلات",
+    "nameTransliteration": "Al-Mursalat",
+    "translatedName": "The Emissaries",
+    "versesCount": 50,
+    "revelationPlace": "makkah"
+  },
+  {
+    "id": 78,
+    "nameArabic": "النبإ",
+    "nameTransliteration": "An-Naba",
+    "translatedName": "The Tidings",
+    "versesCount": 40,
+    "revelationPlace": "makkah"
+  },
+  {
+    "id": 79,
+    "nameArabic": "النازعات",
+    "nameTransliteration": "An-Nazi'at",
+    "translatedName": "Those who drag forth",
+    "versesCount": 46,
+    "revelationPlace": "makkah"
+  },
+  {
+    "id": 80,
+    "nameArabic": "عبس",
+    "nameTransliteration": "'Abasa",
+    "translatedName": "He Frowned",
+    "versesCount": 42,
+    "revelationPlace": "makkah"
+  },
+  {
+    "id": 81,
+    "nameArabic": "التكوير",
+    "nameTransliteration": "At-Takwir",
+    "translatedName": "The Overthrowing",
+    "versesCount": 29,
+    "revelationPlace": "makkah"
+  },
+  {
+    "id": 82,
+    "nameArabic": "الإنفطار",
+    "nameTransliteration": "Al-Infitar",
+    "translatedName": "The Cleaving",
+    "versesCount": 19,
+    "revelationPlace": "makkah"
+  },
+  {
+    "id": 83,
+    "nameArabic": "المطففين",
+    "nameTransliteration": "Al-Mutaffifin",
+    "translatedName": "The Defrauding",
+    "versesCount": 36,
+    "revelationPlace": "makkah"
+  },
+  {
+    "id": 84,
+    "nameArabic": "الإنشقاق",
+    "nameTransliteration": "Al-Inshiqaq",
+    "translatedName": "The Sundering",
+    "versesCount": 25,
+    "revelationPlace": "makkah"
+  },
+  {
+    "id": 85,
+    "nameArabic": "البروج",
+    "nameTransliteration": "Al-Buruj",
+    "translatedName": "The Mansions of the Stars",
+    "versesCount": 22,
+    "revelationPlace": "makkah"
+  },
+  {
+    "id": 86,
+    "nameArabic": "الطارق",
+    "nameTransliteration": "At-Tariq",
+    "translatedName": "The Nightcommer",
+    "versesCount": 17,
+    "revelationPlace": "makkah"
+  },
+  {
+    "id": 87,
+    "nameArabic": "الأعلى",
+    "nameTransliteration": "Al-A'la",
+    "translatedName": "The Most High",
+    "versesCount": 19,
+    "revelationPlace": "makkah"
+  },
+  {
+    "id": 88,
+    "nameArabic": "الغاشية",
+    "nameTransliteration": "Al-Ghashiyah",
+    "translatedName": "The Overwhelming",
+    "versesCount": 26,
+    "revelationPlace": "makkah"
+  },
+  {
+    "id": 89,
+    "nameArabic": "الفجر",
+    "nameTransliteration": "Al-Fajr",
+    "translatedName": "The Dawn",
+    "versesCount": 30,
+    "revelationPlace": "makkah"
+  },
+  {
+    "id": 90,
+    "nameArabic": "البلد",
+    "nameTransliteration": "Al-Balad",
+    "translatedName": "The City",
+    "versesCount": 20,
+    "revelationPlace": "makkah"
+  },
+  {
+    "id": 91,
+    "nameArabic": "الشمس",
+    "nameTransliteration": "Ash-Shams",
+    "translatedName": "The Sun",
+    "versesCount": 15,
+    "revelationPlace": "makkah"
+  },
+  {
+    "id": 92,
+    "nameArabic": "الليل",
+    "nameTransliteration": "Al-Layl",
+    "translatedName": "The Night",
+    "versesCount": 21,
+    "revelationPlace": "makkah"
+  },
+  {
+    "id": 93,
+    "nameArabic": "الضحى",
+    "nameTransliteration": "Ad-Duhaa",
+    "translatedName": "The Morning Hours",
+    "versesCount": 11,
+    "revelationPlace": "makkah"
+  },
+  {
+    "id": 94,
+    "nameArabic": "الشرح",
+    "nameTransliteration": "Ash-Sharh",
+    "translatedName": "The Relief",
+    "versesCount": 8,
+    "revelationPlace": "makkah"
+  },
+  {
+    "id": 95,
+    "nameArabic": "التين",
+    "nameTransliteration": "At-Tin",
+    "translatedName": "The Fig",
+    "versesCount": 8,
+    "revelationPlace": "makkah"
+  },
+  {
+    "id": 96,
+    "nameArabic": "العلق",
+    "nameTransliteration": "Al-'Alaq",
+    "translatedName": "The Clot",
+    "versesCount": 19,
+    "revelationPlace": "makkah"
+  },
+  {
+    "id": 97,
+    "nameArabic": "القدر",
+    "nameTransliteration": "Al-Qadr",
+    "translatedName": "The Power",
+    "versesCount": 5,
+    "revelationPlace": "makkah"
+  },
+  {
+    "id": 98,
+    "nameArabic": "البينة",
+    "nameTransliteration": "Al-Bayyinah",
+    "translatedName": "The Clear Proof",
+    "versesCount": 8,
+    "revelationPlace": "madinah"
+  },
+  {
+    "id": 99,
+    "nameArabic": "الزلزلة",
+    "nameTransliteration": "Az-Zalzalah",
+    "translatedName": "The Earthquake",
+    "versesCount": 8,
+    "revelationPlace": "madinah"
+  },
+  {
+    "id": 100,
+    "nameArabic": "العاديات",
+    "nameTransliteration": "Al-'Adiyat",
+    "translatedName": "The Courser",
+    "versesCount": 11,
+    "revelationPlace": "makkah"
+  },
+  {
+    "id": 101,
+    "nameArabic": "القارعة",
+    "nameTransliteration": "Al-Qari'ah",
+    "translatedName": "The Calamity",
+    "versesCount": 11,
+    "revelationPlace": "makkah"
+  },
+  {
+    "id": 102,
+    "nameArabic": "التكاثر",
+    "nameTransliteration": "At-Takathur",
+    "translatedName": "The Rivalry in world increase",
+    "versesCount": 8,
+    "revelationPlace": "makkah"
+  },
+  {
+    "id": 103,
+    "nameArabic": "العصر",
+    "nameTransliteration": "Al-'Asr",
+    "translatedName": "The Declining Day",
+    "versesCount": 3,
+    "revelationPlace": "makkah"
+  },
+  {
+    "id": 104,
+    "nameArabic": "الهمزة",
+    "nameTransliteration": "Al-Humazah",
+    "translatedName": "The Traducer",
+    "versesCount": 9,
+    "revelationPlace": "makkah"
+  },
+  {
+    "id": 105,
+    "nameArabic": "الفيل",
+    "nameTransliteration": "Al-Fil",
+    "translatedName": "The Elephant",
+    "versesCount": 5,
+    "revelationPlace": "makkah"
+  },
+  {
+    "id": 106,
+    "nameArabic": "قريش",
+    "nameTransliteration": "Quraysh",
+    "translatedName": "Quraysh",
+    "versesCount": 4,
+    "revelationPlace": "makkah"
+  },
+  {
+    "id": 107,
+    "nameArabic": "الماعون",
+    "nameTransliteration": "Al-Ma'un",
+    "translatedName": "The Small kindnesses",
+    "versesCount": 7,
+    "revelationPlace": "makkah"
+  },
+  {
+    "id": 108,
+    "nameArabic": "الكوثر",
+    "nameTransliteration": "Al-Kawthar",
+    "translatedName": "The Abundance",
+    "versesCount": 3,
+    "revelationPlace": "makkah"
+  },
+  {
+    "id": 109,
+    "nameArabic": "الكافرون",
+    "nameTransliteration": "Al-Kafirun",
+    "translatedName": "The Disbelievers",
+    "versesCount": 6,
+    "revelationPlace": "makkah"
+  },
+  {
+    "id": 110,
+    "nameArabic": "النصر",
+    "nameTransliteration": "An-Nasr",
+    "translatedName": "The Divine Support",
+    "versesCount": 3,
+    "revelationPlace": "madinah"
+  },
+  {
+    "id": 111,
+    "nameArabic": "المسد",
+    "nameTransliteration": "Al-Masad",
+    "translatedName": "The Palm Fiber",
+    "versesCount": 5,
+    "revelationPlace": "makkah"
+  },
+  {
+    "id": 112,
+    "nameArabic": "الإخلاص",
+    "nameTransliteration": "Al-Ikhlas",
+    "translatedName": "The Sincerity",
+    "versesCount": 4,
+    "revelationPlace": "makkah"
+  },
+  {
+    "id": 113,
+    "nameArabic": "الفلق",
+    "nameTransliteration": "Al-Falaq",
+    "translatedName": "The Daybreak",
+    "versesCount": 5,
+    "revelationPlace": "makkah"
+  },
+  {
+    "id": 114,
+    "nameArabic": "الناس",
+    "nameTransliteration": "An-Nas",
+    "translatedName": "Mankind",
+    "versesCount": 6,
+    "revelationPlace": "makkah"
+  }
+]

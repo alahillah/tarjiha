@@ -23,6 +23,12 @@
       "minAgo": "منذ {{m}} د",
       "hAgo": "منذ {{h}} س",
       "dAgo": "منذ {{d}} يوم"
+    },
+    "quickActions": {
+      "title": "الإجراءات السريعة",
+      "quran": "القرآن",
+      "adhkar": "الأذكار",
+      "qibla": "القبلة"
     }
   },
   "add": {
@@ -457,6 +463,20 @@
       "announcements": "الإعلانات",
       "branding": "هوية بصرية مخصصة",
       "insights": "إحصاءات الأعضاء"
+    }
+  },
+  "quran": {
+    "intro": "اضغط على أي سورة لفتحها في quran.com.",
+    "searchPlaceholder": "ابحث بالاسم أو الرقم",
+    "verses_one": "آية",
+    "verses_other": "آيات"
+  },
+  "adhkar": {
+    "tabs": {
+      "morning": "الصباح",
+      "evening": "المساء",
+      "afterSalah": "بعد الصلاة",
+      "common": "أدعية"
     }
   }
 }

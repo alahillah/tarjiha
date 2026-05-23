@@ -8,17 +8,15 @@ import { useUnistyles } from 'react-native-unistyles';
 import { Box, Button, Stack, Text } from '@tarjiha/ui';
 
 import { supabase } from '@/lib/supabase';
-import { isStaff } from '@/lib/staff';
 import { listMyTeamInvites } from '@/lib/permissions';
 import { HomePrayerTimes } from '@/components/home/HomePrayerTimes';
 import { HomeFeed } from '@/components/home/HomeFeed';
+import { QuickActions } from '@/components/home/QuickActions';
 
 export default function HomeScreen() {
   const { t } = useTranslation('mosque');
-  const { t: tStaff } = useTranslation('staff');
   const { theme } = useUnistyles();
   const insets = useSafeAreaInsets();
-  const [staff, setStaff] = useState(false);
   const [inviteCount, setInviteCount] = useState(0);
 
   useEffect(() => {
@@ -27,14 +25,8 @@ export default function HomeScreen() {
       const { data: auth } = await supabase.auth.getUser();
       if (!auth.user) return;
       try {
-        const [ok, invites] = await Promise.all([
-          isStaff(auth.user.id),
-          listMyTeamInvites().catch(() => []),
-        ]);
-        if (!cancelled) {
-          setStaff(ok);
-          setInviteCount(invites.length);
-        }
+        const invites = await listMyTeamInvites().catch(() => []);
+        if (!cancelled) setInviteCount(invites.length);
       } catch {
         /* ignore */
       }
@@ -57,6 +49,8 @@ export default function HomeScreen() {
 
         <HomePrayerTimes />
 
+        <QuickActions />
+
         <HomeFeed />
 
         {inviteCount > 0 ? (
@@ -66,11 +60,6 @@ export default function HomeScreen() {
               variant="secondary"
               fullWidth
             />
-          </Link>
-        ) : null}
-        {staff ? (
-          <Link href="/staff" asChild>
-            <Button label={tStaff('title')} variant="secondary" fullWidth />
           </Link>
         ) : null}
       </Box>
