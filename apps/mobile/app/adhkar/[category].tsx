@@ -108,11 +108,11 @@ export default function AdhkarCategoryScreen() {
               <Text
                 variant="body"
                 style={{
-                  fontSize: 26,
-                  lineHeight: 46,
+                  fontFamily: 'UthmanicHafs',
+                  fontSize: 28,
+                  lineHeight: 56,
                   textAlign: 'right',
                   writingDirection: 'rtl',
-                  fontWeight: '500',
                 }}
               >
                 {item.arabic}
