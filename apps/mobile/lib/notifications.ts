@@ -66,7 +66,19 @@ async function getExpoPushToken(): Promise<string | null> {
   if (__DEV__) console.log('[notifications] using projectId:', projectId);
 
   try {
-    const token = await Notifications.getExpoPushTokenAsync({ projectId });
+    let token;
+    let lastErr: unknown;
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      try {
+        token = await Notifications.getExpoPushTokenAsync({ projectId });
+        break;
+      } catch (e) {
+        lastErr = e;
+        if (__DEV__) console.warn(`[notifications] token attempt ${attempt} failed:`, e);
+        if (attempt < 3) await new Promise((r) => setTimeout(r, 1500 * attempt));
+      }
+    }
+    if (!token) throw lastErr;
     if (__DEV__) {
       console.log('[notifications] Expo push token:', token.data);
       Alert.alert('Expo Push Token (dev)', token.data);
