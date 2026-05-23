@@ -128,15 +128,16 @@ export default function AdhkarCategoryScreen() {
     const count = tally[item.id] ?? 0;
     const done = count >= item.count;
     return (
-      <Pressable
-        onPress={() => inc(item.id, item.count, index)}
-        accessibilityRole="button"
-        accessibilityLabel={`Tap to count. ${count} of ${item.count}.`}
+      <ScrollView
         style={{ width: screenWidth, backgroundColor: theme.colors.background }}
+        contentContainerStyle={{ flexGrow: 1, paddingBottom: 32 }}
+        showsVerticalScrollIndicator={false}
       >
-        <ScrollView
-          contentContainerStyle={{ paddingBottom: 32, flexGrow: 1 }}
-          showsVerticalScrollIndicator={false}
+        <Pressable
+          onPress={() => inc(item.id, item.count, index)}
+          accessibilityRole="button"
+          accessibilityLabel={`Tap to count. ${count} of ${item.count}.`}
+          style={{ flex: 1 }}
         >
           <Box paddingX="xl" paddingY="lg" gap="lg">
             <View
@@ -235,8 +236,8 @@ export default function AdhkarCategoryScreen() {
               </Text>
             )}
           </Box>
-        </ScrollView>
-      </Pressable>
+        </Pressable>
+      </ScrollView>
     );
   };
 
