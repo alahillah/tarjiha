@@ -302,16 +302,19 @@ function ProgressBar({ page, total, onSeek, theme }: ProgressBarProps) {
 
   const ratio = total <= 1 ? 1 : page / (total - 1);
   const fillWidth = Math.max(0, Math.min(width, ratio * width));
-  const thumbSize = 16;
+  const thumbHeight = 22;
+  const thumbMinWidth = 32;
+  const label = `${page + 1}`;
+  const estimatedThumbWidth = Math.max(thumbMinWidth, 14 + label.length * 8);
 
   return (
     <View
       onLayout={onLayout}
       {...panResponder.panHandlers}
       style={{
-        height: 20,
+        height: 26,
         justifyContent: 'flex-start',
-        paddingHorizontal: thumbSize / 2,
+        paddingHorizontal: estimatedThumbWidth / 2,
       }}
       accessibilityRole="adjustable"
       accessibilityLabel={`Dua ${page + 1} of ${total}`}
@@ -319,17 +322,16 @@ function ProgressBar({ page, total, onSeek, theme }: ProgressBarProps) {
       <View
         style={{
           height: 4,
-          borderRadius: 0,
           backgroundColor: theme.colors.brandSoft,
           overflow: 'hidden',
           marginTop: -1,
-          marginHorizontal: -thumbSize / 2,
+          marginHorizontal: -estimatedThumbWidth / 2,
         }}
       >
         <View
           style={{
             height: '100%',
-            width: fillWidth + thumbSize / 2,
+            width: fillWidth + estimatedThumbWidth / 2,
             backgroundColor: theme.colors.brand,
           }}
         />
@@ -339,15 +341,31 @@ function ProgressBar({ page, total, onSeek, theme }: ProgressBarProps) {
         style={{
           position: 'absolute',
           left: fillWidth,
-          top: -thumbSize / 2 + 1,
-          width: thumbSize,
-          height: thumbSize,
-          borderRadius: thumbSize / 2,
+          top: -thumbHeight / 2 + 1,
+          minWidth: thumbMinWidth,
+          height: thumbHeight,
+          paddingHorizontal: 8,
+          borderRadius: thumbHeight / 2,
           backgroundColor: theme.colors.brand,
           borderWidth: 2,
           borderColor: theme.colors.surface,
+          alignItems: 'center',
+          justifyContent: 'center',
+          transform: [{ translateX: -estimatedThumbWidth / 2 }],
         }}
-      />
+      >
+        <Text
+          variant="caption"
+          style={{
+            color: theme.colors.textOnBrand,
+            fontWeight: '700',
+            fontSize: 11,
+            lineHeight: 14,
+          }}
+        >
+          {label}
+        </Text>
+      </View>
     </View>
   );
 }
