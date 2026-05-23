@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Modal, Pressable, View } from 'react-native';
+import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import * as Localization from 'expo-localization';
 import { useTranslation } from 'react-i18next';
 import { useUnistyles } from 'react-native-unistyles';
@@ -165,16 +166,22 @@ export function HomePrayerTimes() {
           style={{
             flexDirection: 'row',
             alignItems: 'center',
-            gap: 6,
+            gap: 4,
             paddingVertical: 4,
           }}
         >
           <Text variant="caption" color="textMuted">
             {t('home.showing')}
           </Text>
-          <Text variant="caption" style={{ color: theme.colors.brand, fontWeight: '600' }}>
-            {sourceLabel} ▼
+          <Text variant="caption" style={{ color: theme.colors.brand, fontWeight: '600', marginLeft: 4 }}>
+            {sourceLabel}
           </Text>
+          <MaterialIcons
+            name="expand-more"
+            size={18}
+            color={theme.colors.brand}
+            style={{ marginLeft: -2 }}
+          />
         </Pressable>
       ) : (
         <Text variant="caption" color="textMuted">{t('home.basedOnDevice')}</Text>
@@ -238,13 +245,18 @@ export function HomePrayerTimes() {
                     backgroundColor: isActive ? theme.colors.brandSoft : 'transparent',
                   }}
                 >
-                  <View style={{ flex: 1, gap: 2 }}>
-                    <Text variant="body">🕌 {label}</Text>
-                    {m.city ? (
-                      <Text variant="caption" color="textMuted">{m.city}</Text>
-                    ) : null}
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 }}>
+                    <MaterialIcons name="mosque" size={22} color={theme.colors.text} />
+                    <View style={{ flex: 1, gap: 2 }}>
+                      <Text variant="body">{label}</Text>
+                      {m.city ? (
+                        <Text variant="caption" color="textMuted">{m.city}</Text>
+                      ) : null}
+                    </View>
                   </View>
-                  {isActive ? <Text style={{ color: theme.colors.brand }}>✓</Text> : null}
+                  {isActive ? (
+                    <MaterialIcons name="check" size={20} color={theme.colors.brand} />
+                  ) : null}
                 </Pressable>
               );
             })}
@@ -263,12 +275,15 @@ export function HomePrayerTimes() {
                   activeId === SOURCE_DEVICE ? theme.colors.brandSoft : 'transparent',
               }}
             >
-              <View style={{ flex: 1, gap: 2 }}>
-                <Text variant="body">📍 {t('home.myLocation')}</Text>
-                <Text variant="caption" color="textMuted">{t('home.useDeviceHint')}</Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 }}>
+                <MaterialIcons name="my-location" size={22} color={theme.colors.text} />
+                <View style={{ flex: 1, gap: 2 }}>
+                  <Text variant="body">{t('home.myLocation')}</Text>
+                  <Text variant="caption" color="textMuted">{t('home.useDeviceHint')}</Text>
+                </View>
               </View>
               {activeId === SOURCE_DEVICE ? (
-                <Text style={{ color: theme.colors.brand }}>✓</Text>
+                <MaterialIcons name="check" size={20} color={theme.colors.brand} />
               ) : null}
             </Pressable>
           </Pressable>
