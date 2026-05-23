@@ -60,6 +60,7 @@ export default function AdhkarCategoryScreen() {
   const screenWidth = Dimensions.get('window').width;
   const listRef = useRef<FlatList<Entry>>(null);
   const [page, setPage] = useState(0);
+  const [scrollPos, setScrollPos] = useState(0);
   const [tally, setTally] = useState<Record<string, number>>({});
 
   const inc = (id: string, max: number) => {
@@ -73,11 +74,18 @@ export default function AdhkarCategoryScreen() {
     if (i < 0 || i >= entries.length) return;
     listRef.current?.scrollToIndex({ index: i, animated: true });
     setPage(i);
+    setScrollPos(i);
+  };
+
+  const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const x = e.nativeEvent.contentOffset.x;
+    setScrollPos(x / screenWidth);
   };
 
   const onMomentumEnd = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
     const i = Math.round(e.nativeEvent.contentOffset.x / screenWidth);
     setPage(i);
+    setScrollPos(i);
   };
 
   const renderItem = ({ item }: { item: Entry }) => {
@@ -177,6 +185,8 @@ export default function AdhkarCategoryScreen() {
         horizontal
         pagingEnabled
         showsHorizontalScrollIndicator={false}
+        onScroll={onScroll}
+        scrollEventThrottle={16}
         onMomentumScrollEnd={onMomentumEnd}
         getItemLayout={(_, i) => ({ length: screenWidth, offset: screenWidth * i, index: i })}
         initialNumToRender={2}
@@ -190,7 +200,13 @@ export default function AdhkarCategoryScreen() {
           backgroundColor: theme.colors.surface,
         }}
       >
-        <ProgressBar page={page} total={entries.length} onSeek={goTo} theme={theme} />
+        <ProgressBar
+          position={scrollPos}
+          page={page}
+          total={entries.length}
+          onSeek={goTo}
+          theme={theme}
+        />
         <View
           style={{
             flexDirection: 'row',
@@ -264,13 +280,14 @@ export default function AdhkarCategoryScreen() {
 }
 
 interface ProgressBarProps {
+  position: number;
   page: number;
   total: number;
   onSeek: (i: number) => void;
   theme: ReturnType<typeof useUnistyles>['theme'];
 }
 
-function ProgressBar({ page, total, onSeek, theme }: ProgressBarProps) {
+function ProgressBar({ position, page, total, onSeek, theme }: ProgressBarProps) {
   const [width, setWidth] = useState(0);
   const [thumbWidth, setThumbWidth] = useState(36);
   const widthRef = useRef(0);
@@ -301,7 +318,7 @@ function ProgressBar({ page, total, onSeek, theme }: ProgressBarProps) {
     setWidth(w);
   };
 
-  const ratio = total <= 1 ? 1 : page / (total - 1);
+  const ratio = total <= 1 ? 1 : Math.max(0, Math.min(total - 1, position)) / (total - 1);
   const fillWidth = Math.max(0, Math.min(width, ratio * width));
   const containerHeight = 36;
   const trackTop = 16;
