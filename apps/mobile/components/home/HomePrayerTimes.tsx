@@ -1,4 +1,5 @@
 import { Pressable, View } from 'react-native';
+import * as Localization from 'expo-localization';
 import { useTranslation } from 'react-i18next';
 import { useUnistyles } from 'react-native-unistyles';
 
@@ -53,10 +54,11 @@ export function HomePrayerTimes() {
   // Profile defaults exist for any onboarded user; fall back defensively.
   const calcMethod = profile?.calc_method ?? 'muslim_world_league';
   const asrSchool = profile?.asr_school ?? 'standard';
-  const timezone =
-    profile?.timezone ??
-    Intl.DateTimeFormat().resolvedOptions().timeZone ??
-    'UTC';
+  // Always use the *device's* current timezone for device-location prayer
+  // times — profile.timezone reflects the user's home mosque, which may
+  // differ when they travel. expo-localization is the canonical RN source.
+  const deviceTimezone = Localization.getCalendars()[0]?.timeZone ?? null;
+  const timezone = deviceTimezone ?? profile?.timezone ?? 'UTC';
 
   return (
     <Stack gap="xs">
