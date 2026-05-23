@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Modal, Pressable, View } from 'react-native';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { useTranslation } from 'react-i18next';
 import { useUnistyles } from 'react-native-unistyles';
@@ -144,32 +144,80 @@ export function PrayerTimesCard(props: Props) {
         >
           <Text variant="headingMd">{t('times.title')}</Text>
           <Pressable
-            onPress={() => setInfoOpen((v) => !v)}
+            onPress={() => setInfoOpen(true)}
             hitSlop={8}
             accessibilityRole="button"
             accessibilityLabel={t('times.info')}
-            accessibilityState={{ expanded: infoOpen }}
           >
             <MaterialIcons
-              name={infoOpen ? 'info' : 'info-outline'}
+              name="info-outline"
               size={18}
               color={theme.colors.textMuted}
             />
           </Pressable>
         </View>
-        {infoOpen ? (
-          <Stack gap="xs">
-            <Text variant="caption" color="textMuted">
-              {t('times.computed', {
-                method: t(`times.calcMethods.${props.calcMethod}`),
-                asr: t(`times.asrSchools.${props.asrSchool}`),
-              })}
-            </Text>
-            <Text variant="caption" color="textMuted">
-              {t('times.timezone', { tz: props.timezone })}
-            </Text>
-          </Stack>
-        ) : null}
+
+        <Modal
+          visible={infoOpen}
+          transparent
+          animationType="fade"
+          onRequestClose={() => setInfoOpen(false)}
+        >
+          <Pressable
+            onPress={() => setInfoOpen(false)}
+            style={{
+              flex: 1,
+              backgroundColor: 'rgba(0,0,0,0.4)',
+              justifyContent: 'center',
+              alignItems: 'center',
+              paddingHorizontal: 32,
+            }}
+          >
+            <Pressable
+              onPress={(e) => e.stopPropagation()}
+              style={{
+                backgroundColor: theme.colors.surface,
+                borderRadius: 14,
+                padding: 18,
+                gap: 10,
+                maxWidth: 340,
+                width: '100%',
+                shadowColor: '#000',
+                shadowOpacity: 0.15,
+                shadowRadius: 16,
+                shadowOffset: { width: 0, height: 4 },
+                elevation: 6,
+              }}
+            >
+              <View
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                }}
+              >
+                <Text variant="headingSm">{t('times.info')}</Text>
+                <Pressable
+                  onPress={() => setInfoOpen(false)}
+                  hitSlop={8}
+                  accessibilityRole="button"
+                  accessibilityLabel={t('common:close', { defaultValue: 'Close' })}
+                >
+                  <MaterialIcons name="close" size={18} color={theme.colors.textMuted} />
+                </Pressable>
+              </View>
+              <Text variant="caption" color="textMuted">
+                {t('times.computed', {
+                  method: t(`times.calcMethods.${props.calcMethod}`),
+                  asr: t(`times.asrSchools.${props.asrSchool}`),
+                })}
+              </Text>
+              <Text variant="caption" color="textMuted">
+                {t('times.timezone', { tz: props.timezone })}
+              </Text>
+            </Pressable>
+          </Pressable>
+        </Modal>
 
         <Stack gap="xs">
           {hasIqamah ? (
