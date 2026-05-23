@@ -24,6 +24,7 @@ import { MaterialIcons } from '@expo/vector-icons';
 
 import { Box, Card, Stack, Text } from '@tarjiha/ui';
 
+import { QuranicText } from '@/components/adhkar/QuranicText';
 import adhkar from '@/data/adhkar.json';
 
 interface Entry {
@@ -105,18 +106,17 @@ export default function AdhkarCategoryScreen() {
         <Box paddingX="xl" paddingY="lg" gap="md">
           <Card>
             <Stack gap="md">
-              <Text
-                variant="body"
+              <QuranicText
+                text={item.arabic}
                 style={{
                   fontFamily: 'UthmanicHafs',
                   fontSize: 28,
                   lineHeight: 56,
                   textAlign: 'right',
                   writingDirection: 'rtl',
+                  color: theme.colors.text,
                 }}
-              >
-                {item.arabic}
-              </Text>
+              />
               {item.transliteration ? (
                 <Text
                   variant="caption"
