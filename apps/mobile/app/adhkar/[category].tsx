@@ -312,7 +312,7 @@ function ProgressBar({ page, total, onSeek, theme }: ProgressBarProps) {
       onLayout={onLayout}
       {...panResponder.panHandlers}
       style={{
-        height: 26,
+        height: 34,
         justifyContent: 'flex-start',
         paddingHorizontal: estimatedThumbWidth / 2,
       }}
@@ -341,7 +341,7 @@ function ProgressBar({ page, total, onSeek, theme }: ProgressBarProps) {
         style={{
           position: 'absolute',
           left: fillWidth,
-          top: -thumbHeight / 2 + 1,
+          top: 6,
           minWidth: thumbMinWidth,
           height: thumbHeight,
           paddingHorizontal: 8,
