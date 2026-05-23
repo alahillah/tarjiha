@@ -2,8 +2,11 @@ import { useMemo, useRef, useState } from 'react';
 import {
   Dimensions,
   FlatList,
+  GestureResponderEvent,
+  LayoutChangeEvent,
   NativeScrollEvent,
   NativeSyntheticEvent,
+  PanResponder,
   Pressable,
   ScrollView,
   View,
@@ -239,9 +242,12 @@ export default function AdhkarCategoryScreen() {
           <MaterialIcons name="chevron-left" size={26} color={theme.colors.brand} />
         </Pressable>
 
-        <Text variant="caption" color="textMuted">
-          {page + 1} / {entries.length}
-        </Text>
+        <ProgressBar
+          page={page}
+          total={entries.length}
+          onSeek={goTo}
+          theme={theme}
+        />
 
         <Pressable
           onPress={() => goTo(page + 1)}
@@ -261,6 +267,94 @@ export default function AdhkarCategoryScreen() {
           <MaterialIcons name="chevron-right" size={26} color={theme.colors.brand} />
         </Pressable>
       </View>
+    </View>
+  );
+}
+
+interface ProgressBarProps {
+  page: number;
+  total: number;
+  onSeek: (i: number) => void;
+  theme: ReturnType<typeof useUnistyles>['theme'];
+}
+
+function ProgressBar({ page, total, onSeek, theme }: ProgressBarProps) {
+  const [width, setWidth] = useState(0);
+  const widthRef = useRef(0);
+
+  const seekFromX = (x: number) => {
+    const w = widthRef.current;
+    if (w <= 0 || total <= 1) return;
+    const clamped = Math.max(0, Math.min(w, x));
+    const ratio = clamped / w;
+    const i = Math.round(ratio * (total - 1));
+    onSeek(i);
+  };
+
+  const panResponder = useRef(
+    PanResponder.create({
+      onStartShouldSetPanResponder: () => true,
+      onMoveShouldSetPanResponder: () => true,
+      onPanResponderGrant: (e: GestureResponderEvent) =>
+        seekFromX(e.nativeEvent.locationX),
+      onPanResponderMove: (e: GestureResponderEvent) =>
+        seekFromX(e.nativeEvent.locationX),
+    }),
+  ).current;
+
+  const onLayout = (e: LayoutChangeEvent) => {
+    const w = e.nativeEvent.layout.width;
+    widthRef.current = w;
+    setWidth(w);
+  };
+
+  const ratio = total <= 1 ? 1 : page / (total - 1);
+  const fillWidth = Math.max(0, Math.min(width, ratio * width));
+  const thumbSize = 16;
+
+  return (
+    <View
+      onLayout={onLayout}
+      {...panResponder.panHandlers}
+      style={{
+        flex: 1,
+        height: 36,
+        justifyContent: 'center',
+        paddingHorizontal: thumbSize / 2,
+      }}
+      accessibilityRole="adjustable"
+      accessibilityLabel={`Dua ${page + 1} of ${total}`}
+    >
+      <View
+        style={{
+          height: 4,
+          borderRadius: 2,
+          backgroundColor: theme.colors.brandSoft,
+          overflow: 'hidden',
+        }}
+      >
+        <View
+          style={{
+            height: '100%',
+            width: fillWidth,
+            backgroundColor: theme.colors.brand,
+          }}
+        />
+      </View>
+      <View
+        pointerEvents="none"
+        style={{
+          position: 'absolute',
+          left: fillWidth,
+          top: (36 - thumbSize) / 2,
+          width: thumbSize,
+          height: thumbSize,
+          borderRadius: thumbSize / 2,
+          backgroundColor: theme.colors.brand,
+          borderWidth: 2,
+          borderColor: theme.colors.surface,
+        }}
+      />
     </View>
   );
 }
