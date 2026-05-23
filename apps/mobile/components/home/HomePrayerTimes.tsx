@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 import * as Localization from 'expo-localization';
 import { useTranslation } from 'react-i18next';
 import { useUnistyles } from 'react-native-unistyles';
@@ -43,7 +43,6 @@ export function HomePrayerTimes() {
   // User can override the active source per-session via the switcher;
   // defaults to the primary mosque (or device if none).
   const [overrideSourceId, setOverrideSourceId] = useState<string | null>(null);
-  const [pickerOpen, setPickerOpen] = useState(false);
 
   const source: Source = useMemo(() => {
     if (overrideSourceId === SOURCE_DEVICE) return { kind: 'device' };
@@ -122,7 +121,6 @@ export function HomePrayerTimes() {
   let timezone: string;
   let calcMethod: CalcMethod = (profile?.calc_method ?? 'muslim_world_league') as CalcMethod;
   let asrSchool: AsrSchool = (profile?.asr_school ?? 'standard') as AsrSchool;
-  let sourceLabel: string;
 
   if (source.kind === 'mosque') {
     lat = source.mosque.lat;
@@ -130,97 +128,87 @@ export function HomePrayerTimes() {
     timezone = source.mosque.timezone;
     calcMethod = source.mosque.calcMethod as CalcMethod;
     asrSchool = source.mosque.asrSchool as AsrSchool;
-    sourceLabel = pickLocalizedName(source.mosque.name, localeKey) || t('home.aMosque');
   } else {
     // device — we asserted location is non-null above
     lat = location!.lat;
     lng = location!.lng;
     timezone = deviceTz ?? profile?.timezone ?? 'UTC';
-    sourceLabel = t('home.myLocation');
   }
 
   const handleSelect = async (id: string) => {
-    setPickerOpen(false);
     if (id === SOURCE_DEVICE) {
       setOverrideSourceId(SOURCE_DEVICE);
       return;
     }
-    // Persist primary-mosque choice when user explicitly picks one.
     setOverrideSourceId(id);
+    // Persist primary-mosque choice when user explicitly picks one.
     await selectPrimary(id).catch(() => undefined);
   };
 
   const showSwitcher = mosques.length > 0;
 
+  type Chip = { id: string; emoji: string; label: string; subtitle?: string };
+  const chips: Chip[] = [
+    ...mosques.map((m) => ({
+      id: m.id,
+      emoji: '🕌',
+      label: pickLocalizedName(m.name, localeKey) || t('home.aMosque'),
+      subtitle: m.city ?? undefined,
+    })),
+    {
+      id: SOURCE_DEVICE,
+      emoji: '📍',
+      label: t('home.myLocation'),
+    },
+  ];
+  const activeId = source.kind === 'mosque' ? source.mosque.id : SOURCE_DEVICE;
+
   return (
     <Stack gap="xs">
       {showSwitcher ? (
-        <Pressable
-          onPress={() => setPickerOpen((v) => !v)}
-          accessibilityRole="button"
-          accessibilityLabel={t('home.switchSource')}
-          style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: 6,
-            paddingVertical: 4,
-          }}
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={{ gap: 8, paddingVertical: 4, paddingHorizontal: 2 }}
+          accessibilityRole="tablist"
         >
-          <Text variant="caption" color="textMuted">
-            {t('home.showing')}
-          </Text>
-          <Text variant="caption" style={{ color: theme.colors.brand, fontWeight: '600' }}>
-            {sourceLabel} {pickerOpen ? '▲' : '▼'}
-          </Text>
-        </Pressable>
+          {chips.map((c) => {
+            const isActive = c.id === activeId;
+            return (
+              <Pressable
+                key={c.id}
+                onPress={() => void handleSelect(c.id)}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: isActive }}
+                accessibilityLabel={c.label}
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: 6,
+                  paddingHorizontal: 12,
+                  paddingVertical: 8,
+                  borderRadius: 999,
+                  backgroundColor: isActive ? theme.colors.brand : theme.colors.brandSoft,
+                  borderWidth: 1,
+                  borderColor: isActive ? theme.colors.brand : 'transparent',
+                  maxWidth: 220,
+                }}
+              >
+                <Text
+                  variant="caption"
+                  color={isActive ? 'textOnBrand' : 'text'}
+                  numberOfLines={1}
+                  style={{ fontWeight: '600' }}
+                >
+                  {c.emoji} {c.label}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </ScrollView>
       ) : (
         <Text variant="caption" color="textMuted">{t('home.basedOnDevice')}</Text>
       )}
-
-      {pickerOpen && showSwitcher ? (
-        <Card>
-          <Stack gap="xs">
-            {mosques.map((m) => {
-              const label = pickLocalizedName(m.name, localeKey) || t('home.aMosque');
-              const isActive = source.kind === 'mosque' && source.mosque.id === m.id;
-              return (
-                <Pressable
-                  key={m.id}
-                  onPress={() => void handleSelect(m.id)}
-                  accessibilityRole="radio"
-                  accessibilityState={{ selected: isActive }}
-                  style={{
-                    paddingVertical: 10,
-                    paddingHorizontal: 12,
-                    borderRadius: 10,
-                    backgroundColor: isActive ? theme.colors.brandSoft : 'transparent',
-                  }}
-                >
-                  <Text variant="body">🕌 {label}</Text>
-                  {m.city ? (
-                    <Text variant="caption" color="textMuted">{m.city}</Text>
-                  ) : null}
-                </Pressable>
-              );
-            })}
-            <Pressable
-              onPress={() => void handleSelect(SOURCE_DEVICE)}
-              accessibilityRole="radio"
-              accessibilityState={{ selected: source.kind === 'device' }}
-              style={{
-                paddingVertical: 10,
-                paddingHorizontal: 12,
-                borderRadius: 10,
-                backgroundColor:
-                  source.kind === 'device' ? theme.colors.brandSoft : 'transparent',
-              }}
-            >
-              <Text variant="body">📍 {t('home.myLocation')}</Text>
-              <Text variant="caption" color="textMuted">{t('home.useDeviceHint')}</Text>
-            </Pressable>
-          </Stack>
-        </Card>
-      ) : null}
 
       <PrayerTimesCard
         lat={lat}
