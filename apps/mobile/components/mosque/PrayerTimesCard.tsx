@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { useTranslation } from 'react-i18next';
 import { useUnistyles } from 'react-native-unistyles';
 
@@ -72,6 +73,7 @@ export function PrayerTimesCard(props: Props) {
   const { t, i18n } = useTranslation('mosque');
   const { theme } = useUnistyles();
   const [now, setNow] = useState(() => new Date());
+  const [infoOpen, setInfoOpen] = useState(false);
 
   useEffect(() => {
     const id = setInterval(() => setNow(new Date()), 60_000);
@@ -133,16 +135,41 @@ export function PrayerTimesCard(props: Props) {
   return (
     <Card>
       <Stack gap="md">
-        <Stack gap="xs">
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+          }}
+        >
           <Text variant="headingMd">{t('times.title')}</Text>
-          <Text variant="caption">
-            {t('times.computed', {
-              method: t(`times.calcMethods.${props.calcMethod}`),
-              asr: t(`times.asrSchools.${props.asrSchool}`),
-            })}
-          </Text>
-          <Text variant="caption">{t('times.timezone', { tz: props.timezone })}</Text>
-        </Stack>
+          <Pressable
+            onPress={() => setInfoOpen((v) => !v)}
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel={t('times.info')}
+            accessibilityState={{ expanded: infoOpen }}
+          >
+            <MaterialIcons
+              name={infoOpen ? 'info' : 'info-outline'}
+              size={18}
+              color={theme.colors.textMuted}
+            />
+          </Pressable>
+        </View>
+        {infoOpen ? (
+          <Stack gap="xs">
+            <Text variant="caption" color="textMuted">
+              {t('times.computed', {
+                method: t(`times.calcMethods.${props.calcMethod}`),
+                asr: t(`times.asrSchools.${props.asrSchool}`),
+              })}
+            </Text>
+            <Text variant="caption" color="textMuted">
+              {t('times.timezone', { tz: props.timezone })}
+            </Text>
+          </Stack>
+        ) : null}
 
         <Stack gap="xs">
           {hasIqamah ? (

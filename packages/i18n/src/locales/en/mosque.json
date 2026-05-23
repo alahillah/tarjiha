@@ -142,6 +142,7 @@
   },
   "times": {
     "title": "Today's prayer times",
+    "info": "Calculation details",
     "computed": "Computed from {{method}} · Asr: {{asr}}",
     "timezone": "Times shown in {{tz}}",
     "next": "Next",
