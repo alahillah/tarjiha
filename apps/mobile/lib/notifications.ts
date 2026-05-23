@@ -2,7 +2,7 @@ import * as Device from 'expo-device';
 import * as Notifications from 'expo-notifications';
 import * as Localization from 'expo-localization';
 import Constants from 'expo-constants';
-import { Platform } from 'react-native';
+import { Alert, Platform } from 'react-native';
 import { supabase } from './supabase';
 import type { Database } from '@tarjiha/supabase';
 
@@ -34,16 +34,27 @@ async function ensureAndroidChannel() {
 }
 
 async function getExpoPushToken(): Promise<string | null> {
-  if (Platform.OS === 'web') return null;
-  if (!Device.isDevice) return null;
+  if (Platform.OS === 'web') {
+    if (__DEV__) console.log('[notifications] skip: web');
+    return null;
+  }
+  if (!Device.isDevice) {
+    if (__DEV__) console.log('[notifications] skip: not a physical device (simulator)');
+    return null;
+  }
 
   const existing = await Notifications.getPermissionsAsync();
   let status = existing.status;
+  if (__DEV__) console.log('[notifications] existing permission status:', status);
   if (status !== 'granted') {
     const requested = await Notifications.requestPermissionsAsync();
     status = requested.status;
+    if (__DEV__) console.log('[notifications] requested permission status:', status);
   }
-  if (status !== 'granted') return null;
+  if (status !== 'granted') {
+    if (__DEV__) console.log('[notifications] permission not granted — bailing');
+    return null;
+  }
 
   const projectId =
     Constants.expoConfig?.extra?.eas?.projectId ??
@@ -52,9 +63,22 @@ async function getExpoPushToken(): Promise<string | null> {
     if (__DEV__) console.warn('[notifications] No EAS projectId; skipping push token.');
     return null;
   }
+  if (__DEV__) console.log('[notifications] using projectId:', projectId);
 
-  const token = await Notifications.getExpoPushTokenAsync({ projectId });
-  return token.data;
+  try {
+    const token = await Notifications.getExpoPushTokenAsync({ projectId });
+    if (__DEV__) {
+      console.log('[notifications] Expo push token:', token.data);
+      Alert.alert('Expo Push Token (dev)', token.data);
+    }
+    return token.data;
+  } catch (e) {
+    if (__DEV__) {
+      console.warn('[notifications] getExpoPushTokenAsync threw:', e);
+      Alert.alert('Push token error', String(e));
+    }
+    return null;
+  }
 }
 
 export async function registerDeviceForUser(userId: string): Promise<void> {
