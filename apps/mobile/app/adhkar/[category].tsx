@@ -1,5 +1,6 @@
-import { useMemo, useRef, useState } from 'react';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
 import {
+  Alert,
   Dimensions,
   FlatList,
   GestureResponderEvent,
@@ -21,9 +22,11 @@ import { Stack as NavStack, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useUnistyles } from 'react-native-unistyles';
 import { MaterialIcons } from '@expo/vector-icons';
+import * as Haptics from 'expo-haptics';
 
-import { Box, Card, Stack, Text } from '@tarjiha/ui';
+import { Box, Text } from '@tarjiha/ui';
 
+import { CountRing } from '@/components/adhkar/CountRing';
 import { QuranicText } from '@/components/adhkar/QuranicText';
 import adhkar from '@/data/adhkar.json';
 
@@ -69,19 +72,45 @@ export default function AdhkarCategoryScreen() {
   const [page, setPage] = useState(0);
   const progress = useSharedValue(0);
   const [tally, setTally] = useState<Record<string, number>>({});
+  const [showTranslit, setShowTranslit] = useState(false);
+  const [showTranslation, setShowTranslation] = useState(true);
 
-  const inc = (id: string, max: number) => {
-    setTally((prev) => {
-      const cur = prev[id] ?? 0;
-      return { ...prev, [id]: cur >= max ? 0 : cur + 1 };
-    });
-  };
+  const goTo = useCallback(
+    (i: number) => {
+      if (i < 0 || i >= entries.length) return;
+      listRef.current?.scrollToIndex({ index: i, animated: true });
+      setPage(i);
+      progress.value = i;
+    },
+    [entries.length, progress],
+  );
 
-  const goTo = (i: number) => {
-    if (i < 0 || i >= entries.length) return;
-    listRef.current?.scrollToIndex({ index: i, animated: true });
-    setPage(i);
-    progress.value = i;
+  const inc = useCallback(
+    (id: string, max: number, currentIndex: number) => {
+      setTally((prev) => {
+        const cur = prev[id] ?? 0;
+        if (cur >= max) {
+          // already complete — tapping resets
+          Haptics.selectionAsync();
+          return { ...prev, [id]: 0 };
+        }
+        const next = cur + 1;
+        if (next >= max) {
+          Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+          if (currentIndex < entries.length - 1) {
+            setTimeout(() => goTo(currentIndex + 1), 650);
+          }
+        } else {
+          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+        }
+        return { ...prev, [id]: next };
+      });
+    },
+    [entries.length, goTo],
+  );
+
+  const showReference = (ref: string) => {
+    Alert.alert(t('adhkar.reference'), ref);
   };
 
   const scrollHandler = useAnimatedScrollHandler({
@@ -95,87 +124,119 @@ export default function AdhkarCategoryScreen() {
     setPage(i);
   };
 
-  const renderItem = ({ item }: { item: Entry }) => {
+  const renderItem = ({ item, index }: { item: Entry; index: number }) => {
     const count = tally[item.id] ?? 0;
     const done = count >= item.count;
     return (
-      <ScrollView
+      <Pressable
+        onPress={() => inc(item.id, item.count, index)}
+        accessibilityRole="button"
+        accessibilityLabel={`Tap to count. ${count} of ${item.count}.`}
         style={{ width: screenWidth, backgroundColor: theme.colors.background }}
-        contentContainerStyle={{ paddingBottom: 32 }}
       >
-        <Box paddingX="xl" paddingY="lg" gap="md">
-          <Card>
-            <Stack gap="md">
-              <QuranicText
-                text={item.arabic}
-                style={{
-                  fontFamily: 'UthmanicHafs',
-                  fontSize: 28,
-                  lineHeight: 56,
-                  textAlign: 'right',
-                  writingDirection: 'rtl',
-                  color: theme.colors.text,
-                }}
-              />
-              {item.transliteration ? (
-                <Text
-                  variant="caption"
-                  color="textMuted"
-                  style={{ fontStyle: 'italic', fontSize: 14, lineHeight: 22 }}
-                >
-                  {item.transliteration}
-                </Text>
-              ) : null}
-              {item.translation ? (
-                <Text variant="body" style={{ lineHeight: 22 }}>
-                  {item.translation}
-                </Text>
-              ) : null}
-              <View
-                style={{
-                  paddingTop: 12,
-                  borderTopWidth: 1,
-                  borderTopColor: theme.colors.border,
-                }}
-              >
-                <Text variant="caption" style={{ color: theme.colors.brand }}>
-                  {t('adhkar.reference')}: {item.reference}
-                </Text>
-              </View>
-            </Stack>
-          </Card>
-
-          <Pressable
-            onPress={() => inc(item.id, item.count)}
-            accessibilityRole="button"
-            style={({ pressed }) => ({
-              flexDirection: 'row',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: 8,
-              backgroundColor: done ? theme.colors.brand : theme.colors.brandSoft,
-              paddingVertical: 14,
-              borderRadius: 12,
-              opacity: pressed ? 0.7 : 1,
-            })}
-          >
-            {done ? (
-              <MaterialIcons name="check" size={20} color={theme.colors.textOnBrand} />
-            ) : (
-              <MaterialIcons name="add" size={20} color={theme.colors.brand} />
-            )}
-            <Text
-              variant="body"
+        <ScrollView
+          contentContainerStyle={{ paddingBottom: 32, flexGrow: 1 }}
+          showsVerticalScrollIndicator={false}
+        >
+          <Box paddingX="xl" paddingY="lg" gap="lg">
+            <View
               style={{
-                color: done ? theme.colors.textOnBrand : theme.colors.brand,
-                fontWeight: '600',
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: 12,
               }}
             >
-              {count} / {item.count}
-            </Text>
-          </Pressable>
-        </Box>
-      </ScrollView>
+              <CountRing
+                count={count}
+                total={item.count}
+                color={theme.colors.brand}
+                trackColor={theme.colors.brandSoft}
+                doneColor={theme.colors.brand}
+                textColor={theme.colors.text}
+              />
+              <View style={{ flexDirection: 'row', gap: 8 }}>
+                <Chip
+                  active={showTranslit}
+                  label="Aa"
+                  onPress={() => setShowTranslit((v) => !v)}
+                  theme={theme}
+                  accessibilityLabel="Toggle transliteration"
+                />
+                <Chip
+                  active={showTranslation}
+                  icon="translate"
+                  onPress={() => setShowTranslation((v) => !v)}
+                  theme={theme}
+                  accessibilityLabel="Toggle translation"
+                />
+                <Chip
+                  icon="info-outline"
+                  onPress={() => showReference(item.reference)}
+                  theme={theme}
+                  accessibilityLabel="Show reference"
+                />
+              </View>
+            </View>
+
+            <QuranicText
+              text={item.arabic}
+              style={{
+                fontFamily: 'UthmanicHafs',
+                fontSize: 30,
+                lineHeight: 60,
+                textAlign: 'right',
+                writingDirection: 'rtl',
+                color: theme.colors.text,
+              }}
+            />
+
+            {showTranslit && item.transliteration ? (
+              <Text
+                variant="caption"
+                color="textMuted"
+                style={{ fontStyle: 'italic', fontSize: 14, lineHeight: 22 }}
+              >
+                {item.transliteration}
+              </Text>
+            ) : null}
+
+            {showTranslation && item.translation ? (
+              <Text variant="body" style={{ lineHeight: 24, fontSize: 15 }}>
+                {item.translation}
+              </Text>
+            ) : null}
+
+            {done ? (
+              <View
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: 6,
+                  paddingTop: 8,
+                }}
+              >
+                <MaterialIcons name="check-circle" size={18} color={theme.colors.brand} />
+                <Text
+                  variant="caption"
+                  style={{ color: theme.colors.brand, fontWeight: '600' }}
+                >
+                  {t('adhkar.completed', { defaultValue: 'Completed' })}
+                </Text>
+              </View>
+            ) : (
+              <Text
+                variant="caption"
+                color="textMuted"
+                style={{ textAlign: 'center', paddingTop: 8, opacity: 0.6 }}
+              >
+                {t('adhkar.tapToCount', { defaultValue: 'Tap anywhere to count' })}
+              </Text>
+            )}
+          </Box>
+        </ScrollView>
+      </Pressable>
     );
   };
 
@@ -416,5 +477,55 @@ function ProgressBar({ progress, page, total, onSeek, theme }: ProgressBarProps)
         </Text>
       </Animated.View>
     </View>
+  );
+}
+
+interface ChipProps {
+  active?: boolean;
+  label?: string;
+  icon?: React.ComponentProps<typeof MaterialIcons>['name'];
+  onPress: () => void;
+  theme: ReturnType<typeof useUnistyles>['theme'];
+  accessibilityLabel?: string;
+}
+
+function Chip({ active = false, label, icon, onPress, theme, accessibilityLabel }: ChipProps) {
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+      accessibilityState={{ selected: active }}
+      hitSlop={6}
+      style={({ pressed }) => ({
+        minWidth: 36,
+        height: 36,
+        paddingHorizontal: 10,
+        borderRadius: 18,
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: active ? theme.colors.brand : theme.colors.brandSoft,
+        opacity: pressed ? 0.7 : 1,
+      })}
+    >
+      {icon ? (
+        <MaterialIcons
+          name={icon}
+          size={18}
+          color={active ? theme.colors.textOnBrand : theme.colors.brand}
+        />
+      ) : (
+        <Text
+          variant="caption"
+          style={{
+            color: active ? theme.colors.textOnBrand : theme.colors.brand,
+            fontWeight: '700',
+            fontSize: 13,
+          }}
+        >
+          {label}
+        </Text>
+      )}
+    </Pressable>
   );
 }
