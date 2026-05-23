@@ -208,6 +208,7 @@ export default function AdhkarCategoryScreen() {
           borderTopWidth: 1,
           borderTopColor: theme.colors.border,
           backgroundColor: theme.colors.surface,
+          overflow: 'visible',
         }}
       >
         <ProgressBar
@@ -328,10 +329,10 @@ function ProgressBar({ progress, page, total, onSeek, theme }: ProgressBarProps)
     setWidth(w);
   };
 
-  const containerHeight = 36;
-  const trackTop = 16;
+  const containerHeight = 32;
+  const trackTop = -2;
   const trackHeight = 4;
-  const thumbHeight = 28;
+  const thumbHeight = 26;
   const sidePad = thumbWidth / 2 + 2;
   const denom = Math.max(1, total - 1);
   const label = `${page + 1}`;
@@ -355,6 +356,7 @@ function ProgressBar({ progress, page, total, onSeek, theme }: ProgressBarProps)
       style={{
         height: containerHeight,
         paddingHorizontal: sidePad,
+        overflow: 'visible',
       }}
       accessibilityRole="adjustable"
       accessibilityLabel={`Dua ${page + 1} of ${total}`}
