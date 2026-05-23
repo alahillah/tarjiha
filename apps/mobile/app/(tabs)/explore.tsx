@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, FlatList, Platform, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Link } from 'expo-router';
+import { Link, useRouter } from 'expo-router';
 import * as Location from 'expo-location';
 import { useTranslation } from 'react-i18next';
 import { useUnistyles } from 'react-native-unistyles';
@@ -67,6 +67,7 @@ export default function DiscoverScreen() {
   const { t, i18n } = useTranslation('mosque');
   const { theme } = useUnistyles();
   const insets = useSafeAreaInsets();
+  const router = useRouter();
 
   const [mode, setMode] = useState<Mode>('find');
   const [coords, setCoords] = useState<Coords | null>(null);
@@ -217,9 +218,12 @@ export default function DiscoverScreen() {
       <Card>
         <Stack gap="md">
           <Text variant="bodyMuted">{t('nearby.addIntro')}</Text>
-          <Link href="/add-mosque" asChild>
-            <Button label={t('nearby.addStart')} size="lg" fullWidth />
-          </Link>
+          <Button
+            label={t('nearby.addStart')}
+            size="lg"
+            fullWidth
+            onPress={() => router.push('/add-mosque')}
+          />
         </Stack>
       </Card>
     </Box>
