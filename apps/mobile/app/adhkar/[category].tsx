@@ -272,6 +272,7 @@ interface ProgressBarProps {
 
 function ProgressBar({ page, total, onSeek, theme }: ProgressBarProps) {
   const [width, setWidth] = useState(0);
+  const [thumbWidth, setThumbWidth] = useState(36);
   const widthRef = useRef(0);
 
   const seekFromX = (x: number) => {
@@ -303,9 +304,13 @@ function ProgressBar({ page, total, onSeek, theme }: ProgressBarProps) {
   const ratio = total <= 1 ? 1 : page / (total - 1);
   const fillWidth = Math.max(0, Math.min(width, ratio * width));
   const thumbHeight = 22;
-  const thumbMinWidth = 32;
+  const sidePad = thumbWidth / 2 + 2;
   const label = `${page + 1}`;
-  const estimatedThumbWidth = Math.max(thumbMinWidth, 14 + label.length * 8);
+
+  const thumbLeft = Math.max(
+    0,
+    Math.min(width - thumbWidth, fillWidth + sidePad - thumbWidth / 2),
+  );
 
   return (
     <View
@@ -314,7 +319,7 @@ function ProgressBar({ page, total, onSeek, theme }: ProgressBarProps) {
       style={{
         height: 34,
         justifyContent: 'flex-start',
-        paddingHorizontal: estimatedThumbWidth / 2,
+        paddingHorizontal: sidePad,
       }}
       accessibilityRole="adjustable"
       accessibilityLabel={`Dua ${page + 1} of ${total}`}
@@ -325,24 +330,25 @@ function ProgressBar({ page, total, onSeek, theme }: ProgressBarProps) {
           backgroundColor: theme.colors.brandSoft,
           overflow: 'hidden',
           marginTop: -1,
-          marginHorizontal: -estimatedThumbWidth / 2,
+          marginHorizontal: -sidePad,
         }}
       >
         <View
           style={{
             height: '100%',
-            width: fillWidth + estimatedThumbWidth / 2,
+            width: fillWidth + sidePad,
             backgroundColor: theme.colors.brand,
           }}
         />
       </View>
       <View
         pointerEvents="none"
+        onLayout={(e) => setThumbWidth(e.nativeEvent.layout.width)}
         style={{
           position: 'absolute',
-          left: fillWidth,
+          left: thumbLeft,
           top: 6,
-          minWidth: thumbMinWidth,
+          minWidth: 32,
           height: thumbHeight,
           paddingHorizontal: 8,
           borderRadius: thumbHeight / 2,
@@ -351,7 +357,6 @@ function ProgressBar({ page, total, onSeek, theme }: ProgressBarProps) {
           borderColor: theme.colors.surface,
           alignItems: 'center',
           justifyContent: 'center',
-          transform: [{ translateX: -estimatedThumbWidth / 2 }],
         }}
       >
         <Text
