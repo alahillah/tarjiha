@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -8,8 +8,8 @@ import { MaterialIcons } from '@expo/vector-icons';
 import { Box, Card, Stack, Text } from '@tarjiha/ui';
 
 import { useMyMosques } from '@/hooks/use-my-mosques';
-import { listAnnouncements, type Announcement } from '@/lib/announcements';
-import { listMosqueEvents, type EventListItem } from '@/lib/events';
+import { listAnnouncements, subscribeToAnnouncements, type Announcement } from '@/lib/announcements';
+import { listMosqueEvents, subscribeToEvents, type EventListItem } from '@/lib/events';
 import { pickLocalizedName, type MyMosque } from '@/lib/mosques';
 
 type AnnouncementWithMosque = Announcement & { mosqueId: string; mosqueName: string };
@@ -103,6 +103,27 @@ export function HomeFeed() {
 
   useEffect(() => {
     void load(mosques);
+  }, [mosques, load]);
+
+  // Realtime: subscribe to announcements + events for each joined mosque.
+  // Debounce refresh so a burst of changes triggers a single fetch.
+  const refreshTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => {
+    if (mosques.length === 0) return;
+    const scheduleRefresh = () => {
+      if (refreshTimer.current) clearTimeout(refreshTimer.current);
+      refreshTimer.current = setTimeout(() => {
+        void load(mosques);
+      }, 400);
+    };
+    const unsubs = mosques.flatMap((m) => [
+      subscribeToAnnouncements(m.id, scheduleRefresh),
+      subscribeToEvents(m.id, scheduleRefresh),
+    ]);
+    return () => {
+      if (refreshTimer.current) clearTimeout(refreshTimer.current);
+      unsubs.forEach((u) => u());
+    };
   }, [mosques, load]);
 
   const goAnnouncement = (a: AnnouncementWithMosque) => {

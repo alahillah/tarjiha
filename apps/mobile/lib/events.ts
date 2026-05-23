@@ -82,3 +82,22 @@ export async function rsvpEvent(eventId: string, status: EventRsvpStatus) {
   });
   if (error) throw error;
 }
+
+export function subscribeToEvents(mosqueId: string, onChange: () => void) {
+  const channel = supabase
+    .channel(`events:${mosqueId}`)
+    .on(
+      'postgres_changes',
+      {
+        event: '*',
+        schema: 'public',
+        table: 'events',
+        filter: `mosque_id=eq.${mosqueId}`,
+      },
+      () => onChange(),
+    )
+    .subscribe();
+  return () => {
+    supabase.removeChannel(channel);
+  };
+}
