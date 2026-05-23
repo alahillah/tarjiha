@@ -230,6 +230,72 @@ export async function leaveMosque(mosqueId: string, userId: string): Promise<voi
   if (error) throw error;
 }
 
+export type MyMosque = {
+  id: string;
+  name: Database['public']['Tables']['mosques']['Row']['name'];
+  city: string | null;
+  countryCode: string | null;
+  lat: number;
+  lng: number;
+  timezone: string;
+  calcMethod: CalcMethod;
+  asrSchool: AsrSchool;
+  joinedAt: string;
+};
+
+/**
+ * Returns mosques the user has joined, newest first. Used by Home to
+ * pick which mosque's adhan/iqamah to display.
+ */
+export async function listMyMosques(userId: string): Promise<MyMosque[]> {
+  const { data, error } = await supabase
+    .from('mosque_members')
+    .select(
+      'joined_at, mosque:mosques!inner ( id, name, city, country_code, lat, lng, timezone, calc_method, asr_school )'
+    )
+    .eq('user_id', userId)
+    .order('joined_at', { ascending: false });
+  if (error) throw error;
+  return (data ?? []).map((r) => {
+    // Supabase types the joined relation as an array unless we declare !inner —
+    // we did, so it's a single row.
+    const m = r.mosque as unknown as {
+      id: string;
+      name: Database['public']['Tables']['mosques']['Row']['name'];
+      city: string | null;
+      country_code: string | null;
+      lat: number;
+      lng: number;
+      timezone: string;
+      calc_method: CalcMethod;
+      asr_school: AsrSchool;
+    };
+    return {
+      id: m.id,
+      name: m.name,
+      city: m.city,
+      countryCode: m.country_code,
+      lat: m.lat,
+      lng: m.lng,
+      timezone: m.timezone,
+      calcMethod: m.calc_method,
+      asrSchool: m.asr_school,
+      joinedAt: r.joined_at,
+    };
+  });
+}
+
+export async function setPrimaryMosque(
+  userId: string,
+  mosqueId: string | null,
+): Promise<void> {
+  const { error } = await supabase
+    .from('profiles')
+    .update({ primary_mosque_id: mosqueId })
+    .eq('id', userId);
+  if (error) throw error;
+}
+
 export async function updateMemberNotifPrefs(
   mosqueId: string,
   userId: string,

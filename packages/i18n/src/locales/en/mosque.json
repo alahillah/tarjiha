@@ -6,7 +6,12 @@
     "locationDenied": "Allow location to see your local prayer times.",
     "locationDeniedAction": "Enable location",
     "locationUnavailable": "Couldn't read your location. Tap to retry.",
-    "locating": "Getting your location…"
+    "locating": "Getting your location…",
+    "showing": "Showing",
+    "switchSource": "Change prayer times source",
+    "myLocation": "My current location",
+    "useDeviceHint": "Calculated from your device GPS — useful while travelling",
+    "aMosque": "Mosque"
   },
   "add": {
     "title": "Add a mosque",

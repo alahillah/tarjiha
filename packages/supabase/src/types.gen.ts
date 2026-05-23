@@ -843,6 +843,7 @@ export type Database = {
           locale: Database["public"]["Enums"]["app_locale"]
           notif_prefs: Json
           onboarded_at: string | null
+          primary_mosque_id: string | null
           timezone: string
           updated_at: string
         }
@@ -856,6 +857,7 @@ export type Database = {
           locale?: Database["public"]["Enums"]["app_locale"]
           notif_prefs?: Json
           onboarded_at?: string | null
+          primary_mosque_id?: string | null
           timezone?: string
           updated_at?: string
         }
@@ -869,10 +871,19 @@ export type Database = {
           locale?: Database["public"]["Enums"]["app_locale"]
           notif_prefs?: Json
           onboarded_at?: string | null
+          primary_mosque_id?: string | null
           timezone?: string
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "profiles_primary_mosque_id_fkey"
+            columns: ["primary_mosque_id"]
+            isOneToOne: false
+            referencedRelation: "mosques"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       subscriptions: {
         Row: {
