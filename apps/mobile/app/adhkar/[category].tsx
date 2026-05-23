@@ -303,7 +303,10 @@ function ProgressBar({ page, total, onSeek, theme }: ProgressBarProps) {
 
   const ratio = total <= 1 ? 1 : page / (total - 1);
   const fillWidth = Math.max(0, Math.min(width, ratio * width));
-  const thumbHeight = 22;
+  const containerHeight = 36;
+  const trackTop = 16;
+  const trackHeight = 4;
+  const thumbHeight = 28;
   const sidePad = thumbWidth / 2 + 2;
   const label = `${page + 1}`;
 
@@ -317,8 +320,7 @@ function ProgressBar({ page, total, onSeek, theme }: ProgressBarProps) {
       onLayout={onLayout}
       {...panResponder.panHandlers}
       style={{
-        height: 34,
-        justifyContent: 'flex-start',
+        height: containerHeight,
         paddingHorizontal: sidePad,
       }}
       accessibilityRole="adjustable"
@@ -326,11 +328,13 @@ function ProgressBar({ page, total, onSeek, theme }: ProgressBarProps) {
     >
       <View
         style={{
-          height: 4,
+          position: 'absolute',
+          left: 0,
+          right: 0,
+          top: trackTop,
+          height: trackHeight,
           backgroundColor: theme.colors.brandSoft,
           overflow: 'hidden',
-          marginTop: -1,
-          marginHorizontal: -sidePad,
         }}
       >
         <View
@@ -347,10 +351,10 @@ function ProgressBar({ page, total, onSeek, theme }: ProgressBarProps) {
         style={{
           position: 'absolute',
           left: thumbLeft,
-          top: 6,
-          minWidth: 32,
+          top: trackTop + trackHeight / 2 - thumbHeight / 2,
+          minWidth: 38,
           height: thumbHeight,
-          paddingHorizontal: 8,
+          paddingHorizontal: 10,
           borderRadius: thumbHeight / 2,
           backgroundColor: theme.colors.brand,
           borderWidth: 2,
@@ -364,8 +368,8 @@ function ProgressBar({ page, total, onSeek, theme }: ProgressBarProps) {
           style={{
             color: theme.colors.textOnBrand,
             fontWeight: '700',
-            fontSize: 11,
-            lineHeight: 14,
+            fontSize: 13,
+            lineHeight: 16,
           }}
         >
           {label}
