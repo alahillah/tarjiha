@@ -131,63 +131,35 @@ export default function AdhkarCategoryScreen() {
             </Stack>
           </Card>
 
-          <View style={{ flexDirection: 'row', gap: 12 }}>
-            <Pressable
-              onPress={() => inc(item.id, item.count)}
-              accessibilityRole="button"
-              style={({ pressed }) => ({
-                flex: 1,
-                flexDirection: 'row',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: 8,
-                backgroundColor: done ? theme.colors.brand : theme.colors.brandSoft,
-                paddingVertical: 14,
-                borderRadius: 12,
-                opacity: pressed ? 0.7 : 1,
-              })}
-            >
-              {done ? (
-                <MaterialIcons name="check" size={20} color={theme.colors.textOnBrand} />
-              ) : (
-                <MaterialIcons name="add" size={20} color={theme.colors.brand} />
-              )}
-              <Text
-                variant="body"
-                style={{
-                  color: done ? theme.colors.textOnBrand : theme.colors.brand,
-                  fontWeight: '600',
-                }}
-              >
-                {count} / {item.count}
-              </Text>
-            </Pressable>
-
-            <Pressable
-              onPress={() => {
-                // TODO(audio): wire to expo-audio once a source is chosen
+          <Pressable
+            onPress={() => inc(item.id, item.count)}
+            accessibilityRole="button"
+            style={({ pressed }) => ({
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 8,
+              backgroundColor: done ? theme.colors.brand : theme.colors.brandSoft,
+              paddingVertical: 14,
+              borderRadius: 12,
+              opacity: pressed ? 0.7 : 1,
+            })}
+          >
+            {done ? (
+              <MaterialIcons name="check" size={20} color={theme.colors.textOnBrand} />
+            ) : (
+              <MaterialIcons name="add" size={20} color={theme.colors.brand} />
+            )}
+            <Text
+              variant="body"
+              style={{
+                color: done ? theme.colors.textOnBrand : theme.colors.brand,
+                fontWeight: '600',
               }}
-              disabled={!item.audioUrl}
-              accessibilityRole="button"
-              accessibilityLabel="Play recitation"
-              style={({ pressed }) => ({
-                width: 56,
-                alignItems: 'center',
-                justifyContent: 'center',
-                backgroundColor: theme.colors.surface,
-                borderWidth: 1,
-                borderColor: theme.colors.border,
-                borderRadius: 12,
-                opacity: !item.audioUrl ? 0.4 : pressed ? 0.7 : 1,
-              })}
             >
-              <MaterialIcons
-                name="play-arrow"
-                size={26}
-                color={theme.colors.brand}
-              />
-            </Pressable>
-          </View>
+              {count} / {item.count}
+            </Text>
+          </Pressable>
         </Box>
       </ScrollView>
     );
@@ -213,59 +185,79 @@ export default function AdhkarCategoryScreen() {
 
       <View
         style={{
-          flexDirection: 'row',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          paddingHorizontal: 16,
-          paddingVertical: 12,
           borderTopWidth: 1,
           borderTopColor: theme.colors.border,
           backgroundColor: theme.colors.surface,
-          gap: 12,
         }}
       >
-        <Pressable
-          onPress={() => goTo(page - 1)}
-          disabled={page === 0}
-          accessibilityRole="button"
-          accessibilityLabel="Previous"
-          style={({ pressed }) => ({
-            width: 44,
-            height: 44,
+        <ProgressBar page={page} total={entries.length} onSeek={goTo} theme={theme} />
+        <View
+          style={{
+            flexDirection: 'row',
             alignItems: 'center',
-            justifyContent: 'center',
-            borderRadius: 22,
-            backgroundColor: theme.colors.brandSoft,
-            opacity: page === 0 ? 0.3 : pressed ? 0.7 : 1,
-          })}
+            justifyContent: 'space-between',
+            paddingHorizontal: 16,
+            paddingBottom: 12,
+            paddingTop: 4,
+            gap: 12,
+          }}
         >
-          <MaterialIcons name="chevron-left" size={26} color={theme.colors.brand} />
-        </Pressable>
+          <Pressable
+            onPress={() => goTo(page - 1)}
+            disabled={page === 0}
+            accessibilityRole="button"
+            accessibilityLabel="Previous"
+            style={({ pressed }) => ({
+              width: 44,
+              height: 44,
+              alignItems: 'center',
+              justifyContent: 'center',
+              borderRadius: 22,
+              backgroundColor: theme.colors.brandSoft,
+              opacity: page === 0 ? 0.3 : pressed ? 0.7 : 1,
+            })}
+          >
+            <MaterialIcons name="chevron-left" size={26} color={theme.colors.brand} />
+          </Pressable>
 
-        <ProgressBar
-          page={page}
-          total={entries.length}
-          onSeek={goTo}
-          theme={theme}
-        />
+          <Pressable
+            onPress={() => {
+              // TODO(audio): wire to expo-audio once a source is chosen
+            }}
+            disabled={!entries[page]?.audioUrl}
+            accessibilityRole="button"
+            accessibilityLabel="Play recitation"
+            style={({ pressed }) => ({
+              width: 56,
+              height: 56,
+              alignItems: 'center',
+              justifyContent: 'center',
+              borderRadius: 28,
+              backgroundColor: theme.colors.brand,
+              opacity: !entries[page]?.audioUrl ? 0.4 : pressed ? 0.7 : 1,
+            })}
+          >
+            <MaterialIcons name="play-arrow" size={30} color={theme.colors.textOnBrand} />
+          </Pressable>
 
-        <Pressable
-          onPress={() => goTo(page + 1)}
-          disabled={page >= entries.length - 1}
-          accessibilityRole="button"
-          accessibilityLabel="Next"
-          style={({ pressed }) => ({
-            width: 44,
-            height: 44,
-            alignItems: 'center',
-            justifyContent: 'center',
-            borderRadius: 22,
-            backgroundColor: theme.colors.brandSoft,
-            opacity: page >= entries.length - 1 ? 0.3 : pressed ? 0.7 : 1,
-          })}
-        >
-          <MaterialIcons name="chevron-right" size={26} color={theme.colors.brand} />
-        </Pressable>
+          <Pressable
+            onPress={() => goTo(page + 1)}
+            disabled={page >= entries.length - 1}
+            accessibilityRole="button"
+            accessibilityLabel="Next"
+            style={({ pressed }) => ({
+              width: 44,
+              height: 44,
+              alignItems: 'center',
+              justifyContent: 'center',
+              borderRadius: 22,
+              backgroundColor: theme.colors.brandSoft,
+              opacity: page >= entries.length - 1 ? 0.3 : pressed ? 0.7 : 1,
+            })}
+          >
+            <MaterialIcons name="chevron-right" size={26} color={theme.colors.brand} />
+          </Pressable>
+        </View>
       </View>
     </View>
   );
@@ -317,9 +309,8 @@ function ProgressBar({ page, total, onSeek, theme }: ProgressBarProps) {
       onLayout={onLayout}
       {...panResponder.panHandlers}
       style={{
-        flex: 1,
-        height: 36,
-        justifyContent: 'center',
+        height: 20,
+        justifyContent: 'flex-start',
         paddingHorizontal: thumbSize / 2,
       }}
       accessibilityRole="adjustable"
@@ -328,15 +319,17 @@ function ProgressBar({ page, total, onSeek, theme }: ProgressBarProps) {
       <View
         style={{
           height: 4,
-          borderRadius: 2,
+          borderRadius: 0,
           backgroundColor: theme.colors.brandSoft,
           overflow: 'hidden',
+          marginTop: -1,
+          marginHorizontal: -thumbSize / 2,
         }}
       >
         <View
           style={{
             height: '100%',
-            width: fillWidth,
+            width: fillWidth + thumbSize / 2,
             backgroundColor: theme.colors.brand,
           }}
         />
@@ -346,7 +339,7 @@ function ProgressBar({ page, total, onSeek, theme }: ProgressBarProps) {
         style={{
           position: 'absolute',
           left: fillWidth,
-          top: (36 - thumbSize) / 2,
+          top: -thumbSize / 2 + 1,
           width: thumbSize,
           height: thumbSize,
           borderRadius: thumbSize / 2,
