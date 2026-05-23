@@ -1,0 +1,112 @@
+import { useEffect, useState } from 'react';
+import { ActivityIndicator, Alert, ScrollView, TextInput, View } from 'react-native';
+import { Stack as NavStack, useRouter } from 'expo-router';
+import { useTranslation } from 'react-i18next';
+import { useUnistyles } from 'react-native-unistyles';
+
+import { Box, Button, Card, Stack, Text } from '@tarjiha/ui';
+
+import { useAuth } from '@/hooks/use-auth';
+import { useProfile } from '@/hooks/use-profile';
+
+export default function ProfileScreen() {
+  const { t } = useTranslation('more');
+  const { theme } = useUnistyles();
+  const router = useRouter();
+  const { user } = useAuth();
+  const { profile, isLoading, updateProfile } = useProfile();
+
+  const [displayName, setDisplayName] = useState('');
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    setDisplayName(profile?.display_name ?? '');
+  }, [profile?.display_name]);
+
+  const onSave = async () => {
+    const trimmed = displayName.trim();
+    if (!trimmed) {
+      Alert.alert(t('profile.nameRequired'));
+      return;
+    }
+    setSaving(true);
+    try {
+      await updateProfile({ display_name: trimmed });
+      Alert.alert(t('profile.saved'));
+    } catch (e) {
+      Alert.alert(String((e as Error)?.message ?? e));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <ScrollView style={{ flex: 1, backgroundColor: theme.colors.background }}>
+      <NavStack.Screen options={{ title: t('rows.profile'), headerShown: true }} />
+      <Box paddingX="xl" paddingY="lg" gap="lg">
+        {isLoading ? (
+          <ActivityIndicator />
+        ) : (
+          <>
+            <Card>
+              <Stack gap="md">
+                <Text variant="caption" color="textMuted">
+                  {t('profile.email')}
+                </Text>
+                <Text variant="body">{user?.email ?? '—'}</Text>
+              </Stack>
+            </Card>
+
+            <Card>
+              <Stack gap="sm">
+                <Text variant="caption" color="textMuted">
+                  {t('profile.displayName')}
+                </Text>
+                <TextInput
+                  value={displayName}
+                  onChangeText={setDisplayName}
+                  placeholder={t('profile.displayNamePlaceholder')}
+                  placeholderTextColor={theme.colors.textMuted}
+                  style={{
+                    borderWidth: 1,
+                    borderColor: theme.colors.border,
+                    borderRadius: 10,
+                    paddingHorizontal: 12,
+                    paddingVertical: 10,
+                    color: theme.colors.text,
+                    backgroundColor: theme.colors.surface,
+                  }}
+                />
+                <Button onPress={onSave} loading={saving} disabled={saving} label={t('profile.save')} />
+              </Stack>
+            </Card>
+
+            <Card>
+              <Stack gap="sm">
+                <Text variant="headingSm">{t('profile.prayerCalc')}</Text>
+                <Text variant="bodyMuted">{t('profile.prayerCalcHint')}</Text>
+                <View style={{ flexDirection: 'row', gap: 8 }}>
+                  <Text variant="caption" color="textMuted">
+                    {t('profile.calcMethod')}:
+                  </Text>
+                  <Text variant="caption">{profile?.calc_method ?? '—'}</Text>
+                </View>
+                <View style={{ flexDirection: 'row', gap: 8 }}>
+                  <Text variant="caption" color="textMuted">
+                    {t('profile.asrSchool')}:
+                  </Text>
+                  <Text variant="caption">{profile?.asr_school ?? '—'}</Text>
+                </View>
+                <Button
+                  variant="secondary"
+                  onPress={() => router.push('/(onboarding)/prayer')}
+                  label={t('profile.editPrayerCalc')}
+                />
+              </Stack>
+            </Card>
+          </>
+        )}
+      </Box>
+    </ScrollView>
+  );
+}

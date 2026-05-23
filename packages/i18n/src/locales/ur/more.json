@@ -1,0 +1,73 @@
+{
+  "title": "مزید",
+  "common": {
+    "cancel": "منسوخ کریں"
+  },
+  "sections": {
+    "account": "اکاؤنٹ",
+    "preferences": "ترجیحات",
+    "tools": "ٹولز",
+    "about": "ایپ کے بارے میں"
+  },
+  "rows": {
+    "profile": "پروفائل",
+    "profileHint": "نام اور نماز کی ترجیحات",
+    "myMosques": "میری مساجد",
+    "invites": "ٹیم دعوتیں",
+    "notifications": "اطلاعات",
+    "notificationsHint": "اذان، اقامہ، فی نماز",
+    "language": "زبان",
+    "qibla": "قبلہ",
+    "qiblaHint": "قبلہ کا رخ معلوم کریں",
+    "staff": "اسٹاف ڈیش بورڈ",
+    "version": "ورژن"
+  },
+  "signOut": {
+    "action": "سائن آؤٹ",
+    "confirmTitle": "سائن آؤٹ کریں؟",
+    "confirmMessage": "اپنی مساجد منظم کرنے کے لیے دوبارہ سائن ان کرنا ہوگا۔"
+  },
+  "profile": {
+    "email": "ای میل",
+    "displayName": "ظاہر کرنے والا نام",
+    "displayNamePlaceholder": "ہم آپ کو کیسے بلائیں؟",
+    "save": "تبدیلیاں محفوظ کریں",
+    "saved": "پروفائل اپ ڈیٹ ہوگئی",
+    "nameRequired": "براہ کرم نام درج کریں",
+    "prayerCalc": "نماز کا حساب",
+    "prayerCalcHint": "جب کوئی مسجد منتخب نہ ہو تو استعمال ہوتا ہے",
+    "calcMethod": "طریقہ",
+    "asrSchool": "عصر کا مذہب",
+    "editPrayerCalc": "حساب کا طریقہ تبدیل کریں"
+  },
+  "notifications": {
+    "intro": "وہ اذان اور اقامہ اطلاعات چنیں جو آپ وصول کرنا چاہتے ہیں۔",
+    "master": "اہم سوئچز",
+    "adhan": "اذان کی اطلاعات",
+    "iqamah": "اقامہ کی اطلاعات",
+    "perPrayer": "ہر نماز کے لیے",
+    "prayer": {
+      "fajr": "فجر",
+      "dhuhr": "ظہر",
+      "asr": "عصر",
+      "maghrib": "مغرب",
+      "isha": "عشاء",
+      "jumuah": "جمعہ"
+    },
+    "save": "ترجیحات محفوظ کریں",
+    "saved": "ترجیحات محفوظ ہوگئیں"
+  },
+  "language": {
+    "intro": "اپنی پسندیدہ زبان منتخب کریں۔ ایپ فوراً تبدیل ہوجائے گی۔"
+  },
+  "myMosques": {
+    "empty": "آپ نے ابھی تک کسی مسجد میں شمولیت اختیار نہیں کی۔",
+    "discover": "مساجد دریافت کریں",
+    "primary": "بنیادی",
+    "setPrimary": "بنیادی بنائیں",
+    "leave": "چھوڑیں",
+    "leaveTitle": "مسجد چھوڑیں؟",
+    "leaveMessage": "آپ کو {{name}} سے اطلاعات موصول نہیں ہوں گی۔",
+    "leaveAction": "چھوڑیں"
+  }
+}

@@ -1,5 +1,6 @@
 import { Tabs } from 'expo-router';
 import React from 'react';
+import { MaterialIcons } from '@expo/vector-icons';
 
 import { HapticTab } from '@/components/haptic-tab';
 import { IconSymbol } from '@/components/ui/icon-symbol';
@@ -31,10 +32,10 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
-        name="qibla"
+        name="more"
         options={{
-          title: 'Qibla',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="location.north.fill" color={color} />,
+          title: 'More',
+          tabBarIcon: ({ color }) => <MaterialIcons size={28} name="more-horiz" color={color} />,
         }}
       />
     </Tabs>

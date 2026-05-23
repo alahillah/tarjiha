@@ -1,0 +1,73 @@
+{
+  "title": "More",
+  "common": {
+    "cancel": "Cancel"
+  },
+  "sections": {
+    "account": "Account",
+    "preferences": "Preferences",
+    "tools": "Tools",
+    "about": "About"
+  },
+  "rows": {
+    "profile": "Profile",
+    "profileHint": "Name and prayer preferences",
+    "myMosques": "My mosques",
+    "invites": "Team invites",
+    "notifications": "Notifications",
+    "notificationsHint": "Adhan, iqamah, per-prayer",
+    "language": "Language",
+    "qibla": "Qibla",
+    "qiblaHint": "Find the direction of prayer",
+    "staff": "Staff dashboard",
+    "version": "Version"
+  },
+  "signOut": {
+    "action": "Sign out",
+    "confirmTitle": "Sign out?",
+    "confirmMessage": "You'll need to sign in again to manage your mosques."
+  },
+  "profile": {
+    "email": "Email",
+    "displayName": "Display name",
+    "displayNamePlaceholder": "How should we greet you?",
+    "save": "Save changes",
+    "saved": "Profile updated",
+    "nameRequired": "Please enter a display name",
+    "prayerCalc": "Prayer calculation",
+    "prayerCalcHint": "Used when no mosque is selected",
+    "calcMethod": "Method",
+    "asrSchool": "Asr school",
+    "editPrayerCalc": "Edit calculation method"
+  },
+  "notifications": {
+    "intro": "Choose which adhan and iqamah notifications you want to receive.",
+    "master": "Master switches",
+    "adhan": "Adhan notifications",
+    "iqamah": "Iqamah notifications",
+    "perPrayer": "Per-prayer",
+    "prayer": {
+      "fajr": "Fajr",
+      "dhuhr": "Dhuhr",
+      "asr": "Asr",
+      "maghrib": "Maghrib",
+      "isha": "Isha",
+      "jumuah": "Jumu'ah"
+    },
+    "save": "Save preferences",
+    "saved": "Preferences saved"
+  },
+  "language": {
+    "intro": "Choose your preferred language. The app will switch immediately."
+  },
+  "myMosques": {
+    "empty": "You haven't joined any mosques yet.",
+    "discover": "Discover mosques",
+    "primary": "Primary",
+    "setPrimary": "Set as primary",
+    "leave": "Leave",
+    "leaveTitle": "Leave mosque?",
+    "leaveMessage": "You'll stop receiving notifications from {{name}}.",
+    "leaveAction": "Leave"
+  }
+}

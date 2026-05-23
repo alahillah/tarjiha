@@ -1,0 +1,73 @@
+{
+  "title": "المزيد",
+  "common": {
+    "cancel": "إلغاء"
+  },
+  "sections": {
+    "account": "الحساب",
+    "preferences": "التفضيلات",
+    "tools": "الأدوات",
+    "about": "حول التطبيق"
+  },
+  "rows": {
+    "profile": "الملف الشخصي",
+    "profileHint": "الاسم وإعدادات الصلاة",
+    "myMosques": "مساجدي",
+    "invites": "دعوات الفريق",
+    "notifications": "الإشعارات",
+    "notificationsHint": "الأذان والإقامة وكل صلاة",
+    "language": "اللغة",
+    "qibla": "القبلة",
+    "qiblaHint": "اعرف اتجاه القبلة",
+    "staff": "لوحة الإدارة",
+    "version": "الإصدار"
+  },
+  "signOut": {
+    "action": "تسجيل الخروج",
+    "confirmTitle": "تسجيل الخروج؟",
+    "confirmMessage": "ستحتاج إلى تسجيل الدخول مرة أخرى لإدارة مساجدك."
+  },
+  "profile": {
+    "email": "البريد الإلكتروني",
+    "displayName": "الاسم المعروض",
+    "displayNamePlaceholder": "كيف نناديك؟",
+    "save": "حفظ التغييرات",
+    "saved": "تم تحديث الملف الشخصي",
+    "nameRequired": "يرجى إدخال الاسم",
+    "prayerCalc": "حساب الصلاة",
+    "prayerCalcHint": "يُستخدم عند عدم اختيار مسجد",
+    "calcMethod": "الطريقة",
+    "asrSchool": "مذهب العصر",
+    "editPrayerCalc": "تعديل طريقة الحساب"
+  },
+  "notifications": {
+    "intro": "اختر إشعارات الأذان والإقامة التي تريد تلقيها.",
+    "master": "المفاتيح الرئيسية",
+    "adhan": "إشعارات الأذان",
+    "iqamah": "إشعارات الإقامة",
+    "perPrayer": "لكل صلاة",
+    "prayer": {
+      "fajr": "الفجر",
+      "dhuhr": "الظهر",
+      "asr": "العصر",
+      "maghrib": "المغرب",
+      "isha": "العشاء",
+      "jumuah": "الجمعة"
+    },
+    "save": "حفظ التفضيلات",
+    "saved": "تم حفظ التفضيلات"
+  },
+  "language": {
+    "intro": "اختر لغتك المفضلة. سيتغير التطبيق على الفور."
+  },
+  "myMosques": {
+    "empty": "لم تنضم إلى أي مسجد بعد.",
+    "discover": "اكتشف المساجد",
+    "primary": "الأساسي",
+    "setPrimary": "تعيين كأساسي",
+    "leave": "مغادرة",
+    "leaveTitle": "مغادرة المسجد؟",
+    "leaveMessage": "لن تتلقى إشعارات من {{name}}.",
+    "leaveAction": "مغادرة"
+  }
+}

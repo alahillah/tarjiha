@@ -84,6 +84,11 @@ export default function RootLayout() {
                 <Stack.Screen name="(auth)" options={{ headerShown: false }} />
                 <Stack.Screen name="(onboarding)" options={{ headerShown: false }} />
                 <Stack.Screen name="add-mosque" options={{ headerShown: true, presentation: 'modal' }} />
+                <Stack.Screen name="profile" options={{ headerShown: true }} />
+                <Stack.Screen name="my-mosques" options={{ headerShown: true }} />
+                <Stack.Screen name="notifications" options={{ headerShown: true }} />
+                <Stack.Screen name="language" options={{ headerShown: true }} />
+                <Stack.Screen name="qibla" options={{ headerShown: false }} />
                 <Stack.Screen name="mosque/[id]" options={{ headerShown: true }} />
                 <Stack.Screen name="mosque/[id]/iqamah" options={{ headerShown: true, title: 'Manage Iqamah' }} />
                 <Stack.Screen name="mosque/[id]/overrides" options={{ headerShown: true, title: 'Special day overrides' }} />

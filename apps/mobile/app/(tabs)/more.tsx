@@ -1,0 +1,178 @@
+import { useCallback, useEffect, useState } from 'react';
+import { Alert, ScrollView, View } from 'react-native';
+import Constants from 'expo-constants';
+import { useRouter } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useTranslation } from 'react-i18next';
+import { useUnistyles } from 'react-native-unistyles';
+
+import { Box, Stack, Text } from '@tarjiha/ui';
+
+import { MenuRow, MenuSection } from '@/components/menu/MenuRow';
+import { useAuth } from '@/hooks/use-auth';
+import { useProfile } from '@/hooks/use-profile';
+import { useMyMosques } from '@/hooks/use-my-mosques';
+import { supabase } from '@/lib/supabase';
+import { isStaff } from '@/lib/staff';
+import { listMyTeamInvites } from '@/lib/permissions';
+
+const LANG_LABELS: Record<string, string> = {
+  en: 'English',
+  ar: 'العربية',
+  ur: 'اردو',
+};
+
+export default function MoreScreen() {
+  const { t, i18n } = useTranslation('more');
+  const { theme } = useUnistyles();
+  const insets = useSafeAreaInsets();
+  const router = useRouter();
+  const { user } = useAuth();
+  const { profile } = useProfile();
+  const { mosques } = useMyMosques();
+
+  const [staff, setStaff] = useState(false);
+  const [inviteCount, setInviteCount] = useState(0);
+
+  useEffect(() => {
+    if (!user) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const [ok, invites] = await Promise.all([
+          isStaff(user.id),
+          listMyTeamInvites().catch(() => []),
+        ]);
+        if (!cancelled) {
+          setStaff(ok);
+          setInviteCount(invites.length);
+        }
+      } catch {
+        /* ignore */
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [user]);
+
+  const signOut = useCallback(() => {
+    Alert.alert(t('signOut.confirmTitle'), t('signOut.confirmMessage'), [
+      { text: t('common.cancel'), style: 'cancel' },
+      {
+        text: t('signOut.action'),
+        style: 'destructive',
+        onPress: async () => {
+          await supabase.auth.signOut();
+        },
+      },
+    ]);
+  }, [t]);
+
+  const displayName = profile?.display_name || user?.email || '—';
+  const email = user?.email ?? undefined;
+  const langLabel = LANG_LABELS[i18n.language] ?? i18n.language;
+  const appVersion =
+    (Constants.expoConfig?.version as string | undefined) ?? '0.0.0';
+
+  return (
+    <ScrollView
+      style={{ flex: 1, backgroundColor: theme.colors.background }}
+      contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: 32 }}
+    >
+      <Box paddingX="xl" paddingY="lg" gap="lg">
+        <Stack gap="xs">
+          <Text variant="displayMd">{t('title')}</Text>
+          <Text variant="bodyMuted">{displayName}</Text>
+          {email && email !== displayName ? (
+            <Text variant="caption" color="textMuted">
+              {email}
+            </Text>
+          ) : null}
+        </Stack>
+
+        <MenuSection title={t('sections.account')}>
+          <MenuRow
+            icon="person"
+            label={t('rows.profile')}
+            hint={t('rows.profileHint')}
+            onPress={() => router.push('/profile')}
+            isFirst
+          />
+          <MenuRow
+            icon="mosque"
+            label={t('rows.myMosques')}
+            trailing={mosques.length > 0 ? String(mosques.length) : undefined}
+            onPress={() => router.push('/my-mosques')}
+          />
+          {inviteCount > 0 ? (
+            <MenuRow
+              icon="mail-outline"
+              label={t('rows.invites')}
+              trailing={String(inviteCount)}
+              onPress={() => router.push('/invites')}
+              isLast
+            />
+          ) : null}
+        </MenuSection>
+
+        <MenuSection title={t('sections.preferences')}>
+          <MenuRow
+            icon="notifications"
+            label={t('rows.notifications')}
+            hint={t('rows.notificationsHint')}
+            onPress={() => router.push('/notifications')}
+            isFirst
+          />
+          <MenuRow
+            icon="language"
+            label={t('rows.language')}
+            trailing={langLabel}
+            onPress={() => router.push('/language')}
+            isLast
+          />
+        </MenuSection>
+
+        <MenuSection title={t('sections.tools')}>
+          <MenuRow
+            icon="explore"
+            label={t('rows.qibla')}
+            hint={t('rows.qiblaHint')}
+            onPress={() => router.push('/qibla')}
+            isFirst
+            isLast={!staff}
+          />
+          {staff ? (
+            <MenuRow
+              icon="admin-panel-settings"
+              label={t('rows.staff')}
+              onPress={() => router.push('/staff')}
+              isLast
+            />
+          ) : null}
+        </MenuSection>
+
+        <MenuSection title={t('sections.about')}>
+          <MenuRow
+            icon="info-outline"
+            label={t('rows.version')}
+            trailing={appVersion}
+            isFirst
+            isLast
+          />
+        </MenuSection>
+
+        <View style={{ marginTop: 8 }}>
+          <MenuRow
+            icon="logout"
+            label={t('signOut.action')}
+            destructive
+            onPress={signOut}
+            isFirst
+            isLast
+          />
+        </View>
+      </Box>
+    </ScrollView>
+  );
+}
