@@ -56,9 +56,6 @@ export default function HomeScreen() {
 
         <HomePrayerTimes />
 
-        <Link href="/add-mosque" asChild>
-          <Button label={t('add.title')} size="lg" fullWidth />
-        </Link>
         {inviteCount > 0 ? (
           <Link href="/invites" asChild>
             <Button

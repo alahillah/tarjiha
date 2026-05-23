@@ -1,15 +1,18 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, FlatList, Platform, Pressable, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Link } from 'expo-router';
 import * as Location from 'expo-location';
 import { useTranslation } from 'react-i18next';
 import { useUnistyles } from 'react-native-unistyles';
+import { MaterialIcons } from '@expo/vector-icons';
 
 import { Box, Button, Card, Stack, Text } from '@tarjiha/ui';
 
 import { fetchNearbyMosques, pickLocalizedName, type NearbyMosque } from '@/lib/mosques';
 
 type Coords = { lat: number; lng: number };
+type Mode = 'find' | 'add';
 
 const DEFAULT_RADIUS_M = 10_000;
 
@@ -63,7 +66,9 @@ function VerifiedBadge({ status }: { status: NearbyMosque['claim_status'] }) {
 export default function DiscoverScreen() {
   const { t, i18n } = useTranslation('mosque');
   const { theme } = useUnistyles();
+  const insets = useSafeAreaInsets();
 
+  const [mode, setMode] = useState<Mode>('find');
   const [coords, setCoords] = useState<Coords | null>(null);
   const [locating, setLocating] = useState(false);
   const [permissionDenied, setPermissionDenied] = useState(false);
@@ -126,36 +131,97 @@ export default function DiscoverScreen() {
     if (coords) void load(coords);
   }, [coords, load]);
 
+  const Segment = ({ value, label, icon }: { value: Mode; label: string; icon: 'search' | 'add-location-alt' }) => {
+    const active = mode === value;
+    return (
+      <Pressable
+        onPress={() => setMode(value)}
+        accessibilityRole="button"
+        accessibilityState={{ selected: active }}
+        style={{
+          flex: 1,
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: 6,
+          paddingVertical: 10,
+          borderRadius: 10,
+          backgroundColor: active ? theme.colors.surface : 'transparent',
+        }}
+      >
+        <MaterialIcons
+          name={icon}
+          size={18}
+          color={active ? theme.colors.brand : theme.colors.textMuted}
+        />
+        <Text
+          variant="label"
+          style={{ color: active ? theme.colors.text : theme.colors.textMuted }}
+        >
+          {label}
+        </Text>
+      </Pressable>
+    );
+  };
+
   const renderHeader = () => (
-    <Box padding="xl" gap="md">
+    <Box paddingX="xl" paddingY="lg" gap="md">
       <Stack gap="xs">
         <Text variant="displayMd">{t('nearby.title')}</Text>
         <Text variant="bodyMuted">{t('nearby.subtitle')}</Text>
       </Stack>
-      <View style={{ flexDirection: 'row', gap: theme.spacing.sm, flexWrap: 'wrap' }}>
-        <Button
-          label={locating ? t('nearby.locating') : t('nearby.useMyLocation')}
-          variant="secondary"
-          onPress={requestLocation}
-          disabled={locating}
-        />
-        <Button
-          label={t('nearby.refresh')}
-          variant="ghost"
-          onPress={() => coords && load(coords)}
-          disabled={!coords || loading}
-        />
+      <View
+        style={{
+          flexDirection: 'row',
+          padding: 4,
+          borderRadius: 12,
+          backgroundColor: theme.colors.brandSoft,
+        }}
+      >
+        <Segment value="find" label={t('nearby.tabFind')} icon="search" />
+        <Segment value="add" label={t('nearby.tabAdd')} icon="add-location-alt" />
       </View>
-      {permissionDenied ? (
-        <Text variant="bodyMuted" color="danger">
-          {t('nearby.permissionDenied')}
-        </Text>
+      {mode === 'find' ? (
+        <>
+          <View style={{ flexDirection: 'row', gap: theme.spacing.sm, flexWrap: 'wrap' }}>
+            <Button
+              label={locating ? t('nearby.locating') : t('nearby.useMyLocation')}
+              variant="secondary"
+              onPress={requestLocation}
+              disabled={locating}
+            />
+            <Button
+              label={t('nearby.refresh')}
+              variant="ghost"
+              onPress={() => coords && load(coords)}
+              disabled={!coords || loading}
+            />
+          </View>
+          {permissionDenied ? (
+            <Text variant="bodyMuted" color="danger">
+              {t('nearby.permissionDenied')}
+            </Text>
+          ) : null}
+          {error && !loading ? (
+            <Text variant="bodyMuted" color="danger">
+              {error}
+            </Text>
+          ) : null}
+        </>
       ) : null}
-      {error && !loading ? (
-        <Text variant="bodyMuted" color="danger">
-          {error}
-        </Text>
-      ) : null}
+    </Box>
+  );
+
+  const renderAddPanel = () => (
+    <Box paddingX="xl" paddingY="md" gap="md">
+      <Card>
+        <Stack gap="md">
+          <Text variant="bodyMuted">{t('nearby.addIntro')}</Text>
+          <Link href="/add-mosque" asChild>
+            <Button label={t('nearby.addStart')} size="lg" fullWidth />
+          </Link>
+        </Stack>
+      </Card>
     </Box>
   );
 
@@ -207,19 +273,24 @@ export default function DiscoverScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
       <FlatList
-        data={mosques ?? []}
+        data={mode === 'find' ? mosques ?? [] : []}
         keyExtractor={(m) => m.id}
         renderItem={renderItem}
-        ListHeaderComponent={renderHeader}
-        ListEmptyComponent={renderEmpty}
+        ListHeaderComponent={
+          <>
+            {renderHeader()}
+            {mode === 'add' ? renderAddPanel() : null}
+          </>
+        }
+        ListEmptyComponent={mode === 'find' ? renderEmpty : null}
         ListFooterComponent={
-          loading ? (
+          mode === 'find' && loading ? (
             <Box padding="xl">
               <ActivityIndicator color={theme.colors.brand} />
             </Box>
           ) : null
         }
-        contentContainerStyle={{ paddingTop: 64, paddingBottom: 64 }}
+        contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: 64 }}
       />
     </View>
   );

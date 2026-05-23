@@ -61,8 +61,8 @@
     }
   },
   "nearby": {
-    "title": "Nearby mosques",
-    "subtitle": "Mosques close to your current location",
+    "title": "Discover mosques",
+    "subtitle": "Find a mosque near you, or add a new one",
     "empty": "No mosques found within {{km}} km.",
     "emptyHint": "Be the first to add one!",
     "addCta": "Add a mosque",
@@ -76,7 +76,11 @@
     "distanceM": "{{m}} m away",
     "verified": "Verified",
     "pro": "Pro",
-    "custom": "Custom"
+    "custom": "Custom",
+    "tabFind": "Find nearby",
+    "tabAdd": "Add new",
+    "addIntro": "Can't find your mosque? Add it so others can join and receive prayer-time notifications.",
+    "addStart": "Add a mosque"
   },
   "membership": {
     "title": "Notifications",
