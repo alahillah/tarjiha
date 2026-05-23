@@ -472,11 +472,26 @@
     "verses_other": "verses"
   },
   "adhkar": {
+    "intro": "Authentic adhkar from the Qur'an and Sunnah. Sources cite Bukhari, Muslim, Abu Dawud, Tirmidhi and Ibn Majah with sahih/hasan gradings.",
+    "entriesCount_one": "{{count}} dua",
+    "entriesCount_other": "{{count}} duas",
+    "completed": "Completed",
+    "reset": "Reset",
+    "reference": "Source",
     "tabs": {
       "morning": "Morning",
       "evening": "Evening",
       "afterSalah": "After Salah",
-      "common": "Duas"
+      "sleep": "Before sleep",
+      "waking": "Upon waking",
+      "wudu": "Wudu",
+      "mosque": "Mosque",
+      "food": "Food & drink",
+      "bathroom": "Bathroom",
+      "travel": "Travel",
+      "distress": "Distress",
+      "forgiveness": "Forgiveness",
+      "common": "Common duas"
     }
   }
 }

@@ -472,11 +472,26 @@
     "verses_other": "آيات"
   },
   "adhkar": {
+    "intro": "أذكار صحيحة من الكتاب والسنة. المصادر: البخاري، مسلم، أبو داود، الترمذي، وابن ماجه بتصحيح/تحسين الألباني.",
+    "entriesCount_one": "{{count}} دعاء",
+    "entriesCount_other": "{{count}} أدعية",
+    "completed": "تم",
+    "reset": "إعادة",
+    "reference": "المصدر",
     "tabs": {
       "morning": "الصباح",
       "evening": "المساء",
       "afterSalah": "بعد الصلاة",
-      "common": "أدعية"
+      "sleep": "قبل النوم",
+      "waking": "عند الاستيقاظ",
+      "wudu": "الوضوء",
+      "mosque": "المسجد",
+      "food": "الطعام والشراب",
+      "bathroom": "دخول الخلاء",
+      "travel": "السفر",
+      "distress": "الكرب والهم",
+      "forgiveness": "الاستغفار",
+      "common": "أدعية عامة"
     }
   }
 }

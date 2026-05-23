@@ -472,11 +472,26 @@
     "verses_other": "آیات"
   },
   "adhkar": {
+    "intro": "قرآن و سنت سے مستند اذکار۔ مآخذ: بخاری، مسلم، ابو داؤد، ترمذی، اور ابن ماجہ — البانیؒ کی تصحیح کے ساتھ۔",
+    "entriesCount_one": "{{count}} دعا",
+    "entriesCount_other": "{{count}} دعائیں",
+    "completed": "مکمل",
+    "reset": "دوبارہ",
+    "reference": "حوالہ",
     "tabs": {
       "morning": "صبح",
       "evening": "شام",
       "afterSalah": "نماز کے بعد",
-      "common": "دعائیں"
+      "sleep": "سونے سے پہلے",
+      "waking": "بیدار ہونے پر",
+      "wudu": "وضو",
+      "mosque": "مسجد",
+      "food": "کھانا پینا",
+      "bathroom": "بیت الخلاء",
+      "travel": "سفر",
+      "distress": "پریشانی",
+      "forgiveness": "استغفار",
+      "common": "عام دعائیں"
     }
   }
 }
