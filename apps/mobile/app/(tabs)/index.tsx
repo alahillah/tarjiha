@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { ScrollView } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Link } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useUnistyles } from 'react-native-unistyles';
@@ -15,6 +16,7 @@ export default function HomeScreen() {
   const { t } = useTranslation('mosque');
   const { t: tStaff } = useTranslation('staff');
   const { theme } = useUnistyles();
+  const insets = useSafeAreaInsets();
   const [staff, setStaff] = useState(false);
   const [inviteCount, setInviteCount] = useState(0);
 
@@ -42,10 +44,12 @@ export default function HomeScreen() {
   }, []);
 
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: theme.colors.background }}>
-      <View style={{ height: 64 }} />
-      <Box padding="xl" gap="lg">
-        <Stack gap="sm">
+    <ScrollView
+      style={{ flex: 1, backgroundColor: theme.colors.background }}
+      contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: 24 }}
+    >
+      <Box paddingX="xl" paddingY="lg" gap="lg">
+        <Stack gap="xs">
           <Text variant="displayMd">Tarjiha</Text>
           <Text variant="bodyMuted">{t('home.greeting')}</Text>
         </Stack>
