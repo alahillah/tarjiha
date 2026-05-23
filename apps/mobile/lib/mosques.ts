@@ -255,22 +255,30 @@ export async function listMyMosques(userId: string): Promise<MyMosque[]> {
     )
     .eq('user_id', userId)
     .order('joined_at', { ascending: false });
-  if (error) throw error;
-  return (data ?? []).map((r) => {
-    // Supabase types the joined relation as an array unless we declare !inner —
-    // we did, so it's a single row.
-    const m = r.mosque as unknown as {
-      id: string;
-      name: Database['public']['Tables']['mosques']['Row']['name'];
-      city: string | null;
-      country_code: string | null;
-      lat: number;
-      lng: number;
-      timezone: string;
-      calc_method: CalcMethod;
-      asr_school: AsrSchool;
-    };
-    return {
+  if (error) {
+    // eslint-disable-next-line no-console
+    console.warn('[Tarjiha] listMyMosques failed:', error.message);
+    throw error;
+  }
+  type RawMosque = {
+    id: string;
+    name: Database['public']['Tables']['mosques']['Row']['name'];
+    city: string | null;
+    country_code: string | null;
+    lat: number;
+    lng: number;
+    timezone: string;
+    calc_method: CalcMethod;
+    asr_school: AsrSchool;
+  };
+  const out: MyMosque[] = [];
+  for (const r of data ?? []) {
+    // Supabase-js types embedded relations as arrays, but PostgREST returns a
+    // single object for many-to-one. Handle both shapes defensively.
+    const raw = r.mosque as unknown as RawMosque | RawMosque[] | null;
+    const m: RawMosque | null = Array.isArray(raw) ? (raw[0] ?? null) : raw;
+    if (!m) continue;
+    out.push({
       id: m.id,
       name: m.name,
       city: m.city,
@@ -281,8 +289,9 @@ export async function listMyMosques(userId: string): Promise<MyMosque[]> {
       calcMethod: m.calc_method,
       asrSchool: m.asr_school,
       joinedAt: r.joined_at,
-    };
-  });
+    });
+  }
+  return out;
 }
 
 export async function setPrimaryMosque(
