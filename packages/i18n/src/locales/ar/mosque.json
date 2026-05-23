@@ -11,7 +11,16 @@
     "switchSource": "تغيير مصدر أوقات الصلاة",
     "myLocation": "موقعي الحالي",
     "useDeviceHint": "محسوبة من نظام تحديد المواقع — مفيدة أثناء السفر",
-    "aMosque": "مسجد"
+    "aMosque": "مسجد",
+    "feed": {
+      "announcements": "الإعلانات",
+      "upcomingEvents": "الفعاليات القادمة",
+      "untitled": "بدون عنوان",
+      "justNow": "الآن",
+      "minAgo": "منذ {{m}} د",
+      "hAgo": "منذ {{h}} س",
+      "dAgo": "منذ {{d}} يوم"
+    }
   },
   "add": {
     "title": "إضافة مسجد",

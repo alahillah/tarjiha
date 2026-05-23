@@ -11,6 +11,7 @@ import { supabase } from '@/lib/supabase';
 import { isStaff } from '@/lib/staff';
 import { listMyTeamInvites } from '@/lib/permissions';
 import { HomePrayerTimes } from '@/components/home/HomePrayerTimes';
+import { HomeFeed } from '@/components/home/HomeFeed';
 
 export default function HomeScreen() {
   const { t } = useTranslation('mosque');
@@ -55,6 +56,8 @@ export default function HomeScreen() {
         </Stack>
 
         <HomePrayerTimes />
+
+        <HomeFeed />
 
         {inviteCount > 0 ? (
           <Link href="/invites" asChild>

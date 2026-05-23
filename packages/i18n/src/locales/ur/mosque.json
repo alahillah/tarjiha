@@ -11,7 +11,16 @@
     "switchSource": "نماز کے اوقات کا ذریعہ تبدیل کریں",
     "myLocation": "میرا موجودہ مقام",
     "useDeviceHint": "آپ کے ڈیوائس GPS سے حساب کیا گیا — سفر کے دوران مفید",
-    "aMosque": "مسجد"
+    "aMosque": "مسجد",
+    "feed": {
+      "announcements": "اعلانات",
+      "upcomingEvents": "آنے والے ایونٹس",
+      "untitled": "بلا عنوان",
+      "justNow": "ابھی",
+      "minAgo": "{{m}} منٹ پہلے",
+      "hAgo": "{{h}} گھنٹے پہلے",
+      "dAgo": "{{d}} دن پہلے"
+    }
   },
   "add": {
     "title": "مسجد شامل کریں",

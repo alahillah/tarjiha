@@ -11,7 +11,16 @@
     "switchSource": "Change prayer times source",
     "myLocation": "My current location",
     "useDeviceHint": "Calculated from your device GPS — useful while travelling",
-    "aMosque": "Mosque"
+    "aMosque": "Mosque",
+    "feed": {
+      "announcements": "Announcements",
+      "upcomingEvents": "Upcoming events",
+      "untitled": "Untitled",
+      "justNow": "just now",
+      "minAgo": "{{m}}m ago",
+      "hAgo": "{{h}}h ago",
+      "dAgo": "{{d}}d ago"
+    }
   },
   "add": {
     "title": "Add a mosque",
