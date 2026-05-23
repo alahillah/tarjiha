@@ -112,25 +112,26 @@ export function HomeFeed() {
     router.push({ pathname: '/mosque/[id]/events', params: { id: e.mosqueId } });
   };
 
-  const hasContent = announcements.length > 0 || events.length > 0;
-
   if (mosquesLoading || mosques.length === 0) return null;
-  if (!loading && !hasContent) return null;
 
   return (
     <Stack gap="lg">
-      {announcements.length > 0 ? (
-        <Stack gap="sm">
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-            <MaterialIcons name="campaign" size={20} color={theme.colors.brand} />
-            <Text variant="headingSm">{t('home.feed.announcements')}</Text>
-          </View>
-          {announcements.map((a) => (
-            <Pressable
-              key={a.id}
-              onPress={() => goAnnouncement(a)}
-              accessibilityRole="button"
-            >
+      <Stack gap="sm">
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          <MaterialIcons name="campaign" size={20} color={theme.colors.brand} />
+          <Text variant="headingSm">{t('home.feed.announcements')}</Text>
+        </View>
+        {loading && announcements.length === 0 ? (
+          <Card>
+            <Text variant="bodyMuted">{t('home.feed.loading')}</Text>
+          </Card>
+        ) : announcements.length === 0 ? (
+          <Card>
+            <Text variant="bodyMuted">{t('home.feed.emptyAnnouncements')}</Text>
+          </Card>
+        ) : (
+          announcements.map((a) => (
+            <Pressable key={a.id} onPress={() => goAnnouncement(a)} accessibilityRole="button">
               <Card>
                 <Stack gap="xs">
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
@@ -143,9 +144,7 @@ export function HomeFeed() {
                     <Text variant="caption">{formatRelative(a.publish_at, i18n.language, t)}</Text>
                   </View>
                   {showMosqueName && a.mosqueName ? (
-                    <Text variant="caption" color="brand">
-                      {a.mosqueName}
-                    </Text>
+                    <Text variant="caption" color="brand">{a.mosqueName}</Text>
                   ) : null}
                   {a.body ? (
                     <Text variant="bodyMuted" numberOfLines={2}>
@@ -155,17 +154,25 @@ export function HomeFeed() {
                 </Stack>
               </Card>
             </Pressable>
-          ))}
-        </Stack>
-      ) : null}
+          ))
+        )}
+      </Stack>
 
-      {events.length > 0 ? (
-        <Stack gap="sm">
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-            <MaterialIcons name="event" size={20} color={theme.colors.brand} />
-            <Text variant="headingSm">{t('home.feed.upcomingEvents')}</Text>
-          </View>
-          {events.map((e) => (
+      <Stack gap="sm">
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          <MaterialIcons name="event" size={20} color={theme.colors.brand} />
+          <Text variant="headingSm">{t('home.feed.upcomingEvents')}</Text>
+        </View>
+        {loading && events.length === 0 ? (
+          <Card>
+            <Text variant="bodyMuted">{t('home.feed.loading')}</Text>
+          </Card>
+        ) : events.length === 0 ? (
+          <Card>
+            <Text variant="bodyMuted">{t('home.feed.emptyEvents')}</Text>
+          </Card>
+        ) : (
+          events.map((e) => (
             <Pressable key={e.id} onPress={() => goEvent(e)} accessibilityRole="button">
               <Card>
                 <Stack gap="xs">
@@ -173,9 +180,7 @@ export function HomeFeed() {
                     {pickI18n(e.title, i18n.language) || t('home.feed.untitled')}
                   </Text>
                   {showMosqueName && e.mosqueName ? (
-                    <Text variant="caption" color="brand">
-                      {e.mosqueName}
-                    </Text>
+                    <Text variant="caption" color="brand">{e.mosqueName}</Text>
                   ) : null}
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                     <MaterialIcons name="schedule" size={14} color={theme.colors.textMuted} />
@@ -184,17 +189,15 @@ export function HomeFeed() {
                   {e.location ? (
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                       <MaterialIcons name="place" size={14} color={theme.colors.textMuted} />
-                      <Text variant="caption" numberOfLines={1}>
-                        {e.location}
-                      </Text>
+                      <Text variant="caption" numberOfLines={1}>{e.location}</Text>
                     </View>
                   ) : null}
                 </Stack>
               </Card>
             </Pressable>
-          ))}
-        </Stack>
-      ) : null}
+          ))
+        )}
+      </Stack>
     </Stack>
   );
 }
