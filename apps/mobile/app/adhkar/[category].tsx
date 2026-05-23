@@ -11,6 +11,12 @@ import {
   ScrollView,
   View,
 } from 'react-native';
+import Animated, {
+  useAnimatedScrollHandler,
+  useAnimatedStyle,
+  useSharedValue,
+  type SharedValue,
+} from 'react-native-reanimated';
 import { Stack as NavStack, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useUnistyles } from 'react-native-unistyles';
@@ -60,7 +66,7 @@ export default function AdhkarCategoryScreen() {
   const screenWidth = Dimensions.get('window').width;
   const listRef = useRef<FlatList<Entry>>(null);
   const [page, setPage] = useState(0);
-  const [scrollPos, setScrollPos] = useState(0);
+  const progress = useSharedValue(0);
   const [tally, setTally] = useState<Record<string, number>>({});
 
   const inc = (id: string, max: number) => {
@@ -74,18 +80,18 @@ export default function AdhkarCategoryScreen() {
     if (i < 0 || i >= entries.length) return;
     listRef.current?.scrollToIndex({ index: i, animated: true });
     setPage(i);
-    setScrollPos(i);
+    progress.value = i;
   };
 
-  const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
-    const x = e.nativeEvent.contentOffset.x;
-    setScrollPos(x / screenWidth);
-  };
+  const scrollHandler = useAnimatedScrollHandler({
+    onScroll: (e) => {
+      progress.value = e.contentOffset.x / screenWidth;
+    },
+  });
 
   const onMomentumEnd = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
     const i = Math.round(e.nativeEvent.contentOffset.x / screenWidth);
     setPage(i);
-    setScrollPos(i);
   };
 
   const renderItem = ({ item }: { item: Entry }) => {
@@ -177,18 +183,22 @@ export default function AdhkarCategoryScreen() {
     <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
       <NavStack.Screen options={{ title: t(`adhkar.tabs.${key}`), headerShown: true }} />
 
-      <FlatList
-        ref={listRef}
+      <Animated.FlatList
+        ref={listRef as never}
         data={entries}
-        keyExtractor={(e) => e.id}
+        keyExtractor={(e: Entry) => e.id}
         renderItem={renderItem}
         horizontal
         pagingEnabled
         showsHorizontalScrollIndicator={false}
-        onScroll={onScroll}
+        onScroll={scrollHandler}
         scrollEventThrottle={16}
         onMomentumScrollEnd={onMomentumEnd}
-        getItemLayout={(_, i) => ({ length: screenWidth, offset: screenWidth * i, index: i })}
+        getItemLayout={(_: unknown, i: number) => ({
+          length: screenWidth,
+          offset: screenWidth * i,
+          index: i,
+        })}
         initialNumToRender={2}
         windowSize={3}
       />
@@ -201,7 +211,7 @@ export default function AdhkarCategoryScreen() {
         }}
       >
         <ProgressBar
-          position={scrollPos}
+          progress={progress}
           page={page}
           total={entries.length}
           onSeek={goTo}
@@ -280,16 +290,16 @@ export default function AdhkarCategoryScreen() {
 }
 
 interface ProgressBarProps {
-  position: number;
+  progress: SharedValue<number>;
   page: number;
   total: number;
   onSeek: (i: number) => void;
   theme: ReturnType<typeof useUnistyles>['theme'];
 }
 
-function ProgressBar({ position, page, total, onSeek, theme }: ProgressBarProps) {
+function ProgressBar({ progress, page, total, onSeek, theme }: ProgressBarProps) {
   const [width, setWidth] = useState(0);
-  const [thumbWidth, setThumbWidth] = useState(36);
+  const [thumbWidth, setThumbWidth] = useState(38);
   const widthRef = useRef(0);
 
   const seekFromX = (x: number) => {
@@ -318,19 +328,25 @@ function ProgressBar({ position, page, total, onSeek, theme }: ProgressBarProps)
     setWidth(w);
   };
 
-  const ratio = total <= 1 ? 1 : Math.max(0, Math.min(total - 1, position)) / (total - 1);
-  const fillWidth = Math.max(0, Math.min(width, ratio * width));
   const containerHeight = 36;
   const trackTop = 16;
   const trackHeight = 4;
   const thumbHeight = 28;
   const sidePad = thumbWidth / 2 + 2;
+  const denom = Math.max(1, total - 1);
   const label = `${page + 1}`;
 
-  const thumbLeft = Math.max(
-    0,
-    Math.min(width - thumbWidth, fillWidth + sidePad - thumbWidth / 2),
-  );
+  const fillStyle = useAnimatedStyle(() => {
+    const r = Math.max(0, Math.min(denom, progress.value)) / denom;
+    return { width: r * width + sidePad };
+  }, [width, sidePad, denom]);
+
+  const thumbStyle = useAnimatedStyle(() => {
+    const r = Math.max(0, Math.min(denom, progress.value)) / denom;
+    const raw = r * width + sidePad - thumbWidth / 2;
+    const left = Math.max(0, Math.min(width - thumbWidth, raw));
+    return { transform: [{ translateX: left }] };
+  }, [width, sidePad, thumbWidth, denom]);
 
   return (
     <View
@@ -354,31 +370,36 @@ function ProgressBar({ position, page, total, onSeek, theme }: ProgressBarProps)
           overflow: 'hidden',
         }}
       >
-        <View
-          style={{
-            height: '100%',
-            width: fillWidth + sidePad,
-            backgroundColor: theme.colors.brand,
-          }}
+        <Animated.View
+          style={[
+            {
+              height: '100%',
+              backgroundColor: theme.colors.brand,
+            },
+            fillStyle,
+          ]}
         />
       </View>
-      <View
+      <Animated.View
         pointerEvents="none"
         onLayout={(e) => setThumbWidth(e.nativeEvent.layout.width)}
-        style={{
-          position: 'absolute',
-          left: thumbLeft,
-          top: trackTop + trackHeight / 2 - thumbHeight / 2,
-          minWidth: 38,
-          height: thumbHeight,
-          paddingHorizontal: 10,
-          borderRadius: thumbHeight / 2,
-          backgroundColor: theme.colors.brand,
-          borderWidth: 2,
-          borderColor: theme.colors.surface,
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}
+        style={[
+          {
+            position: 'absolute',
+            left: 0,
+            top: trackTop + trackHeight / 2 - thumbHeight / 2,
+            minWidth: 38,
+            height: thumbHeight,
+            paddingHorizontal: 10,
+            borderRadius: thumbHeight / 2,
+            backgroundColor: theme.colors.brand,
+            borderWidth: 2,
+            borderColor: theme.colors.surface,
+            alignItems: 'center',
+            justifyContent: 'center',
+          },
+          thumbStyle,
+        ]}
       >
         <Text
           variant="caption"
@@ -391,7 +412,7 @@ function ProgressBar({ position, page, total, onSeek, theme }: ProgressBarProps)
         >
           {label}
         </Text>
-      </View>
+      </Animated.View>
     </View>
   );
 }
