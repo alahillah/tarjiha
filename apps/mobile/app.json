@@ -76,8 +76,7 @@
         {
           "photosPermission": "Allow Tarjiha to access your photos to upload mosque images."
         }
-      ],
-      "@maplibre/maplibre-react-native"
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
