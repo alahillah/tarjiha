@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import * as Localization from 'expo-localization';
 import { router } from 'expo-router';
@@ -18,10 +18,11 @@ export default function DetailsStep() {
   const [submitting, setSubmitting] = useState(false);
 
   // Auto-fill timezone on first visit.
-  if (!draft.timezone) {
+  useEffect(() => {
+    if (draft.timezone) return;
     const tz = Localization.getCalendars()[0]?.timeZone ?? 'UTC';
     patch({ timezone: tz });
-  }
+  }, [draft.timezone, patch]);
 
   const handleNext = () => {
     if (!draft.nameEn.trim()) {
