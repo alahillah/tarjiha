@@ -146,6 +146,10 @@
     "computed": "{{method}} سے حساب کردہ · عصر: {{asr}}",
     "timezone": "اوقات {{tz}} میں دکھائے گئے ہیں",
     "next": "اگلی",
+    "nextPrayer": "اگلی نماز",
+    "nextIn": "{{prayer}} {{duration}} میں",
+    "durationHm": "{{h}} گھ {{m}} منٹ",
+    "durationM": "{{m}} منٹ",
     "prayers": {
       "fajr": "فجر",
       "sunrise": "طلوع آفتاب",

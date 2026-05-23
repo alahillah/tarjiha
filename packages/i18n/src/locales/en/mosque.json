@@ -146,6 +146,10 @@
     "computed": "Computed from {{method}} · Asr: {{asr}}",
     "timezone": "Times shown in {{tz}}",
     "next": "Next",
+    "nextPrayer": "Next prayer",
+    "nextIn": "{{prayer}} in {{duration}}",
+    "durationHm": "{{h}}h {{m}}m",
+    "durationM": "{{m}}m",
     "prayers": {
       "fajr": "Fajr",
       "sunrise": "Sunrise",

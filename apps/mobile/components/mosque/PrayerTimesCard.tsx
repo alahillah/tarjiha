@@ -132,6 +132,17 @@ export function PrayerTimesCard(props: Props) {
 
   const hasIqamah = rows.some((r) => r.iqamah != null);
 
+  const nextRow = nextKey ? rows.find((r) => r.key === nextKey) ?? null : null;
+  const nextCountdown = useMemo(() => {
+    if (!nextRow) return null;
+    const ms = nextRow.date.getTime() - now.getTime();
+    if (ms <= 0) return null;
+    const totalMin = Math.floor(ms / 60000);
+    const h = Math.floor(totalMin / 60);
+    const m = totalMin % 60;
+    return { h, m };
+  }, [nextRow, now]);
+
   return (
     <Card>
       <Stack gap="md">
@@ -156,6 +167,39 @@ export function PrayerTimesCard(props: Props) {
             />
           </Pressable>
         </View>
+
+        {nextRow && nextCountdown ? (
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: 10,
+              paddingVertical: 10,
+              paddingHorizontal: 12,
+              borderRadius: 12,
+              backgroundColor: theme.colors.brandSoft,
+            }}
+          >
+            <MaterialIcons name="schedule" size={20} color={theme.colors.brand} />
+            <View style={{ flex: 1 }}>
+              <Text variant="caption" color="textMuted">
+                {t('times.nextPrayer')}
+              </Text>
+              <Text variant="headingSm" style={{ color: theme.colors.brand }}>
+                {t('times.nextIn', {
+                  prayer: t(`times.prayers.${nextRow.key}`),
+                  duration:
+                    nextCountdown.h > 0
+                      ? t('times.durationHm', { h: nextCountdown.h, m: nextCountdown.m })
+                      : t('times.durationM', { m: nextCountdown.m }),
+                })}
+              </Text>
+            </View>
+            <Text variant="body" style={{ color: theme.colors.brand, fontWeight: '600' }}>
+              {formatInTimezone(nextRow.date, props.timezone, localeTag)}
+            </Text>
+          </View>
+        ) : null}
 
         <Modal
           visible={infoOpen}

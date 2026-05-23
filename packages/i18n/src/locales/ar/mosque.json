@@ -146,6 +146,10 @@
     "computed": "محسوبة من {{method}} · العصر: {{asr}}",
     "timezone": "الأوقات بتوقيت {{tz}}",
     "next": "التالية",
+    "nextPrayer": "الصلاة التالية",
+    "nextIn": "{{prayer}} بعد {{duration}}",
+    "durationHm": "{{h}} س {{m}} د",
+    "durationM": "{{m}} د",
     "prayers": {
       "fajr": "الفجر",
       "sunrise": "الشروق",
