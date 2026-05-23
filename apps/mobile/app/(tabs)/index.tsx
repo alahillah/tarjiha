@@ -9,6 +9,7 @@ import { Box, Button, Stack, Text } from '@tarjiha/ui';
 import { supabase } from '@/lib/supabase';
 import { isStaff } from '@/lib/staff';
 import { listMyTeamInvites } from '@/lib/permissions';
+import { HomePrayerTimes } from '@/components/home/HomePrayerTimes';
 
 export default function HomeScreen() {
   const { t } = useTranslation('mosque');
@@ -46,8 +47,11 @@ export default function HomeScreen() {
       <Box padding="xl" gap="lg">
         <Stack gap="sm">
           <Text variant="displayMd">Tarjiha</Text>
-          <Text variant="bodyMuted">{t('add.locationHelp')}</Text>
+          <Text variant="bodyMuted">{t('home.greeting')}</Text>
         </Stack>
+
+        <HomePrayerTimes />
+
         <Link href="/add-mosque" asChild>
           <Button label={t('add.title')} size="lg" fullWidth />
         </Link>

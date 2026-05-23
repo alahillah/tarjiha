@@ -1,4 +1,13 @@
 {
+  "home": {
+    "greeting": "السلام علیکم",
+    "myPrayerTimes": "آپ کی نماز کے اوقات",
+    "basedOnDevice": "آپ کے موجودہ مقام کی بنیاد پر",
+    "locationDenied": "مقامی نماز کے اوقات دیکھنے کے لیے مقام کی اجازت دیں۔",
+    "locationDeniedAction": "مقام فعال کریں",
+    "locationUnavailable": "آپ کا مقام نہیں مل سکا۔ دوبارہ کوشش کے لیے دبائیں۔",
+    "locating": "آپ کا مقام معلوم کیا جا رہا ہے…"
+  },
   "add": {
     "title": "مسجد شامل کریں",
     "stepLocation": "مقام",

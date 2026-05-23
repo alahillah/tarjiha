@@ -1,4 +1,13 @@
 {
+  "home": {
+    "greeting": "Assalāmu ʿalaykum",
+    "myPrayerTimes": "Your prayer times",
+    "basedOnDevice": "Based on your current location",
+    "locationDenied": "Allow location to see your local prayer times.",
+    "locationDeniedAction": "Enable location",
+    "locationUnavailable": "Couldn't read your location. Tap to retry.",
+    "locating": "Getting your location…"
+  },
   "add": {
     "title": "Add a mosque",
     "stepLocation": "Location",
