@@ -20,7 +20,7 @@ import { Platform } from 'react-native';
 
 import type { PrayerName } from '@tarjiha/core';
 
-import { fetchSchedule, type ScheduleEntry } from './schedule';
+import { fetchSchedule, refreshSchedule, type ScheduleEntry } from './schedule';
 import { supabase } from './supabase';
 import type { NotifPrefs, PrayerKey } from './mosques';
 
@@ -226,7 +226,18 @@ export async function syncPrayerNotifications(userId: string): Promise<SyncResul
   const perMosque: ScheduledItem[][] = [];
   for (const plan of plans) {
     try {
-      const entries = await fetchSchedule(plan.mosqueId, { fromDate, toDate });
+      let entries = await fetchSchedule(plan.mosqueId, { fromDate, toDate });
+      if (entries.length === 0) {
+        // Cache is empty (e.g. mosque was just joined / created before the
+        // nightly cron ran). Force a refresh so the user gets notifications
+        // without waiting until midnight.
+        try {
+          await refreshSchedule(plan.mosqueId, HORIZON_DAYS);
+          entries = await fetchSchedule(plan.mosqueId, { fromDate, toDate });
+        } catch (re) {
+          if (__DEV__) console.warn('[schedule-sync] refresh failed for', plan.mosqueId, re);
+        }
+      }
       const items = buildItemsForMosque(plan, entries).sort(
         (a, b) => a.fireAt.getTime() - b.fireAt.getTime()
       );

@@ -29,14 +29,20 @@ function AuthGate({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!session?.user?.id) return;
     void registerDeviceForUser(session.user.id);
-    void syncPrayerNotifications(session.user.id);
+    void syncPrayerNotifications(session.user.id).then((r) => {
+      if (__DEV__) console.log('[schedule-sync] startup', r);
+    });
   }, [session?.user?.id]);
 
   useEffect(() => {
     const userId = session?.user?.id;
     if (!userId) return;
     const sub = AppState.addEventListener('change', (state) => {
-      if (state === 'active') void syncPrayerNotifications(userId);
+      if (state === 'active') {
+        void syncPrayerNotifications(userId).then((r) => {
+          if (__DEV__) console.log('[schedule-sync] foreground', r);
+        });
+      }
     });
     return () => sub.remove();
   }, [session?.user?.id]);
