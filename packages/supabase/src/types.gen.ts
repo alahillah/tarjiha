@@ -1222,6 +1222,21 @@ export type Database = {
           role: Database["public"]["Enums"]["mosque_role"]
         }[]
       }
+      my_mosques: {
+        Args: never
+        Returns: {
+          asr_school: Database["public"]["Enums"]["asr_school"]
+          calc_method: Database["public"]["Enums"]["calc_method"]
+          city: string
+          country_code: string
+          id: string
+          joined_at: string
+          lat: number
+          lng: number
+          name: Json
+          timezone: string
+        }[]
+      }
       nearby_mosques: {
         Args: {
           p_lat: number

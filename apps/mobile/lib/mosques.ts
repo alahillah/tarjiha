@@ -245,53 +245,28 @@ export type MyMosque = {
 
 /**
  * Returns mosques the user has joined, newest first. Used by Home to
- * pick which mosque's adhan/iqamah to display.
+ * pick which mosque's adhan/iqamah to display. Uses RPC `my_mosques()`
+ * which extracts PostGIS lat/lng for client consumption.
  */
-export async function listMyMosques(userId: string): Promise<MyMosque[]> {
-  const { data, error } = await supabase
-    .from('mosque_members')
-    .select(
-      'joined_at, mosque:mosques!inner ( id, name, city, country_code, lat, lng, timezone, calc_method, asr_school )'
-    )
-    .eq('user_id', userId)
-    .order('joined_at', { ascending: false });
+export async function listMyMosques(_userId: string): Promise<MyMosque[]> {
+  const { data, error } = await supabase.rpc('my_mosques');
   if (error) {
     // eslint-disable-next-line no-console
     console.warn('[Tarjiha] listMyMosques failed:', error.message);
     throw error;
   }
-  type RawMosque = {
-    id: string;
-    name: Database['public']['Tables']['mosques']['Row']['name'];
-    city: string | null;
-    country_code: string | null;
-    lat: number;
-    lng: number;
-    timezone: string;
-    calc_method: CalcMethod;
-    asr_school: AsrSchool;
-  };
-  const out: MyMosque[] = [];
-  for (const r of data ?? []) {
-    // Supabase-js types embedded relations as arrays, but PostgREST returns a
-    // single object for many-to-one. Handle both shapes defensively.
-    const raw = r.mosque as unknown as RawMosque | RawMosque[] | null;
-    const m: RawMosque | null = Array.isArray(raw) ? (raw[0] ?? null) : raw;
-    if (!m) continue;
-    out.push({
-      id: m.id,
-      name: m.name,
-      city: m.city,
-      countryCode: m.country_code,
-      lat: m.lat,
-      lng: m.lng,
-      timezone: m.timezone,
-      calcMethod: m.calc_method,
-      asrSchool: m.asr_school,
-      joinedAt: r.joined_at,
-    });
-  }
-  return out;
+  return (data ?? []).map((m) => ({
+    id: m.id,
+    name: m.name as MyMosque['name'],
+    city: m.city,
+    countryCode: m.country_code,
+    lat: m.lat,
+    lng: m.lng,
+    timezone: m.timezone,
+    calcMethod: m.calc_method,
+    asrSchool: m.asr_school,
+    joinedAt: m.joined_at,
+  }));
 }
 
 export async function setPrimaryMosque(
