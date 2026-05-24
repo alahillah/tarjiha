@@ -122,14 +122,27 @@ export default function AdhkarCategoryScreen() {
   });
 
   const currentEntry = entries[page];
-  const audio = useAdhkarAudio(currentEntry?.id);
+  // Only loop audio for short rep counts (3-Quls etc). Tasbih (33×/100×) plays once.
+  const audioLoops = currentEntry && currentEntry.count <= 3 ? currentEntry.count : 1;
+  const audio = useAdhkarAudio(currentEntry?.id, {
+    loops: audioLoops,
+    onComplete: () => {
+      if (page < entries.length - 1) {
+        goTo(page + 1);
+      }
+    },
+  });
 
   useEffect(() => {
+    // Stop audio when the screen unmounts (leaving the category).
+    // We intentionally do NOT stop on page change — auto-advance and manual
+    // swipes will load a fresh source via the hook, and stopping here would
+    // kill background playback before the new track starts.
     return () => {
       audio.stop();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [page]);
+  }, []);
 
   const onMomentumEnd = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
     const i = Math.round(e.nativeEvent.contentOffset.x / screenWidth);
@@ -321,35 +334,46 @@ export default function AdhkarCategoryScreen() {
             <MaterialIcons name="chevron-left" size={26} color={theme.colors.brand} />
           </Pressable>
 
-          <Pressable
-            onPress={() => {
-              if (!audio.hasAudio || audio.loading) return;
-              Haptics.selectionAsync();
-              audio.toggle();
-            }}
-            disabled={!audio.hasAudio || audio.loading}
-            accessibilityRole="button"
-            accessibilityLabel={audio.playing ? 'Pause recitation' : 'Play recitation'}
-            style={({ pressed }) => ({
-              width: 56,
-              height: 56,
-              alignItems: 'center',
-              justifyContent: 'center',
-              borderRadius: 28,
-              backgroundColor: theme.colors.brand,
-              opacity: !audio.hasAudio ? 0.4 : pressed ? 0.7 : 1,
-            })}
-          >
-            {audio.loading ? (
-              <ActivityIndicator size="small" color={theme.colors.textOnBrand} />
-            ) : (
-              <MaterialIcons
-                name={audio.playing ? 'pause' : 'play-arrow'}
-                size={30}
-                color={theme.colors.textOnBrand}
-              />
-            )}
-          </Pressable>
+          <View style={{ alignItems: 'center', justifyContent: 'center' }}>
+            <Pressable
+              onPress={() => {
+                if (!audio.hasAudio || audio.loading) return;
+                Haptics.selectionAsync();
+                audio.toggle();
+              }}
+              disabled={!audio.hasAudio || audio.loading}
+              accessibilityRole="button"
+              accessibilityLabel={audio.playing ? 'Pause recitation' : 'Play recitation'}
+              style={({ pressed }) => ({
+                width: 56,
+                height: 56,
+                alignItems: 'center',
+                justifyContent: 'center',
+                borderRadius: 28,
+                backgroundColor: theme.colors.brand,
+                opacity: !audio.hasAudio ? 0.4 : pressed ? 0.7 : 1,
+              })}
+            >
+              {audio.loading ? (
+                <ActivityIndicator size="small" color={theme.colors.textOnBrand} />
+              ) : (
+                <MaterialIcons
+                  name={audio.playing ? 'pause' : 'play-arrow'}
+                  size={30}
+                  color={theme.colors.textOnBrand}
+                />
+              )}
+            </Pressable>
+            {audio.hasAudio && audio.totalLoops > 1 ? (
+              <Text
+                variant="caption"
+                color="textMuted"
+                style={{ fontSize: 11, marginTop: 2, opacity: 0.7 }}
+              >
+                {audio.currentLoop}/{audio.totalLoops}
+              </Text>
+            ) : null}
+          </View>
 
           <Pressable
             onPress={() => goTo(page + 1)}

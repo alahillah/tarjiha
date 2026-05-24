@@ -52,11 +52,25 @@ async function ensureCached(entryId: string): Promise<string | null> {
  * - Caches MP3s in the OS cache directory (cleared automatically under disk pressure).
  * - Falls back to streaming if cache writes fail (offline first-play, etc.).
  * - Returns null `source` when no audio is mapped → caller should disable button.
+ *
+ * @param loops    How many times to play the track end-to-end (e.g. 3 for Three Quls).
+ *                 The track auto-restarts on `didJustFinish` until `loops` iterations complete.
+ * @param onComplete Called once after the final loop finishes (used for auto-advance).
  */
-export function useAdhkarAudio(entryId: string | undefined) {
+export function useAdhkarAudio(
+  entryId: string | undefined,
+  options?: { loops?: number; onComplete?: () => void },
+) {
+  const loops = Math.max(1, options?.loops ?? 1);
+  const onCompleteRef = useRef(options?.onComplete);
+  onCompleteRef.current = options?.onComplete;
+
   const [source, setSource] = useState<string | null>(null);
   const [preparing, setPreparing] = useState(false);
+  const [currentLoop, setCurrentLoop] = useState(1);
   const tokenRef = useRef(0);
+  const loopRef = useRef(1);
+  const finishHandledRef = useRef(false);
 
   const hasMapping = useMemo(
     () => (entryId ? audioUrlForEntry(entryId) != null : false),
@@ -64,6 +78,10 @@ export function useAdhkarAudio(entryId: string | undefined) {
   );
 
   useEffect(() => {
+    // Reset on entry change.
+    loopRef.current = 1;
+    finishHandledRef.current = false;
+    setCurrentLoop(1);
     setSource(null);
     if (!entryId || !hasMapping) return;
 
@@ -91,13 +109,40 @@ export function useAdhkarAudio(entryId: string | undefined) {
   const playing = !!status?.playing;
   const loading = preparing || (!!source && !status?.isLoaded);
 
+  // Auto-loop / auto-complete on track finish.
+  useEffect(() => {
+    if (!status?.didJustFinish || finishHandledRef.current) return;
+    finishHandledRef.current = true;
+
+    if (loopRef.current < loops) {
+      loopRef.current += 1;
+      setCurrentLoop(loopRef.current);
+      try {
+        player.seekTo(0);
+        player.play();
+        // Allow next finish to be handled.
+        // Use microtask so the player state settles first.
+        queueMicrotask(() => {
+          finishHandledRef.current = false;
+        });
+      } catch {
+        // Player released; bail.
+      }
+    } else {
+      onCompleteRef.current?.();
+    }
+  }, [status?.didJustFinish, loops, player]);
+
   const toggle = useCallback(() => {
     if (!source) return;
     if (playing) {
       player.pause();
     } else {
-      // Restart from beginning when finished.
+      // Restart from beginning when finished (resets loop counter).
       if (status?.didJustFinish || (status?.duration && status?.currentTime >= status.duration)) {
+        loopRef.current = 1;
+        finishHandledRef.current = false;
+        setCurrentLoop(1);
         player.seekTo(0);
       }
       player.play();
@@ -109,10 +154,21 @@ export function useAdhkarAudio(entryId: string | undefined) {
     try {
       player.pause();
       player.seekTo(0);
+      loopRef.current = 1;
+      finishHandledRef.current = false;
+      setCurrentLoop(1);
     } catch {
       // Player may already be released.
     }
   }, [player, source]);
 
-  return { hasAudio: hasMapping, playing, loading, toggle, stop };
+  return {
+    hasAudio: hasMapping,
+    playing,
+    loading,
+    toggle,
+    stop,
+    currentLoop,
+    totalLoops: loops,
+  };
 }

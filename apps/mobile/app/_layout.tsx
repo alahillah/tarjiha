@@ -10,7 +10,7 @@ import 'react-native-reanimated';
 
 void setAudioModeAsync({
   playsInSilentMode: true,
-  shouldPlayInBackground: false,
+  shouldPlayInBackground: true,
   allowsRecording: false,
   interruptionMode: 'mixWithOthers',
 }).catch((err) => {
