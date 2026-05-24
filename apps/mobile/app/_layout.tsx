@@ -5,7 +5,17 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { AppState, View } from 'react-native';
 import * as Notifications from 'expo-notifications';
+import { setAudioModeAsync } from 'expo-audio';
 import 'react-native-reanimated';
+
+void setAudioModeAsync({
+  playsInSilentMode: true,
+  shouldPlayInBackground: false,
+  allowsRecording: false,
+  interruptionMode: 'mixWithOthers',
+}).catch((err) => {
+  if (__DEV__) console.warn('[audio] setAudioModeAsync failed', err);
+});
 
 // Side-effect import: registers Tarjiha themes/breakpoints with Unistyles.
 // MUST run before any component that calls StyleSheet.create from @tarjiha/ui.
