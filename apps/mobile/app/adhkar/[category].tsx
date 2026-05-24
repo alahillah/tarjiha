@@ -1,11 +1,11 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
-  Alert,
   Dimensions,
   FlatList,
   GestureResponderEvent,
   LayoutChangeEvent,
+  Modal,
   NativeScrollEvent,
   NativeSyntheticEvent,
   PanResponder,
@@ -76,6 +76,7 @@ export default function AdhkarCategoryScreen() {
   const [tally, setTally] = useState<Record<string, number>>({});
   const [showTranslit, setShowTranslit] = useState(false);
   const [showTranslation, setShowTranslation] = useState(true);
+  const [referenceModal, setReferenceModal] = useState<string | null>(null);
 
   const goTo = useCallback(
     (i: number) => {
@@ -112,7 +113,7 @@ export default function AdhkarCategoryScreen() {
   );
 
   const showReference = (ref: string) => {
-    Alert.alert(t('adhkar.reference'), ref);
+    setReferenceModal(ref);
   };
 
   const scrollHandler = useAnimatedScrollHandler({
@@ -394,6 +395,62 @@ export default function AdhkarCategoryScreen() {
           </Pressable>
         </View>
       </View>
+
+      <Modal
+        visible={referenceModal !== null}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setReferenceModal(null)}
+      >
+        <Pressable
+          onPress={() => setReferenceModal(null)}
+          style={{
+            flex: 1,
+            backgroundColor: 'rgba(0,0,0,0.4)',
+            justifyContent: 'center',
+            alignItems: 'center',
+            paddingHorizontal: 32,
+          }}
+        >
+          <Pressable
+            onPress={(e) => e.stopPropagation()}
+            style={{
+              backgroundColor: theme.colors.surface,
+              borderRadius: 14,
+              padding: 18,
+              gap: 10,
+              maxWidth: 340,
+              width: '100%',
+              shadowColor: '#000',
+              shadowOpacity: 0.15,
+              shadowRadius: 16,
+              shadowOffset: { width: 0, height: 4 },
+              elevation: 6,
+            }}
+          >
+            <View
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+              }}
+            >
+              <Text variant="headingSm">{t('adhkar.reference')}</Text>
+              <Pressable
+                onPress={() => setReferenceModal(null)}
+                hitSlop={8}
+                accessibilityRole="button"
+                accessibilityLabel={t('common:close', { defaultValue: 'Close' })}
+              >
+                <MaterialIcons name="close" size={18} color={theme.colors.textMuted} />
+              </Pressable>
+            </View>
+            <Text variant="caption" color="textMuted" style={{ lineHeight: 20 }}>
+              {referenceModal ?? ''}
+            </Text>
+          </Pressable>
+        </Pressable>
+      </Modal>
     </View>
   );
 }
