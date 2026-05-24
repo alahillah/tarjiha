@@ -67,9 +67,9 @@ as $$
 begin
   perform public._require_staff();
   return query
-    select c.id, c.mosque_id, m.name, m.city, m.country_code,
-           c.claimant_id, u.email, p.display_name,
-           c.method, c.evidence_url, c.contact_phone, c.notes, c.created_at
+    select c.id, c.mosque_id, m.name, m.city::text, m.country_code::text,
+           c.claimant_id, u.email::text, p.display_name::text,
+           c.method, c.evidence_url::text, c.contact_phone::text, c.notes::text, c.created_at
       from public.mosque_claims c
       join public.mosques  m on m.id = c.mosque_id
       join auth.users      u on u.id = c.claimant_id
