@@ -1,10 +1,10 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
 import {
+  Alert,
   Dimensions,
   FlatList,
   GestureResponderEvent,
   LayoutChangeEvent,
-  Modal,
   NativeScrollEvent,
   NativeSyntheticEvent,
   PanResponder,
@@ -23,7 +23,6 @@ import { useTranslation } from 'react-i18next';
 import { useUnistyles } from 'react-native-unistyles';
 import { MaterialIcons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
-import * as Speech from 'expo-speech';
 
 import { Box, Text } from '@tarjiha/ui';
 
@@ -37,7 +36,6 @@ interface Entry {
   transliteration?: string;
   translation?: string;
   reference: string;
-  benefit?: string;
   count: number;
   audioUrl?: string;
 }
@@ -76,37 +74,6 @@ export default function AdhkarCategoryScreen() {
   const [tally, setTally] = useState<Record<string, number>>({});
   const [showTranslit, setShowTranslit] = useState(false);
   const [showTranslation, setShowTranslation] = useState(true);
-  const [isSpeaking, setIsSpeaking] = useState(false);
-  const [infoEntry, setInfoEntry] = useState<Entry | null>(null);
-
-  // Stop speech when component unmounts
-  useEffect(() => {
-    return () => { void Speech.stop(); };
-  }, []);
-
-  // Stop speech when page changes
-  useEffect(() => {
-    void Speech.stop();
-    setIsSpeaking(false);
-  }, [page]);
-
-  const toggleSpeech = useCallback(async () => {
-    const speaking = await Speech.isSpeakingAsync();
-    if (speaking) {
-      await Speech.stop();
-      setIsSpeaking(false);
-    } else {
-      const text = entries[page]?.arabic ?? '';
-      if (!text) return;
-      setIsSpeaking(true);
-      Speech.speak(text, {
-        language: 'ar',
-        onDone: () => setIsSpeaking(false),
-        onError: () => setIsSpeaking(false),
-        onStopped: () => setIsSpeaking(false),
-      });
-    }
-  }, [entries, page]);
 
   const goTo = useCallback(
     (i: number) => {
@@ -142,8 +109,8 @@ export default function AdhkarCategoryScreen() {
     [entries.length, goTo],
   );
 
-  const showReference = (entry: Entry) => {
-    setInfoEntry(entry);
+  const showReference = (ref: string) => {
+    Alert.alert(t('adhkar.reference'), ref);
   };
 
   const scrollHandler = useAnimatedScrollHandler({
@@ -206,9 +173,9 @@ export default function AdhkarCategoryScreen() {
                 />
                 <Chip
                   icon="info-outline"
-                  onPress={() => showReference(item)}
+                  onPress={() => showReference(item.reference)}
                   theme={theme}
-                  accessibilityLabel="Show source and benefit"
+                  accessibilityLabel="Show reference"
                 />
               </View>
             </View>
@@ -343,10 +310,12 @@ export default function AdhkarCategoryScreen() {
           </Pressable>
 
           <Pressable
-            onPress={() => { void toggleSpeech(); }}
-            disabled={!entries[page]?.arabic}
+            onPress={() => {
+              // TODO(audio): wire to expo-audio once a source is chosen
+            }}
+            disabled={!entries[page]?.audioUrl}
             accessibilityRole="button"
-            accessibilityLabel={isSpeaking ? 'Stop recitation' : 'Play recitation'}
+            accessibilityLabel="Play recitation"
             style={({ pressed }) => ({
               width: 56,
               height: 56,
@@ -354,14 +323,10 @@ export default function AdhkarCategoryScreen() {
               justifyContent: 'center',
               borderRadius: 28,
               backgroundColor: theme.colors.brand,
-              opacity: !entries[page]?.arabic ? 0.4 : pressed ? 0.7 : 1,
+              opacity: !entries[page]?.audioUrl ? 0.4 : pressed ? 0.7 : 1,
             })}
           >
-            <MaterialIcons
-              name={isSpeaking ? 'stop' : 'play-arrow'}
-              size={30}
-              color={theme.colors.textOnBrand}
-            />
+            <MaterialIcons name="play-arrow" size={30} color={theme.colors.textOnBrand} />
           </Pressable>
 
           <Pressable
@@ -383,81 +348,6 @@ export default function AdhkarCategoryScreen() {
           </Pressable>
         </View>
       </View>
-
-      <Modal
-        visible={infoEntry != null}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setInfoEntry(null)}
-      >
-        <Pressable
-          onPress={() => setInfoEntry(null)}
-          style={{
-            flex: 1,
-            backgroundColor: 'rgba(0,0,0,0.4)',
-            justifyContent: 'center',
-            alignItems: 'center',
-            paddingHorizontal: 32,
-          }}
-        >
-          <Pressable
-            onPress={(e) => e.stopPropagation()}
-            style={{
-              backgroundColor: theme.colors.surface,
-              borderRadius: 14,
-              padding: 18,
-              gap: 10,
-              maxWidth: 360,
-              width: '100%',
-              shadowColor: '#000',
-              shadowOpacity: 0.15,
-              shadowRadius: 16,
-              shadowOffset: { width: 0, height: 4 },
-              elevation: 6,
-            }}
-          >
-            <View
-              style={{
-                flexDirection: 'row',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-              }}
-            >
-              <Text variant="headingSm">
-                {t('adhkar.aboutThisDhikr', { defaultValue: 'About this dhikr' })}
-              </Text>
-              <Pressable
-                onPress={() => setInfoEntry(null)}
-                hitSlop={8}
-                accessibilityRole="button"
-                accessibilityLabel={t('common:close', { defaultValue: 'Close' })}
-              >
-                <MaterialIcons name="close" size={18} color={theme.colors.textMuted} />
-              </Pressable>
-            </View>
-            {infoEntry?.benefit ? (
-              <View style={{ gap: 4 }}>
-                <Text variant="caption" color="textMuted">
-                  {t('adhkar.benefit', { defaultValue: 'Benefit' })}
-                </Text>
-                <Text variant="body" style={{ lineHeight: 22 }}>
-                  {infoEntry.benefit}
-                </Text>
-              </View>
-            ) : null}
-            {infoEntry?.reference ? (
-              <View style={{ gap: 4 }}>
-                <Text variant="caption" color="textMuted">
-                  {t('adhkar.reference', { defaultValue: 'Reference' })}
-                </Text>
-                <Text variant="body" style={{ lineHeight: 22 }}>
-                  {infoEntry.reference}
-                </Text>
-              </View>
-            ) : null}
-          </Pressable>
-        </Pressable>
-      </Modal>
     </View>
   );
 }
