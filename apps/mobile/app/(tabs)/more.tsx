@@ -12,6 +12,7 @@ import { MenuRow, MenuSection } from '@/components/menu/MenuRow';
 import { useAuth } from '@/hooks/use-auth';
 import { useProfile } from '@/hooks/use-profile';
 import { useMyMosques } from '@/hooks/use-my-mosques';
+import { useThemePreference } from '@/hooks/use-theme-preference';
 import { supabase } from '@/lib/supabase';
 import { isStaff } from '@/lib/staff';
 import { listMyTeamInvites } from '@/lib/permissions';
@@ -30,6 +31,7 @@ export default function MoreScreen() {
   const { user } = useAuth();
   const { profile } = useProfile();
   const { mosques } = useMyMosques();
+  const { preference: themePref } = useThemePreference();
 
   const [staff, setStaff] = useState(false);
   const [inviteCount, setInviteCount] = useState(0);
@@ -72,6 +74,7 @@ export default function MoreScreen() {
   const displayName = profile?.display_name || user?.email || '—';
   const email = user?.email ?? undefined;
   const langLabel = LANG_LABELS[i18n.language] ?? i18n.language;
+  const themeLabel = t(`appearance.${themePref}`);
   const appVersion =
     (Constants.expoConfig?.version as string | undefined) ?? '0.0.0';
 
@@ -129,6 +132,12 @@ export default function MoreScreen() {
             label={t('rows.language')}
             trailing={langLabel}
             onPress={() => router.push('/language')}
+          />
+          <MenuRow
+            icon="palette"
+            label={t('rows.appearance')}
+            trailing={themeLabel}
+            onPress={() => router.push('/appearance')}
             isLast
           />
         </MenuSection>

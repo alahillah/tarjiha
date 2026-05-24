@@ -20,7 +20,8 @@
     "qibla": "Qibla",
     "qiblaHint": "Find the direction of prayer",
     "staff": "Staff dashboard",
-    "version": "Version"
+    "version": "Version",
+    "appearance": "Appearance"
   },
   "signOut": {
     "action": "Sign out",
@@ -58,7 +59,12 @@
     "saved": "Preferences saved"
   },
   "language": {
-    "intro": "Choose your preferred language. The app will switch immediately."
+    "intro": "Choose your preferred language. The app will switch immediately.",
+    "restartTitle": "Restart required",
+    "restartMessage": "Switching to a right-to-left layout needs an app restart to apply across all screens.",
+    "restartNow": "Restart now",
+    "restartLater": "Later",
+    "restartManual": "Please close the app fully and reopen it to apply the layout change."
   },
   "myMosques": {
     "empty": "You haven't joined any mosques yet.",
@@ -69,5 +75,12 @@
     "leaveTitle": "Leave mosque?",
     "leaveMessage": "You'll stop receiving notifications from {{name}}.",
     "leaveAction": "Leave"
+  },
+  "appearance": {
+    "intro": "Choose how Tarjiha should look.",
+    "system": "Match system",
+    "systemHint": "Follow your phone's appearance setting",
+    "light": "Light",
+    "dark": "Dark"
   }
 }
