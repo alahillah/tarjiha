@@ -1,0 +1,118 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
+import { Directory, File, Paths } from 'expo-file-system';
+
+import { audioUrlForEntry } from '@/data/adhkar-audio-map';
+
+const CACHE_SUBDIR = 'adhkar-audio';
+
+function getCachedFile(entryId: string): File | null {
+  const id = entryIdToAudioId(entryId);
+  if (id == null) return null;
+  const dir = new Directory(Paths.cache, CACHE_SUBDIR);
+  return new File(dir, `${id}.mp3`);
+}
+
+function entryIdToAudioId(entryId: string): number | null {
+  const url = audioUrlForEntry(entryId);
+  if (!url) return null;
+  const match = url.match(/\/(\d+)\.mp3$/);
+  return match ? Number(match[1]) : null;
+}
+
+async function ensureCached(entryId: string): Promise<string | null> {
+  const url = audioUrlForEntry(entryId);
+  if (!url) return null;
+
+  const dir = new Directory(Paths.cache, CACHE_SUBDIR);
+  try {
+    if (!dir.exists) dir.create({ intermediates: true });
+  } catch {
+    // dir may already exist; ignore.
+  }
+
+  const file = getCachedFile(entryId);
+  if (!file) return null;
+
+  if (file.exists) {
+    return file.uri;
+  }
+
+  try {
+    const downloaded = await File.downloadFileAsync(url, dir, { idempotent: true });
+    return downloaded.uri;
+  } catch {
+    // Fall back to streaming directly from the remote URL.
+    return url;
+  }
+}
+
+/**
+ * Loads + plays the recitation audio for a given adhkar entry id.
+ * - Caches MP3s in the OS cache directory (cleared automatically under disk pressure).
+ * - Falls back to streaming if cache writes fail (offline first-play, etc.).
+ * - Returns null `source` when no audio is mapped → caller should disable button.
+ */
+export function useAdhkarAudio(entryId: string | undefined) {
+  const [source, setSource] = useState<string | null>(null);
+  const [preparing, setPreparing] = useState(false);
+  const tokenRef = useRef(0);
+
+  const hasMapping = useMemo(
+    () => (entryId ? audioUrlForEntry(entryId) != null : false),
+    [entryId],
+  );
+
+  useEffect(() => {
+    setSource(null);
+    if (!entryId || !hasMapping) return;
+
+    const token = ++tokenRef.current;
+    setPreparing(true);
+    let cancelled = false;
+
+    ensureCached(entryId)
+      .then((uri) => {
+        if (cancelled || token !== tokenRef.current) return;
+        setSource(uri);
+      })
+      .finally(() => {
+        if (!cancelled && token === tokenRef.current) setPreparing(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [entryId, hasMapping]);
+
+  const player = useAudioPlayer(source ?? null);
+  const status = useAudioPlayerStatus(player);
+
+  const playing = !!status?.playing;
+  const loading = preparing || (!!source && !status?.isLoaded);
+
+  const toggle = useCallback(() => {
+    if (!source) return;
+    if (playing) {
+      player.pause();
+    } else {
+      // Restart from beginning when finished.
+      if (status?.didJustFinish || (status?.duration && status?.currentTime >= status.duration)) {
+        player.seekTo(0);
+      }
+      player.play();
+    }
+  }, [player, playing, source, status?.didJustFinish, status?.currentTime, status?.duration]);
+
+  const stop = useCallback(() => {
+    if (!source) return;
+    try {
+      player.pause();
+      player.seekTo(0);
+    } catch {
+      // Player may already be released.
+    }
+  }, [player, source]);
+
+  return { hasAudio: hasMapping, playing, loading, toggle, stop };
+}

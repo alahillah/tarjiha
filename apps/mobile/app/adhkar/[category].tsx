@@ -1,5 +1,6 @@
-import React, { useCallback, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  ActivityIndicator,
   Alert,
   Dimensions,
   FlatList,
@@ -29,6 +30,7 @@ import { Box, Text } from '@tarjiha/ui';
 import { CountRing } from '@/components/adhkar/CountRing';
 import { QuranicText } from '@/components/adhkar/QuranicText';
 import adhkar from '@/data/adhkar.json';
+import { useAdhkarAudio } from '@/hooks/use-adhkar-audio';
 
 interface Entry {
   id: string;
@@ -118,6 +120,16 @@ export default function AdhkarCategoryScreen() {
       progress.value = e.contentOffset.x / screenWidth;
     },
   });
+
+  const currentEntry = entries[page];
+  const audio = useAdhkarAudio(currentEntry?.id);
+
+  useEffect(() => {
+    return () => {
+      audio.stop();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [page]);
 
   const onMomentumEnd = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
     const i = Math.round(e.nativeEvent.contentOffset.x / screenWidth);
@@ -311,11 +323,13 @@ export default function AdhkarCategoryScreen() {
 
           <Pressable
             onPress={() => {
-              // TODO(audio): wire to expo-audio once a source is chosen
+              if (!audio.hasAudio || audio.loading) return;
+              Haptics.selectionAsync();
+              audio.toggle();
             }}
-            disabled={!entries[page]?.audioUrl}
+            disabled={!audio.hasAudio || audio.loading}
             accessibilityRole="button"
-            accessibilityLabel="Play recitation"
+            accessibilityLabel={audio.playing ? 'Pause recitation' : 'Play recitation'}
             style={({ pressed }) => ({
               width: 56,
               height: 56,
@@ -323,10 +337,18 @@ export default function AdhkarCategoryScreen() {
               justifyContent: 'center',
               borderRadius: 28,
               backgroundColor: theme.colors.brand,
-              opacity: !entries[page]?.audioUrl ? 0.4 : pressed ? 0.7 : 1,
+              opacity: !audio.hasAudio ? 0.4 : pressed ? 0.7 : 1,
             })}
           >
-            <MaterialIcons name="play-arrow" size={30} color={theme.colors.textOnBrand} />
+            {audio.loading ? (
+              <ActivityIndicator size="small" color={theme.colors.textOnBrand} />
+            ) : (
+              <MaterialIcons
+                name={audio.playing ? 'pause' : 'play-arrow'}
+                size={30}
+                color={theme.colors.textOnBrand}
+              />
+            )}
           </Pressable>
 
           <Pressable

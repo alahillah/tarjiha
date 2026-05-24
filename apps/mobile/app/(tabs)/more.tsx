@@ -167,6 +167,16 @@ export default function MoreScreen() {
             label={t('rows.version')}
             trailing={appVersion}
             isFirst
+          />
+          <MenuRow
+            icon="music-note"
+            label={t('rows.audioCredits', { defaultValue: 'Audio credits' })}
+            onPress={() =>
+              Alert.alert(
+                t('rows.audioCredits', { defaultValue: 'Audio credits' }),
+                'Adhkar recitation by Sheikh Sa\u2018id ibn Wahf al-Qahtani, sourced from hisnmuslim.com. Used for da\u2018wah / non-commercial purposes with attribution.',
+              )
+            }
             isLast
           />
         </MenuSection>
