@@ -13,7 +13,7 @@ import '@tarjiha/ui';
 import { I18nProvider } from '@/i18n/I18nProvider';
 import { AuthProvider, useAuth } from '@/hooks/use-auth';
 import { ProfileProvider, useProfile } from '@/hooks/use-profile';
-import { useColorScheme } from '@/hooks/use-color-scheme';
+import { ThemePreferenceProvider, useThemePreference } from '@/hooks/use-theme-preference';
 import { registerDeviceForUser } from '@/lib/notifications';
 import { syncPrayerNotifications } from '@/lib/schedule-sync';
 
@@ -74,11 +74,13 @@ function AuthGate({ children }: { children: React.ReactNode }) {
   }, [session, authLoading, profile, profileLoading, segments, router]);
 
   if (authLoading) return <View style={{ flex: 1 }} />;
+  // Wait for profile too (when signed in) so we don't briefly render
+  // (tabs)/(onboarding) before the AuthGate decides where to send the user.
+  if (session && profileLoading) return <View style={{ flex: 1 }} />;
   return <>{children}</>;
 }
 
 export default function RootLayout() {
-  const colorScheme = useColorScheme();
   const [fontsLoaded] = useFonts({
     UthmanicHafs: require('../assets/fonts/UthmanicHafs1Ver18.ttf'),
   });
@@ -89,33 +91,43 @@ export default function RootLayout() {
     <I18nProvider>
       <AuthProvider>
         <ProfileProvider>
-          <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-            <AuthGate>
-              <Stack>
-                <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-                <Stack.Screen name="(auth)" options={{ headerShown: false }} />
-                <Stack.Screen name="(onboarding)" options={{ headerShown: false }} />
-                <Stack.Screen name="add-mosque" options={{ headerShown: true, presentation: 'modal' }} />
-                <Stack.Screen name="profile" options={{ headerShown: true }} />
-                <Stack.Screen name="my-mosques" options={{ headerShown: true }} />
-                <Stack.Screen name="notifications" options={{ headerShown: true }} />
-                <Stack.Screen name="language" options={{ headerShown: true }} />
-                <Stack.Screen name="qibla" options={{ headerShown: false }} />
-                <Stack.Screen name="quran" options={{ headerShown: true }} />
-                <Stack.Screen name="adhkar/index" options={{ headerShown: true }} />
-                <Stack.Screen name="adhkar/[category]" options={{ headerShown: true }} />
-                <Stack.Screen name="mosque/[id]" options={{ headerShown: true }} />
-                <Stack.Screen name="mosque/[id]/iqamah" options={{ headerShown: true, title: 'Manage Iqamah' }} />
-                <Stack.Screen name="mosque/[id]/overrides" options={{ headerShown: true, title: 'Special day overrides' }} />
-                <Stack.Screen name="mosque/flag" options={{ headerShown: true, presentation: 'modal', title: 'Report mosque' }} />
-                <Stack.Screen name="modal" options={{ presentation: 'modal', title: 'Modal' }} />
-              </Stack>
-            </AuthGate>
-            <StatusBar style="auto" />
-          </ThemeProvider>
+          <ThemePreferenceProvider>
+            <ThemedRoot />
+          </ThemePreferenceProvider>
         </ProfileProvider>
       </AuthProvider>
     </I18nProvider>
+  );
+}
+
+function ThemedRoot() {
+  const { effective } = useThemePreference();
+  return (
+    <ThemeProvider value={effective === 'dark' ? DarkTheme : DefaultTheme}>
+      <AuthGate>
+        <Stack>
+          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+          <Stack.Screen name="(auth)" options={{ headerShown: false }} />
+          <Stack.Screen name="(onboarding)" options={{ headerShown: false }} />
+          <Stack.Screen name="add-mosque" options={{ headerShown: true, presentation: 'modal' }} />
+          <Stack.Screen name="profile" options={{ headerShown: true }} />
+          <Stack.Screen name="my-mosques" options={{ headerShown: true }} />
+          <Stack.Screen name="notifications" options={{ headerShown: true }} />
+          <Stack.Screen name="language" options={{ headerShown: true }} />
+          <Stack.Screen name="appearance" options={{ headerShown: true }} />
+          <Stack.Screen name="qibla" options={{ headerShown: false }} />
+          <Stack.Screen name="quran" options={{ headerShown: true }} />
+          <Stack.Screen name="adhkar/index" options={{ headerShown: true }} />
+          <Stack.Screen name="adhkar/[category]" options={{ headerShown: true }} />
+          <Stack.Screen name="mosque/[id]" options={{ headerShown: true }} />
+          <Stack.Screen name="mosque/[id]/iqamah" options={{ headerShown: true, title: 'Manage Iqamah' }} />
+          <Stack.Screen name="mosque/[id]/overrides" options={{ headerShown: true, title: 'Special day overrides' }} />
+          <Stack.Screen name="mosque/flag" options={{ headerShown: true, presentation: 'modal', title: 'Report mosque' }} />
+          <Stack.Screen name="modal" options={{ presentation: 'modal', title: 'Modal' }} />
+        </Stack>
+      </AuthGate>
+      <StatusBar style="auto" />
+    </ThemeProvider>
   );
 }
 

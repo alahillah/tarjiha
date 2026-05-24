@@ -41,6 +41,15 @@ export const ProfileProvider = ({ children }: { children: React.ReactNode }) => 
     setIsLoading(false);
   }, [user]);
 
+  // CRITICAL: when user.id changes, mark loading synchronously so AuthGate
+  // doesn't briefly route to /(onboarding) using a stale (null) profile.
+  useEffect(() => {
+    if (user) {
+      setIsLoading(true);
+      setProfile(null);
+    }
+  }, [user?.id]);
+
   useEffect(() => {
     void fetchProfile();
   }, [fetchProfile]);
