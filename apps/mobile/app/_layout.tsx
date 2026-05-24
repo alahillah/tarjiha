@@ -4,6 +4,7 @@ import { useFonts } from 'expo-font';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { AppState, View } from 'react-native';
+import * as Notifications from 'expo-notifications';
 import 'react-native-reanimated';
 
 // Side-effect import: registers Tarjiha themes/breakpoints with Unistyles.
@@ -48,6 +49,24 @@ function AuthGate({ children }: { children: React.ReactNode }) {
     });
     return () => sub.remove();
   }, [session?.user?.id]);
+
+  // Navigate to the right screen when user taps a push notification
+  useEffect(() => {
+    const sub = Notifications.addNotificationResponseReceivedListener((response) => {
+      const data = response.notification.request.content.data as Record<string, unknown>;
+      const kind = data?.kind as string | undefined;
+      const mosqueId = data?.mosqueId as string | undefined;
+      if (!mosqueId) return;
+      if (kind === 'announcement') {
+        router.push(`/mosque/${mosqueId}/announcements`);
+      } else if (kind === 'event') {
+        router.push(`/mosque/${mosqueId}/events`);
+      } else if (kind === 'iqamah_change') {
+        router.push(`/mosque/${mosqueId}`);
+      }
+    });
+    return () => sub.remove();
+  }, [router]);
 
   useEffect(() => {
     if (authLoading) return;
