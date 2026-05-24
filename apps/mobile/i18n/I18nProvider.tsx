@@ -1,9 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { I18nManager, Platform } from 'react-native';
 import * as Localization from 'expo-localization';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { I18nextProvider } from 'react-i18next';
 
 import { type Locale, createI18n, isRTL, isSupportedLocale, resolveLocale } from '@tarjiha/i18n';
+
+const LOCALE_STORAGE_KEY = '@tarjiha/locale';
 
 const detectInitialLocale = (): Locale => {
   const tag = Localization.getLocales()[0]?.languageTag ?? null;
@@ -23,7 +26,7 @@ const applyRTL = (locale: Locale) => {
     I18nManager.allowRTL(wantRTL);
     I18nManager.forceRTL(wantRTL);
     // NOTE: native RTL flips only take full effect after an app reload.
-    // Phase 1 will add an explicit "restart to apply" UX with expo-updates.
+    // The language picker prompts the user to restart explicitly.
   }
 };
 
@@ -34,17 +37,42 @@ export interface I18nProviderProps {
 }
 
 /**
- * Mount this once near the root of the Expo app. It detects the device locale
- * via expo-localization, falls back to the default locale, and applies the
- * correct text direction for web (`dir` attribute) and native (`I18nManager`).
+ * Mount this once near the root of the Expo app.
+ *
+ * Locale resolution order on cold start:
+ *   1. `initialLocale` prop (tests/storybook only)
+ *   2. `@tarjiha/locale` in AsyncStorage (whatever the user last picked)
+ *   3. Device locale via expo-localization, mapped to a supported locale
  *
  * Locale changes triggered elsewhere via `i18n.changeLanguage(...)` are
- * observed here and re-apply the text-direction.
+ * observed here, persisted to AsyncStorage, and applied to text direction.
  */
 export const I18nProvider = ({ children, initialLocale }: I18nProviderProps) => {
   const [locale, setLocale] = useState<Locale>(() => initialLocale ?? detectInitialLocale());
 
   const i18nRef = useRef(createI18n({ locale, debug: __DEV__ }));
+
+  // On first mount, hydrate the locale from AsyncStorage if it differs from
+  // the device-detected one. This keeps the user's pick across cold starts
+  // without an extra round-trip.
+  useEffect(() => {
+    if (initialLocale) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const stored = await AsyncStorage.getItem(LOCALE_STORAGE_KEY);
+        if (cancelled || !stored || !isSupportedLocale(stored)) return;
+        if (stored !== i18nRef.current.language) {
+          await i18nRef.current.changeLanguage(stored);
+        }
+      } catch {
+        /* ignore — fall back to device locale */
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [initialLocale]);
 
   useEffect(() => {
     applyRTL(locale);
@@ -52,7 +80,10 @@ export const I18nProvider = ({ children, initialLocale }: I18nProviderProps) => 
 
   useEffect(() => {
     const handler = (lng: string) => {
-      if (isSupportedLocale(lng)) setLocale(lng);
+      if (!isSupportedLocale(lng)) return;
+      setLocale(lng);
+      // Persist so cold start uses the user's pick instead of the device locale.
+      AsyncStorage.setItem(LOCALE_STORAGE_KEY, lng).catch(() => {});
     };
     const instance = i18nRef.current;
     instance.on('languageChanged', handler);

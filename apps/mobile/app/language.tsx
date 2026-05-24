@@ -1,11 +1,13 @@
 import { useState } from 'react';
-import { Alert, Pressable, ScrollView, View } from 'react-native';
+import { Alert, I18nManager, Platform, Pressable, ScrollView, View } from 'react-native';
+import * as Updates from 'expo-updates';
 import { Stack as NavStack, useRouter } from 'expo-router';
 import { MaterialIcons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { useUnistyles } from 'react-native-unistyles';
 
 import { Box, Card, Stack, Text } from '@tarjiha/ui';
+import { isRTL } from '@tarjiha/i18n';
 
 import { useProfile } from '@/hooks/use-profile';
 
@@ -30,8 +32,33 @@ export default function LanguageScreen() {
     if (code === current || busy) return;
     setBusy(true);
     try {
+      const directionChanges = Platform.OS !== 'web' && isRTL(code) !== I18nManager.isRTL;
+
       await i18n.changeLanguage(code);
       await updateProfile({ locale: code });
+
+      if (directionChanges) {
+        // RTL flip only takes effect after a JS reload on native.
+        Alert.alert(
+          t('language.restartTitle'),
+          t('language.restartMessage'),
+          [
+            {
+              text: t('language.restartNow'),
+              onPress: () => {
+                Updates.reloadAsync().catch(() => {
+                  // Dev client / non-updates build: surface a hint instead.
+                  Alert.alert(t('language.restartTitle'), t('language.restartManual'));
+                });
+              },
+            },
+            { text: t('language.restartLater'), style: 'cancel', onPress: () => router.back() },
+          ],
+          { cancelable: false },
+        );
+        return;
+      }
+
       router.back();
     } catch (e) {
       Alert.alert(String((e as Error)?.message ?? e));
