@@ -7,6 +7,7 @@ import { useUnistyles } from 'react-native-unistyles';
 
 import { Box, Stack, Text } from '@tarjiha/ui';
 
+import { QuranicText } from '@/components/adhkar/QuranicText';
 import surahs from '@/data/surahs.json';
 
 type Surah = (typeof surahs)[number];
@@ -102,9 +103,10 @@ export default function QuranScreen() {
                 </Text>
               </Stack>
             </View>
-            <Text variant="headingSm" style={{ color: theme.colors.text }}>
-              {item.nameArabic}
-            </Text>
+            <QuranicText
+              text={item.nameArabic}
+              style={{ fontFamily: 'UthmanicHafs', fontSize: 22, color: theme.colors.text }}
+            />
           </Pressable>
         )}
       />
