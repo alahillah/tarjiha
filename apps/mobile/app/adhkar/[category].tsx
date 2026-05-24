@@ -38,6 +38,7 @@ interface Entry {
   transliteration?: string;
   translation?: string;
   reference: string;
+  benefit?: string;
   count: number;
   audioUrl?: string;
 }
@@ -76,7 +77,7 @@ export default function AdhkarCategoryScreen() {
   const [tally, setTally] = useState<Record<string, number>>({});
   const [showTranslit, setShowTranslit] = useState(false);
   const [showTranslation, setShowTranslation] = useState(true);
-  const [referenceModal, setReferenceModal] = useState<string | null>(null);
+  const [referenceModal, setReferenceModal] = useState<{ reference: string; benefit?: string } | null>(null);
 
   const goTo = useCallback(
     (i: number) => {
@@ -112,8 +113,8 @@ export default function AdhkarCategoryScreen() {
     [entries.length, goTo],
   );
 
-  const showReference = (ref: string) => {
-    setReferenceModal(ref);
+  const showReference = (ref: string, benefit?: string) => {
+    setReferenceModal({ reference: ref, benefit });
   };
 
   const scrollHandler = useAnimatedScrollHandler({
@@ -123,8 +124,9 @@ export default function AdhkarCategoryScreen() {
   });
 
   const currentEntry = entries[page];
-  // Only loop audio for short rep counts (3-Quls etc). Tasbih (33×/100×) plays once.
-  const audioLoops = currentEntry && currentEntry.count <= 3 ? currentEntry.count : 1;
+  // Loop the audio as many times as the entry's recommended count (e.g. Astaghfirullah 100×,
+  // Three Quls 3×). Each loop plays through the source file once. The user can pause anytime.
+  const audioLoops = currentEntry?.count ?? 1;
   const audio = useAdhkarAudio(currentEntry?.id, {
     loops: audioLoops,
     onComplete: () => {
@@ -199,7 +201,7 @@ export default function AdhkarCategoryScreen() {
                 />
                 <Chip
                   icon="info-outline"
-                  onPress={() => showReference(item.reference)}
+                  onPress={() => showReference(item.reference, item.benefit)}
                   theme={theme}
                   accessibilityLabel="Show reference"
                 />
@@ -446,8 +448,26 @@ export default function AdhkarCategoryScreen() {
               </Pressable>
             </View>
             <Text variant="caption" color="textMuted" style={{ lineHeight: 20 }}>
-              {referenceModal ?? ''}
+              {referenceModal?.reference ?? ''}
             </Text>
+            {referenceModal?.benefit ? (
+              <>
+                <View
+                  style={{
+                    height: 1,
+                    backgroundColor: theme.colors.border,
+                    marginVertical: 4,
+                    opacity: 0.6,
+                  }}
+                />
+                <Text variant="caption" color="textMuted" style={{ fontWeight: '600' }}>
+                  {t('adhkar.virtue', { defaultValue: 'Virtue' })}
+                </Text>
+                <Text variant="body" style={{ lineHeight: 21 }}>
+                  {referenceModal.benefit}
+                </Text>
+              </>
+            ) : null}
           </Pressable>
         </Pressable>
       </Modal>

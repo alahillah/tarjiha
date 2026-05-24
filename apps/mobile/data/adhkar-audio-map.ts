@@ -43,6 +43,11 @@ export const ADHKAR_AUDIO_ID_MAP: Readonly<Record<string, number>> = {
   'm-16': 94, // Subhan Allah wa bi-hamdihi 'adada khalqihi (×3)
   'm-17': 98, // Allahumma salli wa sallim (×10)
   'm-18': 96, // Astaghfirullah wa atubu ilayh (×100)
+  'm-19': 80, // Allahumma inni asbahtu ushhiduka (×4)
+  'm-20': 81, // Allahumma ma asbaha bi min ni'matin
+  'm-21': 89, // Asbahna wa asbaha al-mulku lillah Rabb al-'alameen
+  'm-22': 92, // La ilaha illa Allah wahdah (×10)
+  'm-23': 95, // 'Ilman nafi'an (morning only)
 
   // Evening — same audio (book combines them; substitute "أمسينا" verbally)
   'e-1': 75,
@@ -58,6 +63,16 @@ export const ADHKAR_AUDIO_ID_MAP: Readonly<Record<string, number>> = {
   'e-11': 97, // A'udhu bi-kalimat Allah al-tammat (×3) — evening-only
   'e-12': 98,
   'e-13': 96,
+  'e-14': 85, // Allahumma 'alim al-ghayb (evening counterpart of m-9)
+  'e-15': 88, // Ya Hayyu Ya Qayyum (evening counterpart of m-12)
+  'e-16': 90, // Amsayna 'ala fitrat al-Islam (evening counterpart of m-13)
+  'e-17': 91, // Subhan Allah wa bi-hamdihi ×100 (evening counterpart of m-14)
+  'e-18': 93, // La ilaha illa Allah ×100 (evening counterpart of m-15)
+  'e-19': 94, // 'Adada khalqihi ×3 (evening counterpart of m-16)
+  'e-20': 80, // Allahumma inni amsaytu ushhiduka (×4)
+  'e-21': 81, // Allahumma ma amsa bi min ni'matin
+  'e-22': 89, // Amsayna wa amsa al-mulku lillah
+  'e-23': 92, // La ilaha illa Allah ×10 (evening)
 };
 
 export function audioUrlForEntry(entryId: string): string | undefined {
