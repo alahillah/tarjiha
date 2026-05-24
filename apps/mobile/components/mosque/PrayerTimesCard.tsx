@@ -30,6 +30,7 @@ type Props = {
   ishaAngle?: number | null;
   iqamahRules?: ReadonlyArray<IqamahRule>;
   overrides?: ReadonlyArray<PrayerOverride>;
+  onIqamahPress?: (prayer: PrayerName) => void;
 };
 
 type PrayerRow = {
@@ -131,6 +132,7 @@ export function PrayerTimesCard(props: Props) {
   ]);
 
   const hasIqamah = rows.some((r) => r.iqamah != null);
+  const showIqamahColumn = hasIqamah || !!props.onIqamahPress;
 
   const nextRow = nextKey ? rows.find((r) => r.key === nextKey) ?? null : null;
   const nextCountdown = useMemo(() => {
@@ -194,6 +196,11 @@ export function PrayerTimesCard(props: Props) {
                       : t('times.durationM', { m: nextCountdown.m }),
                 })}
               </Text>
+              {nextRow.iqamah ? (
+                <Text variant="caption" style={{ color: theme.colors.brand }}>
+                  {t('iqamah.iqamah')} · {formatInTimezone(nextRow.iqamah, props.timezone, localeTag)}
+                </Text>
+              ) : null}
             </View>
             <Text variant="body" style={{ color: theme.colors.brand, fontWeight: '600' }}>
               {formatInTimezone(nextRow.date, props.timezone, localeTag)}
@@ -264,7 +271,7 @@ export function PrayerTimesCard(props: Props) {
         </Modal>
 
         <Stack gap="xs">
-          {hasIqamah ? (
+          {showIqamahColumn ? (
             <View
               style={{
                 flexDirection: 'row',
@@ -333,14 +340,38 @@ export function PrayerTimesCard(props: Props) {
                 <Text variant={isNext ? 'headingSm' : 'body'}>
                   {formatInTimezone(r.date, props.timezone, localeTag)}
                 </Text>
-                {hasIqamah ? (
-                  <Text
-                    variant={isNext ? 'headingSm' : 'body'}
-                    color="textMuted"
-                    style={{ minWidth: 64, textAlign: 'right' }}
-                  >
-                    {r.iqamah ? formatInTimezone(r.iqamah, props.timezone, localeTag) : t('iqamah.noRule')}
-                  </Text>
+                {showIqamahColumn ? (
+                  (() => {
+                    const iqamahKey = IQAMAH_PRAYERS[r.key];
+                    const canTap = !!props.onIqamahPress && !!iqamahKey;
+                    const label = r.iqamah
+                      ? formatInTimezone(r.iqamah, props.timezone, localeTag)
+                      : canTap
+                        ? t('iqamah.setShort')
+                        : t('iqamah.noRule');
+                    const node = (
+                      <Text
+                        variant={isNext ? 'headingSm' : 'body'}
+                        color={canTap && !r.iqamah ? 'brand' : 'textMuted'}
+                        style={{ minWidth: 64, textAlign: 'right' }}
+                      >
+                        {label}
+                      </Text>
+                    );
+                    if (!canTap) return node;
+                    return (
+                      <Pressable
+                        onPress={() => props.onIqamahPress!(iqamahKey!)}
+                        hitSlop={8}
+                        accessibilityRole="button"
+                        accessibilityLabel={t('iqamah.editAria', {
+                          prayer: t(`times.prayers.${r.key}`),
+                        })}
+                      >
+                        {node}
+                      </Pressable>
+                    );
+                  })()
                 ) : null}
               </View>
             );

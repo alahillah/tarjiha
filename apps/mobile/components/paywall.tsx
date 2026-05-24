@@ -39,6 +39,7 @@ export function Paywall({
         >
           <Text variant="label">{t('paywall.includes')}</Text>
           <Text variant="body">• {t('paywall.features.team')}</Text>
+          <Text variant="body">• {t('paywall.features.overrides')}</Text>
           <Text variant="body">• {t('paywall.features.events')}</Text>
           <Text variant="body">• {t('paywall.features.announcements')}</Text>
           <Text variant="body">• {t('paywall.features.branding')}</Text>

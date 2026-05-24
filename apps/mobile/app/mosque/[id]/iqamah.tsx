@@ -24,7 +24,6 @@ import {
   upsertIqamahRule,
 } from '@/lib/iqamah';
 import { refreshSchedule } from '@/lib/schedule';
-import { ProGate } from '@/components/pro-gate';
 
 type Draft = {
   id?: string;
@@ -84,6 +83,7 @@ export default function ManageIqamahScreen() {
 
   const [loading, setLoading] = useState(true);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [claimStatus, setClaimStatus] = useState<string | null>(null);
   const [rules, setRules] = useState<IqamahRule[]>([]);
   const [drafts, setDrafts] = useState<Draft[]>([]);
   const [savingId, setSavingId] = useState<string | null>(null);
@@ -100,10 +100,14 @@ export default function ManageIqamahScreen() {
         }
         return;
       }
-      const admin = await isMosqueAdmin(id, auth.user.id);
-      const r = await fetchIqamahRules(id);
+      const [admin, r, mosqueRes] = await Promise.all([
+        isMosqueAdmin(id, auth.user.id),
+        fetchIqamahRules(id),
+        supabase.from('mosques').select('claim_status').eq('id', id).maybeSingle(),
+      ]);
       if (cancelled) return;
       setIsAdmin(admin);
+      setClaimStatus((mosqueRes.data?.claim_status as string | undefined) ?? null);
       setRules(r);
       setDrafts(r.map(ruleToDraft));
       setLoading(false);
@@ -218,12 +222,22 @@ export default function ManageIqamahScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
       <NavStack.Screen options={{ title: t('iqamah.manage.title') }} />
-      <ProGate mosqueId={id} feature="iqamah">
       <ScrollView contentContainerStyle={{ padding: theme.spacing.xl, gap: theme.spacing.lg }}>
         {loading ? (
           <ActivityIndicator color={theme.colors.brand} />
         ) : !isAdmin ? (
           <Text variant="bodyMuted">{t('iqamah.manage.notAdmin')}</Text>
+        ) : claimStatus !== 'verified' ? (
+          <Card>
+            <Stack gap="sm">
+              <Text variant="headingSm">{t('iqamah.manage.verifyRequiredTitle')}</Text>
+              <Text variant="bodyMuted">{t('iqamah.manage.verifyRequiredBody')}</Text>
+              <Button
+                label={t('iqamah.manage.verifyAction')}
+                onPress={() => router.push({ pathname: '/mosque/[id]/claim', params: { id: id! } })}
+              />
+            </Stack>
+          </Card>
         ) : (
           <Stack gap="md">
             <Text variant="bodyMuted">{t('iqamah.manage.subtitle')}</Text>
@@ -397,7 +411,6 @@ export default function ManageIqamahScreen() {
           </Stack>
         )}
       </ScrollView>
-      </ProGate>
     </View>
   );
 }

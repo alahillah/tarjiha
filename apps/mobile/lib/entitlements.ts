@@ -16,7 +16,6 @@ export type Entitlement = {
 
 export type ProFeature =
   | 'team'
-  | 'iqamah'
   | 'overrides'
   | 'events'
   | 'announcements'

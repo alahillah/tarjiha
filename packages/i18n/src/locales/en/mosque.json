@@ -205,7 +205,14 @@
     "adhan": "Adhan",
     "iqamah": "Iqamah",
     "noRule": "—",
+    "setShort": "Set",
+    "editAria": "Edit Iqamah for {{prayer}}",
     "manageButton": "Manage Iqamah",
+    "quick": {
+      "title": "Iqamah · {{prayer}}",
+      "subtitle": "Update how Iqamah is computed for this prayer. Changes apply to everyone joined to this mosque.",
+      "openFull": "Open full editor"
+    },
     "manage": {
       "title": "Manage Iqamah",
       "subtitle": "Set how Iqamah is computed for each prayer. Use an offset after Adhan, or a fixed wall-clock time.",
@@ -244,7 +251,10 @@
       "notAdmin": "Only mosque admins can edit Iqamah rules.",
       "invalidOffset": "Offset must be a whole number of minutes.",
       "invalidTime": "Time must be HH:MM (24-hour).",
-      "noRulesYet": "No rules yet — tap Add rule to create one."
+      "noRulesYet": "No rules yet — tap Add rule to create one.",
+      "verifyRequiredTitle": "Verify this mosque to set Iqamah",
+      "verifyRequiredBody": "Iqamah times are open to every verified mosque — no subscription needed. Claim and verify this mosque to start managing prayer timings.",
+      "verifyAction": "Start verification"
     }
   },
   "overrides": {

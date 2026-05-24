@@ -5,16 +5,18 @@ import * as Localization from 'expo-localization';
 import { useTranslation } from 'react-i18next';
 import { useUnistyles } from 'react-native-unistyles';
 
-import type { AsrSchool, CalcMethod, IqamahRule, PrayerOverride } from '@tarjiha/core';
+import type { AsrSchool, CalcMethod, IqamahRule, PrayerName, PrayerOverride } from '@tarjiha/core';
 import { Card, Stack, Text } from '@tarjiha/ui';
 
 import { PrayerTimesCard } from '@/components/mosque/PrayerTimesCard';
+import { QuickIqamahSheet } from '@/components/mosque/QuickIqamahSheet';
 import { useDeviceLocation } from '@/hooks/use-device-location';
 import { useMyMosques } from '@/hooks/use-my-mosques';
 import { useProfile } from '@/hooks/use-profile';
-import { fetchIqamahRules } from '@/lib/iqamah';
+import { fetchIqamahRules, isMosqueAdmin } from '@/lib/iqamah';
 import { fetchPrayerOverrides } from '@/lib/prayer-overrides';
 import { pickLocalizedName, type MyMosque } from '@/lib/mosques';
+import { supabase } from '@/lib/supabase';
 
 const SOURCE_DEVICE = '__device__';
 
@@ -59,23 +61,41 @@ export function HomePrayerTimes() {
   // Fetch mosque-specific iqamah rules + active overrides when source is a mosque.
   const [iqamahRules, setIqamahRules] = useState<IqamahRule[]>([]);
   const [overrides, setOverrides] = useState<PrayerOverride[]>([]);
+  const [canQuickEditIqamah, setCanQuickEditIqamah] = useState(false);
+  const [quickEditPrayer, setQuickEditPrayer] = useState<PrayerName | null>(null);
   const sourceMosqueId = source.kind === 'mosque' ? source.mosque.id : null;
   useEffect(() => {
     if (!sourceMosqueId) {
       setIqamahRules([]);
       setOverrides([]);
+      setCanQuickEditIqamah(false);
       return;
     }
     let cancelled = false;
     const today = todayIso();
-    Promise.all([
-      fetchIqamahRules(sourceMosqueId).catch(() => [] as IqamahRule[]),
-      fetchPrayerOverrides(sourceMosqueId, today).catch(() => [] as PrayerOverride[]),
-    ]).then(([rules, ovs]) => {
+    (async () => {
+      const [rules, ovs, authRes, mosqueRes] = await Promise.all([
+        fetchIqamahRules(sourceMosqueId).catch(() => [] as IqamahRule[]),
+        fetchPrayerOverrides(sourceMosqueId, today).catch(() => [] as PrayerOverride[]),
+        supabase.auth.getUser(),
+        supabase
+          .from('mosques')
+          .select('claim_status')
+          .eq('id', sourceMosqueId)
+          .maybeSingle(),
+      ]);
       if (cancelled) return;
       setIqamahRules(rules);
       setOverrides(ovs);
-    });
+      const verified = (mosqueRes.data?.claim_status as string | undefined) === 'verified';
+      const uid = authRes.data.user?.id;
+      if (verified && uid) {
+        const admin = await isMosqueAdmin(sourceMosqueId, uid).catch(() => false);
+        if (!cancelled) setCanQuickEditIqamah(admin);
+      } else {
+        setCanQuickEditIqamah(false);
+      }
+    })();
     return () => {
       cancelled = true;
     };
@@ -298,7 +318,27 @@ export function HomePrayerTimes() {
         asrSchool={asrSchool}
         iqamahRules={source.kind === 'mosque' ? iqamahRules : undefined}
         overrides={source.kind === 'mosque' ? overrides : undefined}
+        onIqamahPress={
+          source.kind === 'mosque' && canQuickEditIqamah
+            ? (p) => setQuickEditPrayer(p)
+            : undefined
+        }
       />
+
+      {sourceMosqueId && canQuickEditIqamah ? (
+        <QuickIqamahSheet
+          mosqueId={sourceMosqueId}
+          prayer={quickEditPrayer}
+          rules={iqamahRules}
+          onClose={() => setQuickEditPrayer(null)}
+          onSaved={(saved) => {
+            setIqamahRules((prev) => {
+              const without = prev.filter((r) => r.id !== saved.id);
+              return [...without, saved];
+            });
+          }}
+        />
+      ) : null}
     </Stack>
   );
 }
