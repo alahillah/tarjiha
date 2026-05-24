@@ -360,25 +360,12 @@ export default function ManageIqamahScreen() {
                     })}
                   </View>
 
-                  <Text variant="caption" color="textMuted">
-                    {t('iqamah.manage.validFrom')}
-                  </Text>
-                  <TextInput
-                    value={d.validFrom}
-                    onChangeText={(v) => updateDraft(idx, { validFrom: v })}
-                    placeholder="2025-03-01"
-                    placeholderTextColor={theme.colors.textMuted}
-                    style={inputStyle}
-                  />
-                  <Text variant="caption" color="textMuted">
-                    {t('iqamah.manage.validTo')}
-                  </Text>
-                  <TextInput
-                    value={d.validTo}
-                    onChangeText={(v) => updateDraft(idx, { validTo: v })}
-                    placeholder="2025-03-30"
-                    placeholderTextColor={theme.colors.textMuted}
-                    style={inputStyle}
+                  <DateRangeFields
+                    draft={d}
+                    onChange={(patch) => updateDraft(idx, patch)}
+                    inputStyle={inputStyle}
+                    theme={theme}
+                    t={t}
                   />
 
                   <View style={{ flexDirection: 'row', gap: 8 }}>
@@ -412,5 +399,79 @@ export default function ManageIqamahScreen() {
         )}
       </ScrollView>
     </View>
+  );
+}
+
+type DateRangeFieldsProps = {
+  draft: Draft;
+  onChange: (patch: Partial<Draft>) => void;
+  inputStyle: object;
+  theme: ReturnType<typeof useUnistyles>['theme'];
+  t: ReturnType<typeof useTranslation>['t'];
+};
+
+function DateRangeFields({ draft, onChange, inputStyle, theme, t }: DateRangeFieldsProps) {
+  // Auto-expand for existing rules that already carry a date range so admins
+  // can see / edit it. Brand-new rules start collapsed so the optional fields
+  // don't read as required defaults.
+  const hasDates = !!draft.validFrom || !!draft.validTo;
+  const [expanded, setExpanded] = useState(hasDates);
+
+  if (!expanded) {
+    return (
+      <Pressable
+        onPress={() => setExpanded(true)}
+        accessibilityRole="button"
+        style={{ paddingVertical: 4 }}
+      >
+        <Text variant="caption" style={{ color: theme.colors.brand, fontWeight: '600' }}>
+          {t('iqamah.manage.dateRangeShow')}
+        </Text>
+      </Pressable>
+    );
+  }
+
+  return (
+    <Stack gap="xs">
+      <Pressable
+        onPress={() => {
+          setExpanded(false);
+          onChange({ validFrom: '', validTo: '' });
+        }}
+        accessibilityRole="button"
+        style={{ alignSelf: 'flex-start', paddingVertical: 2 }}
+      >
+        <Text variant="caption" style={{ color: theme.colors.brand, fontWeight: '600' }}>
+          {t('iqamah.manage.dateRangeHide')}
+        </Text>
+      </Pressable>
+      <Text variant="caption" color="textMuted">
+        {t('iqamah.manage.dateRangeOptional')}
+      </Text>
+      <Text variant="caption" color="textMuted">
+        {t('iqamah.manage.validFrom')}
+      </Text>
+      <TextInput
+        value={draft.validFrom}
+        onChangeText={(v) => onChange({ validFrom: v })}
+        placeholder={t('iqamah.manage.validFromPlaceholder')}
+        placeholderTextColor={theme.colors.textMuted}
+        autoCapitalize="none"
+        autoCorrect={false}
+        style={inputStyle}
+      />
+      <Text variant="caption" color="textMuted">
+        {t('iqamah.manage.validTo')}
+      </Text>
+      <TextInput
+        value={draft.validTo}
+        onChangeText={(v) => onChange({ validTo: v })}
+        placeholder={t('iqamah.manage.validToPlaceholder')}
+        placeholderTextColor={theme.colors.textMuted}
+        autoCapitalize="none"
+        autoCorrect={false}
+        style={inputStyle}
+      />
+    </Stack>
   );
 }

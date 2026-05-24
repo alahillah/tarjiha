@@ -25,7 +25,7 @@ export const unstable_settings = {
 
 function AuthGate({ children }: { children: React.ReactNode }) {
   const { session, isLoading: authLoading } = useAuth();
-  const { profile, isLoading: profileLoading } = useProfile();
+  const { profile, isLoading: profileLoading, isHydrated: profileHydrated } = useProfile();
   const segments = useSegments();
   const router = useRouter();
 
@@ -81,6 +81,10 @@ function AuthGate({ children }: { children: React.ReactNode }) {
 
     // Authenticated: wait for the profile fetch before deciding onboarding.
     if (profileLoading) return;
+    // Don't push the user to /(onboarding) just because we couldn't read the
+    // profile (e.g. device is offline and we have nothing cached). Only act
+    // once we have a definitive answer.
+    if (!profileHydrated) return;
 
     const needsOnboarding = !profile?.onboarded_at;
     if (needsOnboarding) {
@@ -91,12 +95,12 @@ function AuthGate({ children }: { children: React.ReactNode }) {
     if (inAuthGroup || inOnboardingGroup) {
       router.replace('/');
     }
-  }, [session, authLoading, profile, profileLoading, segments, router]);
+  }, [session, authLoading, profile, profileLoading, profileHydrated, segments, router]);
 
   if (authLoading) return <View style={{ flex: 1 }} />;
   // Wait for profile too (when signed in) so we don't briefly render
   // (tabs)/(onboarding) before the AuthGate decides where to send the user.
-  if (session && profileLoading) return <View style={{ flex: 1 }} />;
+  if (session && profileLoading && !profileHydrated) return <View style={{ flex: 1 }} />;
   return <>{children}</>;
 }
 
@@ -126,7 +130,7 @@ function ThemedRoot() {
     <ThemeProvider value={effective === 'dark' ? DarkTheme : DefaultTheme}>
       <ProfileLocaleSync />
       <AuthGate>
-        <Stack>
+        <Stack screenOptions={{ headerBackButtonDisplayMode: 'minimal', headerBackTitle: '' }}>
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
           <Stack.Screen name="(auth)" options={{ headerShown: false }} />
           <Stack.Screen name="(onboarding)" options={{ headerShown: false }} />

@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
-import { ScrollView } from 'react-native';
+import { Image, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Link } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useUnistyles } from 'react-native-unistyles';
 
-import { Box, Button, Stack, Text } from '@tarjiha/ui';
+import { Box, Button, Text } from '@tarjiha/ui';
 
 import { supabase } from '@/lib/supabase';
 import { listMyTeamInvites } from '@/lib/permissions';
@@ -41,11 +41,32 @@ export default function HomeScreen() {
       style={{ flex: 1, backgroundColor: theme.colors.background }}
       contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: 24 }}
     >
-      <Box paddingX="xl" paddingY="lg" gap="lg">
-        <Stack gap="xs">
-          <Text variant="displayMd">Tarjiha</Text>
-          <Text variant="bodyMuted">{t('home.greeting')}</Text>
-        </Stack>
+      <Box paddingX="xl" paddingY="md" gap="md">
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          <View
+            style={{
+              width: 44,
+              height: 44,
+              borderRadius: 12,
+              backgroundColor: theme.colors.brandSoft,
+              alignItems: 'center',
+              justifyContent: 'center',
+              overflow: 'hidden',
+            }}
+          >
+            <Image
+              source={require('@/assets/brand/tarjiha-mark-192.png')}
+              style={{ width: 36, height: 36, tintColor: theme.colors.brand }}
+              resizeMode="contain"
+            />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text variant="headingLg">Tarjiha</Text>
+            <Text variant="caption" color="textMuted" numberOfLines={1}>
+              {t('home.greeting')}
+            </Text>
+          </View>
+        </View>
 
         <HomePrayerTimes />
 

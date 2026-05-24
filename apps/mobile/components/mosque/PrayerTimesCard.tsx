@@ -276,15 +276,23 @@ export function PrayerTimesCard(props: Props) {
               style={{
                 flexDirection: 'row',
                 alignItems: 'center',
-                justifyContent: 'space-between',
                 paddingHorizontal: 12,
                 paddingBottom: 4,
               }}
             >
-              <Text variant="caption" color="textMuted">
+              <View style={{ flex: 1 }} />
+              <Text
+                variant="caption"
+                color="textMuted"
+                style={{ minWidth: 64, textAlign: 'right' }}
+              >
                 {t('iqamah.adhan')}
               </Text>
-              <Text variant="caption" color="textMuted">
+              <Text
+                variant="caption"
+                color="textMuted"
+                style={{ minWidth: 64, textAlign: 'right', marginLeft: 16 }}
+              >
                 {t('iqamah.iqamah')}
               </Text>
             </View>
@@ -337,7 +345,7 @@ export function PrayerTimesCard(props: Props) {
                     </View>
                   ) : null}
                 </View>
-                <Text variant={isNext ? 'headingSm' : 'body'}>
+                <Text variant={isNext ? 'headingSm' : 'body'} style={{ minWidth: 64, textAlign: 'right' }}>
                   {formatInTimezone(r.date, props.timezone, localeTag)}
                 </Text>
                 {showIqamahColumn ? (
@@ -353,7 +361,7 @@ export function PrayerTimesCard(props: Props) {
                       <Text
                         variant={isNext ? 'headingSm' : 'body'}
                         color={canTap && !r.iqamah ? 'brand' : 'textMuted'}
-                        style={{ minWidth: 64, textAlign: 'right' }}
+                        style={{ minWidth: 64, textAlign: 'right', marginLeft: 16 }}
                       >
                         {label}
                       </Text>

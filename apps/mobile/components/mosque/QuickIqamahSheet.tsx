@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Alert, Modal, Pressable, TextInput, View } from 'react-native';
+import { Alert, KeyboardAvoidingView, Modal, Platform, Pressable, TextInput, View } from 'react-native';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -99,22 +99,26 @@ export function QuickIqamahSheet({ mosqueId, prayer, rules, onClose, onSaved }: 
 
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <Pressable
-        onPress={onClose}
-        style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', justifyContent: 'flex-end' }}
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        style={{ flex: 1 }}
       >
         <Pressable
-          onPress={(e) => e.stopPropagation()}
-          style={{
-            backgroundColor: theme.colors.surface,
-            borderTopLeftRadius: 20,
-            borderTopRightRadius: 20,
-            paddingHorizontal: 16,
-            paddingTop: 12,
-            paddingBottom: 32,
-            gap: 12,
-          }}
+          onPress={onClose}
+          style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', justifyContent: 'flex-end' }}
         >
+          <Pressable
+            onPress={(e) => e.stopPropagation()}
+            style={{
+              backgroundColor: theme.colors.surface,
+              borderTopLeftRadius: 20,
+              borderTopRightRadius: 20,
+              paddingHorizontal: 16,
+              paddingTop: 12,
+              paddingBottom: 32,
+              gap: 12,
+            }}
+          >
           <View
             style={{
               alignSelf: 'center',
@@ -168,6 +172,8 @@ export function QuickIqamahSheet({ mosqueId, prayer, rules, onClose, onSaved }: 
                 value={offset}
                 onChangeText={setOffset}
                 keyboardType="number-pad"
+                autoFocus
+                returnKeyType="done"
                 style={{
                   borderWidth: 1,
                   borderColor: theme.colors.border,
@@ -189,6 +195,8 @@ export function QuickIqamahSheet({ mosqueId, prayer, rules, onClose, onSaved }: 
                 onChangeText={setFixed}
                 placeholder="13:30"
                 placeholderTextColor={theme.colors.textMuted}
+                autoFocus
+                returnKeyType="done"
                 style={{
                   borderWidth: 1,
                   borderColor: theme.colors.border,
@@ -225,6 +233,7 @@ export function QuickIqamahSheet({ mosqueId, prayer, rules, onClose, onSaved }: 
           </Pressable>
         </Pressable>
       </Pressable>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }

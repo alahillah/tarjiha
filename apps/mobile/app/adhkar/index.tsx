@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useUnistyles } from 'react-native-unistyles';
 import { MaterialIcons } from '@expo/vector-icons';
 
-import { Box, Card, Stack, Text } from '@tarjiha/ui';
+import { Box, Stack, Text } from '@tarjiha/ui';
 
 import { MenuRow, MenuSection } from '@/components/menu/MenuRow';
 import adhkar from '@/data/adhkar.json';
@@ -70,24 +70,22 @@ export default function AdhkarIndexScreen() {
       <NavStack.Screen options={{ title: t('home.quickActions.adhkar'), headerShown: true }} />
       <Box paddingX="xl" paddingY="lg" gap="lg">
         <Text variant="bodyMuted">{t('adhkar.intro')}</Text>
-        <Card>
-          <MenuSection>
-            {ORDER.map((key, idx) => {
-              const count = data[key]?.length ?? 0;
-              return (
-                <MenuRow
-                  key={key}
-                  icon={ICONS[key]}
-                  label={t(`adhkar.tabs.${key}`)}
-                  hint={t('adhkar.entriesCount', { count })}
-                  onPress={() => router.push(`/adhkar/${key}`)}
-                  isFirst={idx === 0}
-                  isLast={idx === ORDER.length - 1}
-                />
-              );
-            })}
-          </MenuSection>
-        </Card>
+        <MenuSection>
+          {ORDER.map((key, idx) => {
+            const count = data[key]?.length ?? 0;
+            return (
+              <MenuRow
+                key={key}
+                icon={ICONS[key]}
+                label={t(`adhkar.tabs.${key}`)}
+                hint={t('adhkar.entriesCount', { count })}
+                onPress={() => router.push(`/adhkar/${key}`)}
+                isFirst={idx === 0}
+                isLast={idx === ORDER.length - 1}
+              />
+            );
+          })}
+        </MenuSection>
         <Stack gap="xs">
           <Text variant="caption" color="textMuted" style={{ textAlign: 'center' }}>
             Hisnul Muslim — Fortress of the Muslim
