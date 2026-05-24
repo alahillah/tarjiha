@@ -2,8 +2,15 @@
  * Mapping from Adhkar entry IDs → Hisn al-Muslim audio IDs.
  *
  * Reciter: Sheikh Sa'eed Al-Qahtani (author of the book).
- * Source: hisnmuslim.com — audio CDN `https://www.hisnmuslim.com/audio/ar/{id}.mp3`.
- * Permitted for da'wah/non-commercial distribution with attribution.
+ *
+ * Audio resolution order:
+ *   1. If `EXPO_PUBLIC_ADHKAR_AUDIO_BASE` is set (Supabase Storage public URL,
+ *      e.g. `https://<project>.supabase.co/storage/v1/object/public/adhkar-audio`),
+ *      use `<base>/qahtani/<id>.mp3`. Preferred — we control uptime + CDN.
+ *   2. Otherwise fall back to `https://www.hisnmuslim.com/audio/ar/<id>.mp3`
+ *      (the original CDN — used for dev / pre-seed setups).
+ *
+ * Permitted for da'wah / non-commercial distribution with attribution.
  *
  * Morning and evening adhkar share the same audio file in the source book
  * (chapter 27: "Adhkar al-Sabah wa al-Masa"), because the dua text is identical
@@ -12,7 +19,9 @@
  * Entries not present in the source book are intentionally omitted; the play
  * button will be disabled for those.
  */
-export const HISNMUSLIM_BASE = 'https://www.hisnmuslim.com/audio/ar';
+const HISNMUSLIM_BASE = 'https://www.hisnmuslim.com/audio/ar';
+const SUPABASE_BASE = process.env.EXPO_PUBLIC_ADHKAR_AUDIO_BASE;
+const RECITER = 'qahtani';
 
 export const ADHKAR_AUDIO_ID_MAP: Readonly<Record<string, number>> = {
   // Morning
@@ -54,5 +63,8 @@ export const ADHKAR_AUDIO_ID_MAP: Readonly<Record<string, number>> = {
 export function audioUrlForEntry(entryId: string): string | undefined {
   const id = ADHKAR_AUDIO_ID_MAP[entryId];
   if (id == null) return undefined;
+  if (SUPABASE_BASE && SUPABASE_BASE.length > 0) {
+    return `${SUPABASE_BASE.replace(/\/$/, '')}/${RECITER}/${id}.mp3`;
+  }
   return `${HISNMUSLIM_BASE}/${id}.mp3`;
 }
