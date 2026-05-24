@@ -49,6 +49,13 @@ export interface I18nProviderProps {
  */
 export const I18nProvider = ({ children, initialLocale }: I18nProviderProps) => {
   const [locale, setLocale] = useState<Locale>(() => initialLocale ?? detectInitialLocale());
+  // We must NOT apply RTL based on the device-detected locale before checking
+  // AsyncStorage — on iOS `I18nManager.forceRTL` is async-persisted (effective
+  // only after the next reload) and `I18nManager.isRTL` doesn't update
+  // synchronously, so an early `applyRTL('en')` followed by a later
+  // `applyRTL('ar')` becomes a no-op and the pending RTL flag toggles every
+  // cold start. Gate the first apply on hydration.
+  const [hydrated, setHydrated] = useState(Boolean(initialLocale));
 
   const i18nRef = useRef(createI18n({ locale, debug: __DEV__ }));
 
@@ -61,12 +68,14 @@ export const I18nProvider = ({ children, initialLocale }: I18nProviderProps) => 
     (async () => {
       try {
         const stored = await AsyncStorage.getItem(LOCALE_STORAGE_KEY);
-        if (cancelled || !stored || !isSupportedLocale(stored)) return;
-        if (stored !== i18nRef.current.language) {
+        if (cancelled) return;
+        if (stored && isSupportedLocale(stored) && stored !== i18nRef.current.language) {
           await i18nRef.current.changeLanguage(stored);
         }
       } catch {
         /* ignore — fall back to device locale */
+      } finally {
+        if (!cancelled) setHydrated(true);
       }
     })();
     return () => {
@@ -75,8 +84,9 @@ export const I18nProvider = ({ children, initialLocale }: I18nProviderProps) => 
   }, [initialLocale]);
 
   useEffect(() => {
+    if (!hydrated) return;
     applyRTL(locale);
-  }, [locale]);
+  }, [locale, hydrated]);
 
   useEffect(() => {
     const handler = (lng: string) => {
