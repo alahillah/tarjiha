@@ -11,6 +11,7 @@ import 'react-native-reanimated';
 import '@tarjiha/ui';
 
 import { I18nProvider } from '@/i18n/I18nProvider';
+import { ProfileLocaleSync } from '@/i18n/ProfileLocaleSync';
 import { AuthProvider, useAuth } from '@/hooks/use-auth';
 import { ProfileProvider, useProfile } from '@/hooks/use-profile';
 import { ThemePreferenceProvider, useThemePreference } from '@/hooks/use-theme-preference';
@@ -104,6 +105,7 @@ function ThemedRoot() {
   const { effective } = useThemePreference();
   return (
     <ThemeProvider value={effective === 'dark' ? DarkTheme : DefaultTheme}>
+      <ProfileLocaleSync />
       <AuthGate>
         <Stack>
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
