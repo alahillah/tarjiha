@@ -93,11 +93,10 @@ export async function deleteIqamahRule(id: string): Promise<void> {
 }
 
 export async function isMosqueAdmin(mosqueId: string, userId: string): Promise<boolean> {
-  const { count, error } = await supabase
-    .from('mosque_admins')
-    .select('mosque_id', { count: 'exact', head: true })
-    .eq('mosque_id', mosqueId)
-    .eq('user_id', userId);
+  const { data, error } = await supabase.rpc('is_mosque_admin', {
+    p_mosque: mosqueId,
+    p_user: userId,
+  });
   if (error) throw error;
-  return (count ?? 0) > 0;
+  return data === true;
 }

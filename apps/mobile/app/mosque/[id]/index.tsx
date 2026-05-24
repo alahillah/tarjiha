@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Image, ScrollView, View } from 'react-native';
-import { Link, Stack as NavStack, useLocalSearchParams } from 'expo-router';
+import { Link, Stack as NavStack, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useUnistyles } from 'react-native-unistyles';
 
@@ -62,8 +62,8 @@ export default function MosqueDetailScreen() {
         try {
           const admin = await isMosqueAdmin(id, auth.user.id);
           if (!cancelled) setIsAdmin(admin);
-        } catch {
-          /* ignore */
+        } catch (e) {
+          console.warn('[mosque] isMosqueAdmin failed', e);
         }
       }
     })();
@@ -71,6 +71,27 @@ export default function MosqueDetailScreen() {
       cancelled = true;
     };
   }, [id]);
+
+  const refreshAdmin = useCallback(async () => {
+    if (!id) return;
+    try {
+      const { data: auth } = await supabase.auth.getUser();
+      if (!auth.user) {
+        setIsAdmin(false);
+        return;
+      }
+      const admin = await isMosqueAdmin(id, auth.user.id);
+      setIsAdmin(admin);
+    } catch (e) {
+      console.warn('[mosque] refreshAdmin failed', e);
+    }
+  }, [id]);
+
+  useFocusEffect(
+    useCallback(() => {
+      refreshAdmin();
+    }, [refreshAdmin]),
+  );
 
   const title = mosque ? pickLocalizedName(mosque.name, i18n.language) : '';
 
