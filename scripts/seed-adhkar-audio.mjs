@@ -65,6 +65,25 @@ async function uploadOne(id) {
   console.log(`OK (${buf.length} bytes)`);
 }
 
+console.log(`Ensuring bucket "${BUCKET}" exists …`);
+const { data: existing, error: listErr } = await supabase.storage.getBucket(BUCKET);
+if (listErr && listErr.message !== 'Bucket not found') {
+  console.error(`  getBucket failed: ${listErr.message}`);
+  process.exit(1);
+}
+if (!existing) {
+  const { error: createErr } = await supabase.storage.createBucket(BUCKET, {
+    public: true,
+  });
+  if (createErr) {
+    console.error(`  createBucket failed: ${createErr.message}`);
+    process.exit(1);
+  }
+  console.log('  created.');
+} else {
+  console.log('  exists.');
+}
+
 console.log(`Uploading ${AUDIO_IDS.length} files to ${BUCKET}/${RECITER}/ …`);
 for (const id of AUDIO_IDS) {
   // sequential to avoid hammering hisnmuslim.com
