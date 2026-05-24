@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Platform, View } from 'react-native';
 import { Stack as NavStack } from 'expo-router';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Location from 'expo-location';
 import { useTranslation } from 'react-i18next';
 import { useUnistyles } from 'react-native-unistyles';
@@ -156,7 +155,7 @@ function CompassFace({
 export default function QiblaScreen() {
   const { t, i18n } = useTranslation('qibla');
   const { theme } = useUnistyles();
-  const insets = useSafeAreaInsets();
+  const router = useRouter();
 
   const [coords, setCoords] = useState<Coords | null>(null);
   const [locating, setLocating] = useState(false);
@@ -199,13 +198,9 @@ export default function QiblaScreen() {
     qibla != null && heading != null && Math.abs(((qibla - heading + 540) % 360) - 180) < 5;
 
   return (
-    <View style={{ flex: 1, backgroundColor: theme.colors.background, paddingTop: insets.top + 8 }}>
-      <NavStack.Screen options={{ title: t('title'), headerShown: false }} />
+    <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
+      <NavStack.Screen options={{ title: t('title'), headerShown: true }} />
       <Box padding="xl" gap="md">
-        <Stack gap="xs">
-          <Text variant="displayMd">{t('title')}</Text>
-        </Stack>
-
         <Card>
           <Stack gap="xs">
             <Text variant="label" color="textMuted">

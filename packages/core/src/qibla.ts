@@ -40,14 +40,17 @@ export function toHijri(date = new Date(), locale = 'en'): HijriDate {
     year: 'numeric',
   }).formatToParts(date);
   const get = (t: string) => parts.find((p) => p.type === t)?.value ?? '';
-  const day = parseInt(get('day'), 10);
   const monthName = get('month');
-  const yearStr = get('year').replace(/[^\d]/g, '');
-  const year = parseInt(yearStr, 10);
-  // Derive month number from a numeric formatter (locale-independent).
+  // Use locale-independent 'en' formatter for numeric values to avoid Arabic-Indic
+  // numerals (١٢٣) which are not matched by \d and cause parseInt to return NaN.
   const numParts = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', {
+    day: 'numeric',
     month: 'numeric',
+    year: 'numeric',
   }).formatToParts(date);
-  const month = parseInt(numParts.find((p) => p.type === 'month')?.value ?? '0', 10);
+  const numGet = (t: string) => numParts.find((p) => p.type === t)?.value ?? '0';
+  const day = parseInt(numGet('day'), 10);
+  const month = parseInt(numGet('month'), 10);
+  const year = parseInt(numGet('year'), 10);
   return { day, month, year, monthName };
 }
