@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Alert,
   Dimensions,
@@ -23,6 +23,7 @@ import { useTranslation } from 'react-i18next';
 import { useUnistyles } from 'react-native-unistyles';
 import { MaterialIcons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
+import * as Speech from 'expo-speech';
 
 import { Box, Text } from '@tarjiha/ui';
 
@@ -74,6 +75,36 @@ export default function AdhkarCategoryScreen() {
   const [tally, setTally] = useState<Record<string, number>>({});
   const [showTranslit, setShowTranslit] = useState(false);
   const [showTranslation, setShowTranslation] = useState(true);
+  const [isSpeaking, setIsSpeaking] = useState(false);
+
+  // Stop speech when component unmounts
+  useEffect(() => {
+    return () => { void Speech.stop(); };
+  }, []);
+
+  // Stop speech when page changes
+  useEffect(() => {
+    void Speech.stop();
+    setIsSpeaking(false);
+  }, [page]);
+
+  const toggleSpeech = useCallback(async () => {
+    const speaking = await Speech.isSpeakingAsync();
+    if (speaking) {
+      await Speech.stop();
+      setIsSpeaking(false);
+    } else {
+      const text = entries[page]?.arabic ?? '';
+      if (!text) return;
+      setIsSpeaking(true);
+      Speech.speak(text, {
+        language: 'ar',
+        onDone: () => setIsSpeaking(false),
+        onError: () => setIsSpeaking(false),
+        onStopped: () => setIsSpeaking(false),
+      });
+    }
+  }, [entries, page]);
 
   const goTo = useCallback(
     (i: number) => {
@@ -310,12 +341,10 @@ export default function AdhkarCategoryScreen() {
           </Pressable>
 
           <Pressable
-            onPress={() => {
-              // TODO(audio): wire to expo-audio once a source is chosen
-            }}
-            disabled={!entries[page]?.audioUrl}
+            onPress={() => { void toggleSpeech(); }}
+            disabled={!entries[page]?.arabic}
             accessibilityRole="button"
-            accessibilityLabel="Play recitation"
+            accessibilityLabel={isSpeaking ? 'Stop recitation' : 'Play recitation'}
             style={({ pressed }) => ({
               width: 56,
               height: 56,
@@ -323,10 +352,14 @@ export default function AdhkarCategoryScreen() {
               justifyContent: 'center',
               borderRadius: 28,
               backgroundColor: theme.colors.brand,
-              opacity: !entries[page]?.audioUrl ? 0.4 : pressed ? 0.7 : 1,
+              opacity: !entries[page]?.arabic ? 0.4 : pressed ? 0.7 : 1,
             })}
           >
-            <MaterialIcons name="play-arrow" size={30} color={theme.colors.textOnBrand} />
+            <MaterialIcons
+              name={isSpeaking ? 'stop' : 'play-arrow'}
+              size={30}
+              color={theme.colors.textOnBrand}
+            />
           </Pressable>
 
           <Pressable
