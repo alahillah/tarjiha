@@ -313,7 +313,7 @@ as $$
 begin
   perform public._require_staff();
   return query
-    select a.id, a.actor_id, u.email, a.action,
+    select a.id, a.actor_id, u.email::text, a.action::text,
            a.mosque_id, m.name, a.target_id, a.details, a.created_at
       from public.audit_log a
       left join auth.users   u on u.id = a.actor_id
