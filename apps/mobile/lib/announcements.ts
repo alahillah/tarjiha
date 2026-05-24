@@ -79,8 +79,10 @@ export function subscribeToAnnouncements(
   mosqueId: string,
   onChange: () => void,
 ) {
+  // Use a unique channel name per subscription instance so React Strict Mode's
+  // double-mount doesn't try to .on() an already-subscribed channel.
   const channel = supabase
-    .channel(`announcements:${mosqueId}`)
+    .channel(`announcements:${mosqueId}:${Math.random().toString(36).slice(2)}`)
     .on(
       'postgres_changes',
       {

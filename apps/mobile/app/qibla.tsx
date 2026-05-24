@@ -155,7 +155,6 @@ function CompassFace({
 export default function QiblaScreen() {
   const { t, i18n } = useTranslation('qibla');
   const { theme } = useUnistyles();
-  const router = useRouter();
 
   const [coords, setCoords] = useState<Coords | null>(null);
   const [locating, setLocating] = useState(false);
