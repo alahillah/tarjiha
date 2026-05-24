@@ -1,10 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Alert,
   Dimensions,
   FlatList,
   GestureResponderEvent,
   LayoutChangeEvent,
+  Modal,
   NativeScrollEvent,
   NativeSyntheticEvent,
   PanResponder,
@@ -37,6 +37,7 @@ interface Entry {
   transliteration?: string;
   translation?: string;
   reference: string;
+  benefit?: string;
   count: number;
   audioUrl?: string;
 }
@@ -76,6 +77,7 @@ export default function AdhkarCategoryScreen() {
   const [showTranslit, setShowTranslit] = useState(false);
   const [showTranslation, setShowTranslation] = useState(true);
   const [isSpeaking, setIsSpeaking] = useState(false);
+  const [infoEntry, setInfoEntry] = useState<Entry | null>(null);
 
   // Stop speech when component unmounts
   useEffect(() => {
@@ -140,8 +142,8 @@ export default function AdhkarCategoryScreen() {
     [entries.length, goTo],
   );
 
-  const showReference = (ref: string) => {
-    Alert.alert(t('adhkar.reference'), ref);
+  const showReference = (entry: Entry) => {
+    setInfoEntry(entry);
   };
 
   const scrollHandler = useAnimatedScrollHandler({
@@ -204,9 +206,9 @@ export default function AdhkarCategoryScreen() {
                 />
                 <Chip
                   icon="info-outline"
-                  onPress={() => showReference(item.reference)}
+                  onPress={() => showReference(item)}
                   theme={theme}
-                  accessibilityLabel="Show reference"
+                  accessibilityLabel="Show source and benefit"
                 />
               </View>
             </View>
@@ -381,6 +383,81 @@ export default function AdhkarCategoryScreen() {
           </Pressable>
         </View>
       </View>
+
+      <Modal
+        visible={infoEntry != null}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setInfoEntry(null)}
+      >
+        <Pressable
+          onPress={() => setInfoEntry(null)}
+          style={{
+            flex: 1,
+            backgroundColor: 'rgba(0,0,0,0.4)',
+            justifyContent: 'center',
+            alignItems: 'center',
+            paddingHorizontal: 32,
+          }}
+        >
+          <Pressable
+            onPress={(e) => e.stopPropagation()}
+            style={{
+              backgroundColor: theme.colors.surface,
+              borderRadius: 14,
+              padding: 18,
+              gap: 10,
+              maxWidth: 360,
+              width: '100%',
+              shadowColor: '#000',
+              shadowOpacity: 0.15,
+              shadowRadius: 16,
+              shadowOffset: { width: 0, height: 4 },
+              elevation: 6,
+            }}
+          >
+            <View
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+              }}
+            >
+              <Text variant="headingSm">
+                {t('adhkar.aboutThisDhikr', { defaultValue: 'About this dhikr' })}
+              </Text>
+              <Pressable
+                onPress={() => setInfoEntry(null)}
+                hitSlop={8}
+                accessibilityRole="button"
+                accessibilityLabel={t('common:close', { defaultValue: 'Close' })}
+              >
+                <MaterialIcons name="close" size={18} color={theme.colors.textMuted} />
+              </Pressable>
+            </View>
+            {infoEntry?.benefit ? (
+              <View style={{ gap: 4 }}>
+                <Text variant="caption" color="textMuted">
+                  {t('adhkar.benefit', { defaultValue: 'Benefit' })}
+                </Text>
+                <Text variant="body" style={{ lineHeight: 22 }}>
+                  {infoEntry.benefit}
+                </Text>
+              </View>
+            ) : null}
+            {infoEntry?.reference ? (
+              <View style={{ gap: 4 }}>
+                <Text variant="caption" color="textMuted">
+                  {t('adhkar.reference', { defaultValue: 'Reference' })}
+                </Text>
+                <Text variant="body" style={{ lineHeight: 22 }}>
+                  {infoEntry.reference}
+                </Text>
+              </View>
+            ) : null}
+          </Pressable>
+        </Pressable>
+      </Modal>
     </View>
   );
 }
