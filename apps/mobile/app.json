@@ -76,7 +76,8 @@
         {
           "photosPermission": "Allow Tarjiha to access your photos to upload mosque images."
         }
-      ]
+      ],
+      "expo-audio"
     ],
     "experiments": {
       "typedRoutes": true,
