@@ -98,7 +98,8 @@
     "tabFind": "Find nearby",
     "tabAdd": "Add new",
     "addIntro": "Can't find your mosque? Add it so others can join and receive prayer-time notifications.",
-    "addStart": "Add a mosque"
+    "addStart": "Add a mosque",
+    "directions": "Get directions"
   },
   "membership": {
     "title": "Notifications",

@@ -10,6 +10,7 @@ import { MaterialIcons } from '@expo/vector-icons';
 import { Box, Button, Card, Stack, Text } from '@tarjiha/ui';
 
 import { fetchNearbyMosques, pickLocalizedName, type NearbyMosque } from '@/lib/mosques';
+import { openDirectionsTo } from '@/lib/maps/directions';
 
 type Coords = { lat: number; lng: number };
 type Mode = 'find' | 'add';
@@ -232,17 +233,42 @@ export default function DiscoverScreen() {
   const renderItem = ({ item }: { item: NearbyMosque }) => {
     const name = pickLocalizedName(item.name, i18n.language) || '—';
     const subtitleParts = [item.city, item.country_code].filter(Boolean) as string[];
+    const hasCoords = item.lat != null && item.lng != null;
     return (
       <Link href={{ pathname: '/mosque/[id]', params: { id: item.id } }} asChild>
         <Pressable>
           <Box paddingX="xl" paddingY="sm">
             <Card>
               <Stack gap="sm">
-                <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: theme.spacing.sm }}>
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: theme.spacing.sm }}>
                   <Text variant="headingMd" style={{ flex: 1 }}>
                     {name}
                   </Text>
                   <Text variant="bodyMuted">{formatDistance(item.distance_m, t)}</Text>
+                  {hasCoords ? (
+                    <Pressable
+                      onPress={() => {
+                        void openDirectionsTo({
+                          lat: item.lat as number,
+                          lng: item.lng as number,
+                          label: name,
+                        });
+                      }}
+                      accessibilityRole="button"
+                      accessibilityLabel={t('nearby.directions')}
+                      hitSlop={8}
+                      style={{
+                        width: 36,
+                        height: 36,
+                        borderRadius: 18,
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        backgroundColor: theme.colors.brandSoft,
+                      }}
+                    >
+                      <MaterialIcons name="directions" size={20} color={theme.colors.brand} />
+                    </Pressable>
+                  ) : null}
                 </View>
                 {subtitleParts.length > 0 ? (
                   <Text variant="bodyMuted">{subtitleParts.join(' · ')}</Text>
