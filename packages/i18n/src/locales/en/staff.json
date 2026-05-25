@@ -31,6 +31,31 @@
     "error": "Could not resolve flag"
   },
   "audit": {
-    "empty": "No audit entries yet."
+    "empty": "No audit entries yet.",
+    "actions": {
+      "claim.approved": "Claim approved",
+      "claim.rejected": "Claim rejected",
+      "claim.auto_verified": "Claim auto-verified",
+      "flag.resolved": "Flag resolved",
+      "admin.added": "Admin added",
+      "admin.invited": "Admin invited",
+      "admin.removed": "Admin removed",
+      "admin.role_changed": "Admin role changed",
+      "team.invite": "Team member invited",
+      "team.invited": "Team member invited",
+      "team.invite_revoked": "Team invite revoked",
+      "team.remove": "Team member removed",
+      "team.role": "Team role changed",
+      "team.read": "Team viewed",
+      "mosque.edit": "Mosque edited",
+      "mosque.delete": "Mosque deleted",
+      "mosque.transfer": "Mosque transferred",
+      "event.created": "Event created",
+      "event.updated": "Event updated",
+      "event.deleted": "Event deleted",
+      "announcement.created": "Announcement created",
+      "announcement.updated": "Announcement updated",
+      "announcement.deleted": "Announcement deleted"
+    }
   }
 }

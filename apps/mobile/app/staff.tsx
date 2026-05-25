@@ -92,8 +92,32 @@ export default function StaffScreen() {
   };
 
   const openEvidence = async (path: string) => {
-    const url = await getClaimEvidenceSignedUrl(path);
-    if (url) await Linking.openURL(url);
+    try {
+      const { url, error } = await getClaimEvidenceSignedUrl(path);
+      if (error || !url) {
+        Alert.alert(
+          t('claims.error'),
+          error?.message ??
+            t('claims.evidenceUnavailable', {
+              defaultValue: 'Could not open evidence file.',
+            }),
+        );
+        return;
+      }
+      const canOpen = await Linking.canOpenURL(url);
+      if (!canOpen) {
+        Alert.alert(
+          t('claims.error'),
+          t('claims.evidenceUnavailable', {
+            defaultValue: 'Could not open evidence file.',
+          }),
+        );
+        return;
+      }
+      await Linking.openURL(url);
+    } catch (e) {
+      Alert.alert(t('claims.error'), String((e as Error)?.message ?? e));
+    }
   };
 
   return (
@@ -223,7 +247,9 @@ export default function StaffScreen() {
               audit.map((a) => (
                 <Card key={a.id}>
                   <Stack gap="sm">
-                    <Text variant="headingSm">{a.action}</Text>
+                    <Text variant="headingSm">
+                      {t(`audit.actions.${a.action}`, { defaultValue: a.action })}
+                    </Text>
                     {a.mosque_name ? (
                       <Text variant="bodyMuted">
                         {pickLocalizedName(a.mosque_name, i18n.language)}

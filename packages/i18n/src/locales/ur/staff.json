@@ -31,6 +31,31 @@
     "error": "رپورٹ حل نہیں ہو سکی"
   },
   "audit": {
-    "empty": "ابھی کوئی آڈٹ اندراج نہیں۔"
+    "empty": "ابھی کوئی آڈٹ اندراج نہیں۔",
+    "actions": {
+      "claim.approved": "دعویٰ منظور",
+      "claim.rejected": "دعویٰ مسترد",
+      "claim.auto_verified": "دعویٰ خودکار تصدیق شدہ",
+      "flag.resolved": "رپورٹ حل شدہ",
+      "admin.added": "ایڈمن شامل کیا گیا",
+      "admin.invited": "ایڈمن کو دعوت دی گئی",
+      "admin.removed": "ایڈمن ہٹایا گیا",
+      "admin.role_changed": "ایڈمن کا کردار تبدیل ہوا",
+      "team.invite": "ٹیم ممبر کو دعوت دی گئی",
+      "team.invited": "ٹیم ممبر کو دعوت دی گئی",
+      "team.invite_revoked": "ٹیم کی دعوت منسوخ",
+      "team.remove": "ٹیم ممبر ہٹایا گیا",
+      "team.role": "ٹیم کا کردار تبدیل ہوا",
+      "team.read": "ٹیم دیکھی گئی",
+      "mosque.edit": "مسجد میں ترمیم",
+      "mosque.delete": "مسجد حذف",
+      "mosque.transfer": "مسجد کی منتقلی",
+      "event.created": "تقریب بنائی گئی",
+      "event.updated": "تقریب اپڈیٹ ہوئی",
+      "event.deleted": "تقریب حذف",
+      "announcement.created": "اعلان بنایا گیا",
+      "announcement.updated": "اعلان اپڈیٹ ہوا",
+      "announcement.deleted": "اعلان حذف"
+    }
   }
 }

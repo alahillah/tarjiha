@@ -65,10 +65,10 @@ export async function listAuditEntries(limit = 100): Promise<AuditEntry[]> {
 export async function getClaimEvidenceSignedUrl(
   storagePath: string,
   expiresIn = 600
-): Promise<string | null> {
+): Promise<{ url: string | null; error: Error | null }> {
   const { data, error } = await supabase.storage
     .from('claim-evidence')
     .createSignedUrl(storagePath, expiresIn);
-  if (error) return null;
-  return data?.signedUrl ?? null;
+  if (error) return { url: null, error };
+  return { url: data?.signedUrl ?? null, error: null };
 }

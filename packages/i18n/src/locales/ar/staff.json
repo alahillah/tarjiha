@@ -31,6 +31,31 @@
     "error": "تعذّر حلّ البلاغ"
   },
   "audit": {
-    "empty": "لا توجد إدخالات في السجل بعد."
+    "empty": "لا توجد إدخالات في السجل بعد.",
+    "actions": {
+      "claim.approved": "تم قبول المطالبة",
+      "claim.rejected": "تم رفض المطالبة",
+      "claim.auto_verified": "تم التحقق التلقائي من المطالبة",
+      "flag.resolved": "تم حلّ البلاغ",
+      "admin.added": "تم إضافة مشرف",
+      "admin.invited": "تمت دعوة مشرف",
+      "admin.removed": "تمت إزالة مشرف",
+      "admin.role_changed": "تم تغيير دور المشرف",
+      "team.invite": "تمت دعوة عضو في الفريق",
+      "team.invited": "تمت دعوة عضو في الفريق",
+      "team.invite_revoked": "تم إلغاء دعوة الفريق",
+      "team.remove": "تمت إزالة عضو من الفريق",
+      "team.role": "تم تغيير دور في الفريق",
+      "team.read": "تم عرض الفريق",
+      "mosque.edit": "تم تعديل المسجد",
+      "mosque.delete": "تم حذف المسجد",
+      "mosque.transfer": "تم نقل ملكية المسجد",
+      "event.created": "تم إنشاء فعالية",
+      "event.updated": "تم تحديث فعالية",
+      "event.deleted": "تم حذف فعالية",
+      "announcement.created": "تم إنشاء إعلان",
+      "announcement.updated": "تم تحديث إعلان",
+      "announcement.deleted": "تم حذف إعلان"
+    }
   }
 }
