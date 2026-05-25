@@ -2,7 +2,7 @@
   "expo": {
     "name": "Tarjiha",
     "slug": "tarjiha",
-    "version": "0.0.0",
+    "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "tarjiha",

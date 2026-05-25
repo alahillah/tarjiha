@@ -58,20 +58,30 @@ export function useMyMosques(): UseMyMosques {
 
   // Realtime: react to join/leave on this user's memberships so the home
   // page updates without waiting for a focus change or app restart.
+  // Wrapped defensively — websocket setup must never crash the app.
   useEffect(() => {
     if (!user) return;
-    const channel = supabase
-      .channel(`mosque_members:${user.id}`)
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'mosque_members', filter: `user_id=eq.${user.id}` },
-        () => {
-          void load();
-        },
-      )
-      .subscribe();
+    let channel: ReturnType<typeof supabase.channel> | null = null;
+    try {
+      channel = supabase
+        .channel(`mosque_members:${user.id}`)
+        .on(
+          'postgres_changes',
+          { event: '*', schema: 'public', table: 'mosque_members', filter: `user_id=eq.${user.id}` },
+          () => {
+            void load();
+          },
+        )
+        .subscribe();
+    } catch (err) {
+      if (__DEV__) console.warn('[useMyMosques] realtime subscribe failed', err);
+    }
     return () => {
-      supabase.removeChannel(channel);
+      try {
+        if (channel) supabase.removeChannel(channel);
+      } catch {
+        /* ignore */
+      }
     };
   }, [user, load]);
 
