@@ -10,6 +10,8 @@ import type { IqamahMode, IqamahRule, PrayerName } from '@tarjiha/core';
 
 import { WEEKDAY_MASK_ALL, upsertIqamahRule } from '@/lib/iqamah';
 import { refreshSchedule } from '@/lib/schedule';
+import { syncPrayerNotifications } from '@/lib/schedule-sync';
+import { useAuth } from '@/hooks/use-auth';
 
 type Props = {
   mosqueId: string;
@@ -39,6 +41,8 @@ export function QuickIqamahSheet({ mosqueId, prayer, rules, onClose, onSaved }: 
   const { t } = useTranslation('mosque');
   const { theme } = useUnistyles();
   const router = useRouter();
+  const { user } = useAuth();
+  const userId = user?.id ?? null;
 
   const active = useMemo(() => pickActiveRule(rules, prayer), [rules, prayer]);
   const [mode, setMode] = useState<IqamahMode>('offset');
@@ -83,7 +87,9 @@ export function QuickIqamahSheet({ mosqueId, prayer, rules, onClose, onSaved }: 
         note: null,
       });
       onSaved(saved);
-      refreshSchedule(mosqueId).catch(() => {});
+      refreshSchedule(mosqueId)
+        .then(() => (userId ? syncPrayerNotifications(userId) : null))
+        .catch(() => {});
       onClose();
     } catch (e) {
       Alert.alert(String((e as Error).message ?? e));

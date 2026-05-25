@@ -24,6 +24,8 @@ import {
   upsertIqamahRule,
 } from '@/lib/iqamah';
 import { refreshSchedule } from '@/lib/schedule';
+import { syncPrayerNotifications } from '@/lib/schedule-sync';
+import { useAuth } from '@/hooks/use-auth';
 
 type Draft = {
   id?: string;
@@ -80,6 +82,8 @@ export default function ManageIqamahScreen() {
   const { t } = useTranslation('mosque');
   const { theme } = useUnistyles();
   const router = useRouter();
+  const { user } = useAuth();
+  const userId = user?.id ?? null;
 
   const [loading, setLoading] = useState(true);
   const [isAdmin, setIsAdmin] = useState(false);
@@ -180,8 +184,11 @@ export default function ManageIqamahScreen() {
         return [...without, saved].sort((a, b) => a.createdAt.localeCompare(b.createdAt));
       });
       setDrafts((prev) => prev.map((x, i) => (i === idx ? ruleToDraft(saved) : x)));
-      // Best-effort: refresh server schedule cache so notifications stay in sync.
-      refreshSchedule(id).catch(() => {});
+      // Best-effort: refresh server schedule cache, then re-register local
+      // notifications so the new iqamah time fires without needing an app restart.
+      refreshSchedule(id)
+        .then(() => (userId ? syncPrayerNotifications(userId) : null))
+        .catch(() => {});
     } catch (e) {
       Alert.alert(String((e as Error).message ?? e));
     } finally {
@@ -206,7 +213,9 @@ export default function ManageIqamahScreen() {
             await deleteIqamahRule(d.id!);
             setRules((prev) => prev.filter((r) => r.id !== d.id));
             setDrafts((prev) => prev.filter((_, i) => i !== idx));
-            refreshSchedule(id).catch(() => {});
+            refreshSchedule(id)
+              .then(() => (userId ? syncPrayerNotifications(userId) : null))
+              .catch(() => {});
           } catch (e) {
             Alert.alert(String((e as Error).message ?? e));
           }
