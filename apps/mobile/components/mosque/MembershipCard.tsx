@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, Switch, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, Pressable, Switch, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useUnistyles } from 'react-native-unistyles';
 
@@ -152,21 +152,6 @@ export function MembershipCard({ mosqueId }: Props) {
     [membership, persistPrefs]
   );
 
-  const setDndField = useCallback(
-    (field: 'from' | 'to', value: string) => {
-      const prefs = membership?.notif_prefs ?? {};
-      const dnd = prefs.dnd ?? { from: null, to: null };
-      const cleaned = value.trim() === '' ? null : value.trim();
-      void persistPrefs({ ...prefs, dnd: { ...dnd, [field]: cleaned } });
-    },
-    [membership, persistPrefs]
-  );
-
-  const clearDnd = useCallback(() => {
-    const prefs = membership?.notif_prefs ?? {};
-    void persistPrefs({ ...prefs, dnd: { from: null, to: null } });
-  }, [membership, persistPrefs]);
-
   if (!userId) {
     return (
       <Card>
@@ -204,7 +189,6 @@ export function MembershipCard({ mosqueId }: Props) {
   const iqamahOn = readBool(prefs.iqamah, true);
   const perPrayer = prefs.perPrayer ?? {};
   const currentSound: NonNullable<NotifPrefs['sound']> = prefs.sound ?? 'adhan';
-  const dnd = prefs.dnd ?? { from: null, to: null };
   const soundOptions: { key: NonNullable<NotifPrefs['sound']>; label: string }[] = [
     { key: 'adhan', label: t('membership.sounds.adhan') },
     { key: 'beep', label: t('membership.sounds.beep') },
@@ -274,66 +258,6 @@ export function MembershipCard({ mosqueId }: Props) {
               );
             })}
           </View>
-        </Stack>
-
-        <Stack gap="sm">
-          <Text variant="label">{t('membership.dnd')}</Text>
-          <Text variant="caption" color="textMuted">
-            {t('membership.dndHint')}
-          </Text>
-          <View style={{ flexDirection: 'row', gap: theme.spacing.sm, alignItems: 'center' }}>
-            <View style={{ flex: 1 }}>
-              <Text variant="caption" color="textMuted">
-                {t('membership.dndFrom')}
-              </Text>
-              <TextInput
-                value={dnd.from ?? ''}
-                onChangeText={(v) => setDndField('from', v)}
-                placeholder="22:00"
-                placeholderTextColor={theme.colors.textMuted}
-                keyboardType="numbers-and-punctuation"
-                maxLength={5}
-                style={{
-                  borderWidth: 1,
-                  borderColor: theme.colors.border,
-                  borderRadius: 8,
-                  paddingHorizontal: theme.spacing.sm,
-                  paddingVertical: theme.spacing.xs,
-                  color: theme.colors.text,
-                  backgroundColor: theme.colors.surface,
-                }}
-              />
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text variant="caption" color="textMuted">
-                {t('membership.dndTo')}
-              </Text>
-              <TextInput
-                value={dnd.to ?? ''}
-                onChangeText={(v) => setDndField('to', v)}
-                placeholder="06:00"
-                placeholderTextColor={theme.colors.textMuted}
-                keyboardType="numbers-and-punctuation"
-                maxLength={5}
-                style={{
-                  borderWidth: 1,
-                  borderColor: theme.colors.border,
-                  borderRadius: 8,
-                  paddingHorizontal: theme.spacing.sm,
-                  paddingVertical: theme.spacing.xs,
-                  color: theme.colors.text,
-                  backgroundColor: theme.colors.surface,
-                }}
-              />
-            </View>
-          </View>
-          {dnd.from || dnd.to ? (
-            <Pressable onPress={clearDnd}>
-              <Text variant="label" color="brand">
-                {t('membership.dndClear')}
-              </Text>
-            </Pressable>
-          ) : null}
         </Stack>
 
         <Button

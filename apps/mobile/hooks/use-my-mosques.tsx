@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
+import { useFocusEffect } from 'expo-router';
 
 import { useAuth } from '@/hooks/use-auth';
 import { useProfile } from '@/hooks/use-profile';
 import { listMyMosques, type MyMosque } from '@/lib/mosques';
+import { supabase } from '@/lib/supabase';
 
 export type UseMyMosques = {
   mosques: MyMosque[];
@@ -45,6 +47,33 @@ export function useMyMosques(): UseMyMosques {
   useEffect(() => {
     void load();
   }, [load]);
+
+  // Refresh when the screen regains focus (e.g. user navigates back from the
+  // mosque detail page right after joining).
+  useFocusEffect(
+    useCallback(() => {
+      void load();
+    }, [load]),
+  );
+
+  // Realtime: react to join/leave on this user's memberships so the home
+  // page updates without waiting for a focus change or app restart.
+  useEffect(() => {
+    if (!user) return;
+    const channel = supabase
+      .channel(`mosque_members:${user.id}`)
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'mosque_members', filter: `user_id=eq.${user.id}` },
+        () => {
+          void load();
+        },
+      )
+      .subscribe();
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [user, load]);
 
   const selectPrimary = useCallback(
     async (mosqueId: string | null) => {

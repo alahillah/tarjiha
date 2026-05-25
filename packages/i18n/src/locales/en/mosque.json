@@ -127,12 +127,6 @@
       "beep": "Short beep",
       "silent": "Silent"
     },
-    "dnd": "Do not disturb",
-    "dndFrom": "From",
-    "dndTo": "To",
-    "dndHint": "24-hour format, e.g. 22:00",
-    "dndOff": "Off",
-    "dndClear": "Clear",
     "tiers": {
       "free": "Free",
       "pro": "Pro",

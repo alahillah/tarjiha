@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Platform, View } from 'react-native';
 import { Stack as NavStack } from 'expo-router';
 import * as Location from 'expo-location';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useTranslation } from 'react-i18next';
 import { useUnistyles } from 'react-native-unistyles';
 
@@ -11,21 +12,43 @@ import { distanceToKaabaKm, qiblaBearing, toHijri } from '@tarjiha/core';
 
 type Coords = { lat: number; lng: number };
 
-function useDeviceHeading(): number | null {
-  const [heading, setHeading] = useState<number | null>(null);
+const CACHED_COORDS_KEY = 'tarjiha:qibla:lastCoords';
+
+type HeadingSample = { value: number; accuracy: number | null };
+
+// Low-pass filter on circular heading values to remove jitter while keeping
+// the response snappy. Uses unit-vector averaging so 359°/1° wraparound is
+// handled correctly.
+function blendHeading(prev: number | null, next: number, alpha: number): number {
+  if (prev == null) return next;
+  const pr = (prev * Math.PI) / 180;
+  const nr = (next * Math.PI) / 180;
+  const x = (1 - alpha) * Math.cos(pr) + alpha * Math.cos(nr);
+  const y = (1 - alpha) * Math.sin(pr) + alpha * Math.sin(nr);
+  const a = Math.atan2(y, x) * (180 / Math.PI);
+  return (a + 360) % 360;
+}
+
+function useDeviceHeading(): HeadingSample | null {
+  const [sample, setSample] = useState<HeadingSample | null>(null);
+  const smoothed = useRef<number | null>(null);
 
   useEffect(() => {
     let mounted = true;
+    const apply = (raw: number, accuracy: number | null) => {
+      if (!mounted) return;
+      smoothed.current = blendHeading(smoothed.current, raw, 0.25);
+      setSample({ value: smoothed.current, accuracy });
+    };
 
     if (Platform.OS === 'web') {
-      // Web: DeviceOrientationEvent (best-effort; permission required on iOS Safari).
-      const handler = (e: DeviceOrientationEvent & { webkitCompassHeading?: number }) => {
-        if (!mounted) return;
+      const handler = (e: DeviceOrientationEvent & { webkitCompassHeading?: number; webkitCompassAccuracy?: number }) => {
         if (typeof e.webkitCompassHeading === 'number') {
-          setHeading(e.webkitCompassHeading); // already 0=N, clockwise
+          apply(e.webkitCompassHeading, typeof e.webkitCompassAccuracy === 'number' ? e.webkitCompassAccuracy : null);
         } else if (typeof e.alpha === 'number') {
-          // alpha: 0 when device top points to magnetic north, increases counter-clockwise
-          setHeading((360 - e.alpha) % 360);
+          // alpha: 0 when device top points to magnetic north, increases counter-clockwise.
+          // Note: this is magnetic, not true; declination is not corrected on web.
+          apply((360 - e.alpha) % 360, null);
         }
       };
       if (typeof window !== 'undefined' && 'DeviceOrientationEvent' in window) {
@@ -41,24 +64,43 @@ function useDeviceHeading(): number | null {
       };
     }
 
-    // Native only: lazy-require so web bundling (where expo-sensors has no Magnetometer) doesn't crash.
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const { Magnetometer } = require('expo-sensors') as typeof import('expo-sensors');
-    Magnetometer.setUpdateInterval(120);
-    const sub = Magnetometer.addListener(({ x, y }: { x: number; y: number }) => {
-      if (!mounted) return;
-      // Heading from magnetometer, assuming device held flat with screen up.
-      let angle = Math.atan2(y, x) * (180 / Math.PI);
-      angle = (450 - angle) % 360; // rotate so 0 = magnetic north, clockwise
-      setHeading(angle);
-    });
+    // Native: use expo-location's fused heading. It is tilt-compensated
+    // (accelerometer + magnetometer/gyro) and exposes a true-north heading
+    // when the OS can compute it, which matches qiblaBearing's reference frame.
+    let sub: Location.LocationSubscription | null = null;
+    (async () => {
+      try {
+        sub = await Location.watchHeadingAsync((h) => {
+          // trueHeading is -1 when unavailable (e.g., Android without GPS fix).
+          const value = h.trueHeading != null && h.trueHeading >= 0 ? h.trueHeading : h.magHeading;
+          const acc = typeof h.accuracy === 'number' ? h.accuracy : null;
+          apply(value, acc);
+        });
+      } catch {
+        // Fall back to raw magnetometer if heading API isn't available.
+        try {
+          // eslint-disable-next-line @typescript-eslint/no-require-imports
+          const { Magnetometer } = require('expo-sensors') as typeof import('expo-sensors');
+          Magnetometer.setUpdateInterval(100);
+          const mag = Magnetometer.addListener(({ x, y }: { x: number; y: number }) => {
+            let angle = Math.atan2(y, x) * (180 / Math.PI);
+            angle = (450 - angle) % 360;
+            apply(angle, null);
+          });
+          sub = { remove: () => mag.remove() } as Location.LocationSubscription;
+        } catch {
+          /* no compass available */
+        }
+      }
+    })();
+
     return () => {
       mounted = false;
-      sub.remove();
+      sub?.remove();
     };
   }, []);
 
-  return heading;
+  return sample;
 }
 
 function CompassFace({
@@ -66,14 +108,15 @@ function CompassFace({
   heading,
 }: {
   qibla: number;
-  heading: number | null;
+  heading: HeadingSample | null;
 }) {
   const { theme } = useUnistyles();
   // Rotate the whole compass so North (0°) points to the top of the screen.
-  const faceRotation = heading != null ? -heading : 0;
+  const faceRotation = heading != null ? -heading.value : 0;
   // The qibla marker is placed at angle `qibla` on the face (0 = N at top).
   const qiblaArrowRotation = qibla;
-  const aligned = heading != null && Math.abs(((qibla - heading + 540) % 360) - 180) < 5;
+  const aligned =
+    heading != null && Math.abs(((qibla - heading.value + 540) % 360) - 180) < 5;
   const size = 240;
 
   return (
@@ -166,19 +209,52 @@ export default function QiblaScreen() {
   const requestLocation = useCallback(async () => {
     setLocating(true);
     setError(null);
+    let usedCache = false;
     try {
+      // 1) Show the cached fix immediately so the qibla works fully offline.
+      try {
+        const cached = await AsyncStorage.getItem(CACHED_COORDS_KEY);
+        if (cached) {
+          const parsed = JSON.parse(cached) as Coords;
+          if (typeof parsed.lat === 'number' && typeof parsed.lng === 'number') {
+            setCoords(parsed);
+            usedCache = true;
+          }
+        }
+      } catch {
+        /* ignore cache errors */
+      }
+
       const { status } = await Location.requestForegroundPermissionsAsync();
       if (status !== 'granted') {
-        setPermissionDenied(true);
+        // Permission denied is only fatal if we have no cached coords to fall back to.
+        if (!usedCache) setPermissionDenied(true);
         return;
       }
       setPermissionDenied(false);
-      const pos = await Location.getCurrentPositionAsync({
-        accuracy: Location.Accuracy.Balanced,
-      });
-      setCoords({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+
+      // 2) Try the OS's last known fix — works without a network call.
+      const last = await Location.getLastKnownPositionAsync({ maxAge: 24 * 60 * 60 * 1000 });
+      if (last) {
+        const next = { lat: last.coords.latitude, lng: last.coords.longitude };
+        setCoords(next);
+        usedCache = true;
+        AsyncStorage.setItem(CACHED_COORDS_KEY, JSON.stringify(next)).catch(() => {});
+      }
+
+      // 3) Refresh with a fresh fix when possible. Doesn't block UI if we already have one.
+      try {
+        const pos = await Location.getCurrentPositionAsync({
+          accuracy: Location.Accuracy.Balanced,
+        });
+        const next = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+        setCoords(next);
+        AsyncStorage.setItem(CACHED_COORDS_KEY, JSON.stringify(next)).catch(() => {});
+      } catch (e) {
+        if (!usedCache) throw e;
+      }
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      if (!usedCache) setError(e instanceof Error ? e.message : String(e));
     } finally {
       setLocating(false);
     }
@@ -194,7 +270,9 @@ export default function QiblaScreen() {
   const hijri = useMemo(() => toHijri(new Date(), i18n.language), [i18n.language]);
 
   const aligned =
-    qibla != null && heading != null && Math.abs(((qibla - heading + 540) % 360) - 180) < 5;
+    qibla != null &&
+    heading != null &&
+    Math.abs(((qibla - heading.value + 540) % 360) - 180) < 5;
 
   return (
     <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
@@ -222,7 +300,7 @@ export default function QiblaScreen() {
               <Text variant="bodyMuted">{t('qibla.subtitle')}</Text>
             </Stack>
 
-            {locating ? (
+            {locating && !coords ? (
               <ActivityIndicator color={theme.colors.brand} />
             ) : permissionDenied ? (
               <Stack gap="sm">
@@ -249,6 +327,10 @@ export default function QiblaScreen() {
                   {heading == null ? (
                     <Text variant="caption" color="textMuted">
                       {Platform.OS === 'web' ? t('qibla.webNote') : t('qibla.needCompass')}
+                    </Text>
+                  ) : heading.accuracy != null && heading.accuracy > 25 ? (
+                    <Text variant="caption" color="textMuted">
+                      {t('qibla.calibrate')}
                     </Text>
                   ) : null}
                 </Stack>

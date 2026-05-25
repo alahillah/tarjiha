@@ -1,5 +1,6 @@
 import { File } from 'expo-file-system';
 import { Platform } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { supabase } from './supabase';
 import type { Database } from '@tarjiha/supabase';
 
@@ -187,7 +188,6 @@ export type NotifPrefs = {
   iqamah?: boolean;
   perPrayer?: Partial<Record<PrayerKey, boolean>>;
   sound?: 'adhan' | 'beep' | 'silent';
-  dnd?: { from: string | null; to: string | null };
 };
 
 export type Membership = {
@@ -243,30 +243,50 @@ export type MyMosque = {
   joinedAt: string;
 };
 
+const MY_MOSQUES_CACHE_KEY = 'tarjiha:myMosques:v1';
+
+export async function readCachedMyMosques(): Promise<MyMosque[] | null> {
+  try {
+    const raw = await AsyncStorage.getItem(MY_MOSQUES_CACHE_KEY);
+    if (!raw) return null;
+    return JSON.parse(raw) as MyMosque[];
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Returns mosques the user has joined, newest first. Used by Home to
  * pick which mosque's adhan/iqamah to display. Uses RPC `my_mosques()`
  * which extracts PostGIS lat/lng for client consumption.
+ *
+ * Caches the result in AsyncStorage so the home page can render the user's
+ * mosques while offline. On network failure, falls back to the cached list.
  */
 export async function listMyMosques(_userId: string): Promise<MyMosque[]> {
-  const { data, error } = await supabase.rpc('my_mosques');
-  if (error) {
-    // eslint-disable-next-line no-console
-    console.warn('[Tarjiha] listMyMosques failed:', error.message);
+  try {
+    const { data, error } = await supabase.rpc('my_mosques');
+    if (error) throw error;
+    const list: MyMosque[] = (data ?? []).map((m) => ({
+      id: m.id,
+      name: m.name as MyMosque['name'],
+      city: m.city,
+      countryCode: m.country_code,
+      lat: m.lat,
+      lng: m.lng,
+      timezone: m.timezone,
+      calcMethod: m.calc_method,
+      asrSchool: m.asr_school,
+      joinedAt: m.joined_at,
+    }));
+    AsyncStorage.setItem(MY_MOSQUES_CACHE_KEY, JSON.stringify(list)).catch(() => {});
+    return list;
+  } catch (error) {
+    const cached = await readCachedMyMosques();
+    if (cached) return cached;
+    console.warn('[Tarjiha] listMyMosques failed:', error instanceof Error ? error.message : error);
     throw error;
   }
-  return (data ?? []).map((m) => ({
-    id: m.id,
-    name: m.name as MyMosque['name'],
-    city: m.city,
-    countryCode: m.country_code,
-    lat: m.lat,
-    lng: m.lng,
-    timezone: m.timezone,
-    calcMethod: m.calc_method,
-    asrSchool: m.asr_school,
-    joinedAt: m.joined_at,
-  }));
 }
 
 export async function setPrimaryMosque(

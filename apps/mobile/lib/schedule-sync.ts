@@ -61,18 +61,6 @@ function prayerEnabled(prefs: NotifPrefs, prayer: PrayerName, kind: Kind): boole
   return true;
 }
 
-function inDnd(date: Date, dnd?: NotifPrefs['dnd']): boolean {
-  if (!dnd?.from || !dnd?.to) return false;
-  const [fh, fm] = dnd.from.split(':').map(Number);
-  const [th, tm] = dnd.to.split(':').map(Number);
-  if ([fh, fm, th, tm].some((n) => Number.isNaN(n))) return false;
-  const mins = date.getHours() * 60 + date.getMinutes();
-  const from = fh * 60 + fm;
-  const to = th * 60 + tm;
-  // Window may wrap across midnight (e.g., 22:00 → 06:00)
-  return from <= to ? mins >= from && mins < to : mins >= from || mins < to;
-}
-
 type MosquePlan = {
   mosqueId: string;
   mosqueName: string;
@@ -126,32 +114,28 @@ function buildItemsForMosque(plan: MosquePlan, entries: ScheduleEntry[]): Schedu
   const sound: NonNullable<NotifPrefs['sound']> = plan.prefs.sound ?? 'adhan';
   for (const e of entries) {
     if (e.adhanAt.getTime() > now && prayerEnabled(plan.prefs, e.prayer, 'adhan')) {
-      if (!inDnd(e.adhanAt, plan.prefs.dnd)) {
-        out.push({
-          id: buildId(plan.mosqueId, e.onDate, e.prayer, 'adhan'),
-          fireAt: e.adhanAt,
-          title: plan.mosqueName,
-          body: `Adhan — ${e.prayer.charAt(0).toUpperCase()}${e.prayer.slice(1)}`,
-          data: { mosqueId: plan.mosqueId, prayer: e.prayer, kind: 'adhan', onDate: e.onDate },
-          sound,
-        });
-      }
+      out.push({
+        id: buildId(plan.mosqueId, e.onDate, e.prayer, 'adhan'),
+        fireAt: e.adhanAt,
+        title: plan.mosqueName,
+        body: `Adhan — ${e.prayer.charAt(0).toUpperCase()}${e.prayer.slice(1)}`,
+        data: { mosqueId: plan.mosqueId, prayer: e.prayer, kind: 'adhan', onDate: e.onDate },
+        sound,
+      });
     }
     if (
       e.iqamahAt &&
       e.iqamahAt.getTime() > now &&
       prayerEnabled(plan.prefs, e.prayer, 'iqamah')
     ) {
-      if (!inDnd(e.iqamahAt, plan.prefs.dnd)) {
-        out.push({
-          id: buildId(plan.mosqueId, e.onDate, e.prayer, 'iqamah'),
-          fireAt: e.iqamahAt,
-          title: plan.mosqueName,
-          body: `Iqamah — ${e.prayer.charAt(0).toUpperCase()}${e.prayer.slice(1)}`,
-          data: { mosqueId: plan.mosqueId, prayer: e.prayer, kind: 'iqamah', onDate: e.onDate },
-          sound,
-        });
-      }
+      out.push({
+        id: buildId(plan.mosqueId, e.onDate, e.prayer, 'iqamah'),
+        fireAt: e.iqamahAt,
+        title: plan.mosqueName,
+        body: `Iqamah — ${e.prayer.charAt(0).toUpperCase()}${e.prayer.slice(1)}`,
+        data: { mosqueId: plan.mosqueId, prayer: e.prayer, kind: 'iqamah', onDate: e.onDate },
+        sound,
+      });
     }
   }
   return out;

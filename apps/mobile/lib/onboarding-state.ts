@@ -17,7 +17,6 @@ export type NotifPrefs = {
     jumuah: boolean;
   };
   sound: 'adhan' | 'beep' | 'silent';
-  dnd: { from: string | null; to: string | null };
 };
 
 export type CalcMethod = Database['public']['Enums']['calc_method'];
@@ -28,7 +27,6 @@ export const DEFAULT_NOTIF_PREFS: NotifPrefs = {
   iqamah: true,
   perPrayer: { fajr: true, dhuhr: true, asr: true, maghrib: true, isha: true, jumuah: true },
   sound: 'adhan',
-  dnd: { from: null, to: null },
 };
 
 export const CALC_METHODS: CalcMethod[] = [

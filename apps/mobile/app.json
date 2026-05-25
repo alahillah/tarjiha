@@ -63,7 +63,9 @@
       [
         "expo-notifications",
         {
-          "color": "#1F8B4C"
+          "icon": "./assets/images/android-icon-monochrome.png",
+          "color": "#1F8B4C",
+          "defaultChannel": "prayers"
         }
       ],
       [
