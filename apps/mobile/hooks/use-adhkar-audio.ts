@@ -57,10 +57,13 @@ async function ensureCached(entryId: string): Promise<string | null> {
  */
 export function useAdhkarAudio(
   entryId: string | undefined,
-  options?: { onComplete?: () => void; metadata?: AudioMetadata },
+  options?: { onComplete?: () => void; metadata?: AudioMetadata; autoPlay?: boolean },
 ) {
   const onCompleteRef = useRef(options?.onComplete);
   onCompleteRef.current = options?.onComplete;
+
+  // Tracks which entryId was last auto-played to avoid re-triggering on re-renders.
+  const autoPlayedForRef = useRef<string | undefined>(undefined);
 
   const [source, setSource] = useState<string | null>(null);
   const [preparing, setPreparing] = useState(false);
@@ -108,6 +111,14 @@ export function useAdhkarAudio(
     finishHandledRef.current = true;
     onCompleteRef.current?.();
   }, [status?.didJustFinish]);
+
+  // Auto-play: start playback as soon as the player finishes loading a new entry.
+  useEffect(() => {
+    if (!options?.autoPlay || !status?.isLoaded || !source || !entryId) return;
+    if (autoPlayedForRef.current === entryId) return; // already auto-played this entry
+    autoPlayedForRef.current = entryId;
+    player.play();
+  }, [entryId, options?.autoPlay, player, source, status?.isLoaded]);
 
   // Activate lock screen controls only once the player is loaded.
   // Returning early (no cleanup) when not loaded means clearLockScreenControls

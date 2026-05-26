@@ -140,7 +140,7 @@ export default function AdhkarCategoryScreen() {
     };
   }, [currentEntry, key, t]);
 
-  const audio = useAdhkarAudio(currentEntry?.id, { metadata: lockScreenMetadata });
+  const audio = useAdhkarAudio(currentEntry?.id, { metadata: lockScreenMetadata, autoPlay: true });
 
   useEffect(() => {
     // Stop audio when the screen unmounts (leaving the category).
