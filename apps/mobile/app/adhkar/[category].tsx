@@ -124,23 +124,26 @@ export default function AdhkarCategoryScreen() {
   });
 
   const currentEntry = entries[page];
-  // Loop the audio as many times as the entry's recommended count (e.g. Astaghfirullah 100×,
-  // Three Quls 3×). Each loop plays through the source file once. The user can pause anytime.
-  const audioLoops = currentEntry?.count ?? 1;
-  const audio = useAdhkarAudio(currentEntry?.id, {
-    loops: audioLoops,
-    onComplete: () => {
-      if (page < entries.length - 1) {
-        goTo(page + 1);
-      }
-    },
-  });
+  const lockScreenMetadata = useMemo(() => {
+    if (!currentEntry) return undefined;
+    const categoryTitle = t(`adhkar.tabs.${key}`);
+    const rawTitle =
+      currentEntry.transliteration?.trim() ||
+      currentEntry.translation?.trim() ||
+      currentEntry.arabic?.trim() ||
+      categoryTitle;
+    const title = rawTitle.length > 80 ? `${rawTitle.slice(0, 77)}...` : rawTitle;
+    return {
+      title,
+      artist: categoryTitle,
+      albumTitle: t('home.quickActions.adhkar'),
+    };
+  }, [currentEntry, key, t]);
+
+  const audio = useAdhkarAudio(currentEntry?.id, { metadata: lockScreenMetadata });
 
   useEffect(() => {
     // Stop audio when the screen unmounts (leaving the category).
-    // We intentionally do NOT stop on page change — auto-advance and manual
-    // swipes will load a fresh source via the hook, and stopping here would
-    // kill background playback before the new track starts.
     return () => {
       audio.stop();
     };
@@ -367,15 +370,6 @@ export default function AdhkarCategoryScreen() {
                 />
               )}
             </Pressable>
-            {audio.hasAudio && audio.totalLoops > 1 ? (
-              <Text
-                variant="caption"
-                color="textMuted"
-                style={{ fontSize: 11, marginTop: 2, opacity: 0.7 }}
-              >
-                {audio.currentLoop}/{audio.totalLoops}
-              </Text>
-            ) : null}
           </View>
 
           <Pressable

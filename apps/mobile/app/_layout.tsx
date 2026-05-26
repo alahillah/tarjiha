@@ -24,6 +24,7 @@ import '@tarjiha/ui';
 import { I18nProvider } from '@/i18n/I18nProvider';
 import { ProfileLocaleSync } from '@/i18n/ProfileLocaleSync';
 import { AuthProvider, useAuth } from '@/hooks/use-auth';
+import { useNetworkStatus } from '@/hooks/use-network-status';
 import { ProfileProvider, useProfile } from '@/hooks/use-profile';
 import { ThemePreferenceProvider, useThemePreference } from '@/hooks/use-theme-preference';
 import { registerDeviceForUser } from '@/lib/notifications';
@@ -33,11 +34,51 @@ export const unstable_settings = {
   anchor: '(tabs)',
 };
 
+const NETWORK_REQUIRED_ROOTS = new Set([
+  'add-mosque',
+  'mosque',
+  'my-mosques',
+  'notifications',
+  'invites',
+  'profile',
+  'staff',
+]);
+
+function routeRequiresNetwork(segments: string[]) {
+  const group = segments[0];
+  if (!group) return false;
+  if (group === '(auth)' || group === '(onboarding)') return true;
+  if (group === '(tabs)') {
+    const tab = segments[1];
+    // Only the Discover (explore) tab strictly requires a live network connection.
+    return tab === 'explore';
+  }
+  return NETWORK_REQUIRED_ROOTS.has(group);
+}
+
 function AuthGate({ children }: { children: React.ReactNode }) {
   const { session, isLoading: authLoading } = useAuth();
   const { profile, isLoading: profileLoading, isHydrated: profileHydrated } = useProfile();
+  const { isOnline, isResolved } = useNetworkStatus();
   const segments = useSegments();
   const router = useRouter();
+
+  const group = segments[0];
+  const inAuthGroup = group === '(auth)';
+  const inOnboardingGroup = group === '(onboarding)';
+  const inNoNetworkScreen = group === 'no-network';
+
+  useEffect(() => {
+    if (!isResolved) return;
+    const needsNetwork = routeRequiresNetwork(segments);
+    if (!isOnline && needsNetwork && !inNoNetworkScreen) {
+      router.replace('/no-network');
+      return;
+    }
+    if (isOnline && inNoNetworkScreen) {
+      router.replace('/');
+    }
+  }, [inNoNetworkScreen, isOnline, isResolved, router, segments]);
 
   useEffect(() => {
     if (!session?.user?.id) return;
@@ -80,12 +121,9 @@ function AuthGate({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (authLoading) return;
-    const group = segments[0];
-    const inAuthGroup = group === '(auth)';
-    const inOnboardingGroup = group === '(onboarding)';
 
     if (!session) {
-      if (!inAuthGroup) router.replace('/(auth)/sign-in');
+      if (!inAuthGroup && !inNoNetworkScreen) router.replace('/(auth)/sign-in');
       return;
     }
 
@@ -98,14 +136,24 @@ function AuthGate({ children }: { children: React.ReactNode }) {
 
     const needsOnboarding = !profile?.onboarded_at;
     if (needsOnboarding) {
-      if (!inOnboardingGroup) router.replace('/(onboarding)/welcome');
+      if (!inOnboardingGroup && !inNoNetworkScreen) router.replace('/(onboarding)/welcome');
       return;
     }
 
-    if (inAuthGroup || inOnboardingGroup) {
+    if (inAuthGroup || inOnboardingGroup || inNoNetworkScreen) {
       router.replace('/');
     }
-  }, [session, authLoading, profile, profileLoading, profileHydrated, segments, router]);
+  }, [
+    authLoading,
+    inAuthGroup,
+    inNoNetworkScreen,
+    inOnboardingGroup,
+    profile,
+    profileHydrated,
+    profileLoading,
+    router,
+    session,
+  ]);
 
   if (authLoading) return <View style={{ flex: 1 }} />;
   // Wait for profile too (when signed in) so we don't briefly render
@@ -154,6 +202,7 @@ function ThemedRoot() {
           <Stack.Screen name="quran" options={{ headerShown: true }} />
           <Stack.Screen name="adhkar/index" options={{ headerShown: true }} />
           <Stack.Screen name="adhkar/[category]" options={{ headerShown: true }} />
+          <Stack.Screen name="no-network" options={{ headerShown: false }} />
           <Stack.Screen name="mosque/[id]" options={{ headerShown: true }} />
           <Stack.Screen name="mosque/[id]/iqamah" options={{ headerShown: true, title: 'Manage Iqamah' }} />
           <Stack.Screen name="mosque/[id]/overrides" options={{ headerShown: true, title: 'Special day overrides' }} />
@@ -165,4 +214,3 @@ function ThemedRoot() {
     </ThemeProvider>
   );
 }
-
