@@ -33,7 +33,7 @@ async function ensureAndroidChannel() {
   });
 }
 
-async function getExpoPushToken(): Promise<string | null> {
+async function getExpoPushToken(opts: { requestIfNeeded?: boolean } = {}): Promise<string | null> {
   if (Platform.OS === 'web') {
     if (__DEV__) console.log('[notifications] skip: web');
     return null;
@@ -47,6 +47,11 @@ async function getExpoPushToken(): Promise<string | null> {
   let status = existing.status;
   if (__DEV__) console.log('[notifications] existing permission status:', status);
   if (status !== 'granted') {
+    if (!opts.requestIfNeeded) {
+      // Don't surface the OS prompt outside an explicit opt-in moment.
+      if (__DEV__) console.log('[notifications] not granted and not requesting — bailing');
+      return null;
+    }
     const requested = await Notifications.requestPermissionsAsync();
     status = requested.status;
     if (__DEV__) console.log('[notifications] requested permission status:', status);
@@ -93,10 +98,13 @@ async function getExpoPushToken(): Promise<string | null> {
   }
 }
 
-export async function registerDeviceForUser(userId: string): Promise<void> {
+export async function registerDeviceForUser(
+  userId: string,
+  opts: { requestIfNeeded?: boolean } = {},
+): Promise<void> {
   try {
     await ensureAndroidChannel();
-    const token = await getExpoPushToken();
+    const token = await getExpoPushToken(opts);
     if (!token) return;
 
     const platform: Platform_ =

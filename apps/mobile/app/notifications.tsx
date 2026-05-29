@@ -7,6 +7,7 @@ import { useUnistyles } from 'react-native-unistyles';
 import { Box, Button, Card, Stack, Text } from '@tarjiha/ui';
 
 import { useProfile } from '@/hooks/use-profile';
+import { registerDeviceForUser } from '@/lib/notifications';
 import { DEFAULT_NOTIF_PREFS, type NotifPrefs } from '@/lib/onboarding-state';
 
 type PrayerKey = keyof NotifPrefs['perPrayer'];
@@ -44,6 +45,11 @@ export default function NotificationsScreen() {
     setSaving(true);
     try {
       await updateProfile({ notif_prefs: prefs });
+      const wantsNotifs =
+        prefs.adhan || prefs.iqamah || Object.values(prefs.perPrayer).some(Boolean);
+      if (wantsNotifs && profile?.id) {
+        await registerDeviceForUser(profile.id, { requestIfNeeded: true });
+      }
       setDirty(false);
       Alert.alert(t('notifications.saved'));
     } catch (e) {
@@ -51,7 +57,7 @@ export default function NotificationsScreen() {
     } finally {
       setSaving(false);
     }
-  }, [prefs, updateProfile, t]);
+  }, [prefs, updateProfile, profile?.id, t]);
 
   const switchTrack = { false: theme.colors.border, true: theme.colors.brand };
 

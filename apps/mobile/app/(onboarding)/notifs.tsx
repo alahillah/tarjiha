@@ -7,6 +7,7 @@ import { useUnistyles } from 'react-native-unistyles';
 import { Box, Button, Stack, Text } from '@tarjiha/ui';
 
 import { useProfile } from '@/hooks/use-profile';
+import { registerDeviceForUser } from '@/lib/notifications';
 
 import { DEFAULT_NOTIF_PREFS, type NotifPrefs } from '@/lib/onboarding-state';
 
@@ -43,11 +44,16 @@ export default function NotifsStep() {
         notif_prefs: prefs,
         onboarded_at: new Date().toISOString(),
       });
+      const wantsNotifs =
+        prefs.adhan || prefs.iqamah || Object.values(prefs.perPrayer).some(Boolean);
+      if (wantsNotifs && profile?.id) {
+        await registerDeviceForUser(profile.id, { requestIfNeeded: true });
+      }
       router.replace('/');
     } finally {
       setIsSaving(false);
     }
-  }, [prefs, updateProfile]);
+  }, [prefs, updateProfile, profile?.id]);
 
   const switchTrack = { false: theme.colors.border, true: theme.colors.brand };
 
