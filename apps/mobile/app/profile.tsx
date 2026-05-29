@@ -89,13 +89,13 @@ export default function ProfileScreen() {
                   <Text variant="caption" color="textMuted">
                     {t('profile.calcMethod')}:
                   </Text>
-                  <Text variant="caption">{profile?.calc_method ?? '—'}</Text>
+                  <Text variant="caption">{profile?.calc_method ? t(`mosque:times.calcMethods.${profile.calc_method}`, { defaultValue: profile.calc_method }) : '—'}</Text>
                 </View>
                 <View style={{ flexDirection: 'row', gap: 8 }}>
                   <Text variant="caption" color="textMuted">
                     {t('profile.asrSchool')}:
                   </Text>
-                  <Text variant="caption">{profile?.asr_school ?? '—'}</Text>
+                  <Text variant="caption">{profile?.asr_school ? t(`mosque:times.asrSchools.${profile.asr_school}`, { defaultValue: profile.asr_school }) : '—'}</Text>
                 </View>
                 <Button
                   variant="secondary"

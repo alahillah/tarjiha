@@ -167,7 +167,7 @@ export default function StaffScreen() {
                         </Text>
                       ) : null}
                       <Text variant="bodyMuted">
-                        {t('claims.method')}: {c.method}
+                        {t('claims.method')}: {t(`claims.methods.${c.method}`, { defaultValue: c.method })}
                       </Text>
                       <Text variant="bodyMuted">{c.claimant_email ?? c.claimant_name ?? c.claimant_id}</Text>
                       {c.contact_phone ? (
@@ -217,7 +217,7 @@ export default function StaffScreen() {
                   <Card key={f.id}>
                     <Stack gap="sm">
                       <Text variant="headingSm">{pickLocalizedName(f.mosque_name, i18n.language)}</Text>
-                      <Text>{t('flags.reason')}: {f.reason}</Text>
+                      <Text>{t('flags.reason')}: {t(`flags.reasons.${f.reason}`, { defaultValue: f.reason })}</Text>
                       {f.details ? <Text variant="bodyMuted">{t('flags.details')}: {f.details}</Text> : null}
                       <TextInput
                         value={notesById[f.id] ?? ''}

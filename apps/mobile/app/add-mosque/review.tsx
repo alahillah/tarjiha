@@ -113,9 +113,9 @@ export default function ReviewStep() {
         <Card>
           <Stack gap="sm">
             <Text variant="label">{t('add.calcMethod')}</Text>
-            <Text variant="body">{draft.calcMethod}</Text>
+            <Text variant="body">{t(`times.calcMethods.${draft.calcMethod}`, { defaultValue: draft.calcMethod })}</Text>
             <Text variant="label">{t('add.asrSchool')}</Text>
-            <Text variant="body">{draft.asrSchool}</Text>
+            <Text variant="body">{t(`times.asrSchools.${draft.asrSchool}`, { defaultValue: draft.asrSchool })}</Text>
           </Stack>
         </Card>
 

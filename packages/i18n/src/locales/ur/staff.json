@@ -18,7 +18,12 @@
     "reviewerNotes": "جائزہ لینے والے کے نوٹس",
     "approved": "منظور ہو گیا",
     "rejected": "مسترد ہو گیا",
-    "error": "دعوے کا فیصلہ نہیں ہو سکا"
+    "error": "دعوے کا فیصلہ نہیں ہو سکا",
+    "methods": {
+      "on_site_code": "موقع کا کوڈ",
+      "phone": "فون کی تصدیق",
+      "document": "دستاویز"
+    }
   },
   "flags": {
     "empty": "کوئی کھلی رپورٹ نہیں۔",
@@ -28,7 +33,14 @@
     "resolveAndArchive": "حل کریں اور مسجد آرکائیو کریں",
     "resolverNotes": "حل کرنے والے کے نوٹس",
     "resolved": "حل ہو گیا",
-    "error": "رپورٹ حل نہیں ہو سکی"
+    "error": "رپورٹ حل نہیں ہو سکی",
+    "reasons": {
+      "duplicate": "نقل",
+      "incorrect_info": "غلط معلومات",
+      "inappropriate": "نامناسب",
+      "closed_permanently": "مستقل طور پر بند",
+      "other": "دیگر"
+    }
   },
   "audit": {
     "empty": "ابھی کوئی آڈٹ اندراج نہیں۔",

@@ -18,7 +18,12 @@
     "reviewerNotes": "Reviewer notes",
     "approved": "Approved",
     "rejected": "Rejected",
-    "error": "Could not decide claim"
+    "error": "Could not decide claim",
+    "methods": {
+      "on_site_code": "On-site code",
+      "phone": "Phone verification",
+      "document": "Document"
+    }
   },
   "flags": {
     "empty": "No open flags.",
@@ -28,7 +33,14 @@
     "resolveAndArchive": "Resolve & archive mosque",
     "resolverNotes": "Resolver notes",
     "resolved": "Resolved",
-    "error": "Could not resolve flag"
+    "error": "Could not resolve flag",
+    "reasons": {
+      "duplicate": "Duplicate",
+      "incorrect_info": "Incorrect information",
+      "inappropriate": "Inappropriate",
+      "closed_permanently": "Permanently closed",
+      "other": "Other"
+    }
   },
   "audit": {
     "empty": "No audit entries yet.",

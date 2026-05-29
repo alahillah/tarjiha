@@ -129,7 +129,11 @@ export default function MosqueDetailScreen() {
                   </Text>
                 ) : null}
                 <Text variant="bodyMuted">
-                  {mosque.calc_method} · Asr: {mosque.asr_school} · {mosque.timezone}
+                  {t(`times.calcMethods.${mosque.calc_method}`, { defaultValue: mosque.calc_method })}
+                  {' · '}
+                  {t('times.prayers.asr')}: {t(`times.asrSchools.${mosque.asr_school}`, { defaultValue: mosque.asr_school })}
+                  {' · '}
+                  {mosque.timezone}
                 </Text>
               </Stack>
             </Card>

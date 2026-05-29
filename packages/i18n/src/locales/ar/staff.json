@@ -18,7 +18,12 @@
     "reviewerNotes": "ملاحظات المراجِع",
     "approved": "تم القبول",
     "rejected": "تم الرفض",
-    "error": "تعذّر اتخاذ قرار بشأن المطالبة"
+    "error": "تعذّر اتخاذ قرار بشأن المطالبة",
+    "methods": {
+      "on_site_code": "رمز في الموقع",
+      "phone": "التحقق عبر الهاتف",
+      "document": "مستند"
+    }
   },
   "flags": {
     "empty": "لا توجد بلاغات مفتوحة.",
@@ -28,7 +33,14 @@
     "resolveAndArchive": "حلّ وأرشفة المسجد",
     "resolverNotes": "ملاحظات الحل",
     "resolved": "تم الحل",
-    "error": "تعذّر حلّ البلاغ"
+    "error": "تعذّر حلّ البلاغ",
+    "reasons": {
+      "duplicate": "مكرر",
+      "incorrect_info": "معلومات غير صحيحة",
+      "inappropriate": "غير لائق",
+      "closed_permanently": "مغلق نهائيًا",
+      "other": "أخرى"
+    }
   },
   "audit": {
     "empty": "لا توجد إدخالات في السجل بعد.",
