@@ -11,6 +11,7 @@ import { useMyMosques } from '@/hooks/use-my-mosques';
 import { listAnnouncements, subscribeToAnnouncements, type Announcement } from '@/lib/announcements';
 import { listMosqueEvents, subscribeToEvents, type EventListItem } from '@/lib/events';
 import { pickLocalizedName, type MyMosque } from '@/lib/mosques';
+import { formatDate, formatDateTime } from '@/lib/datetime';
 
 type AnnouncementWithMosque = Announcement & { mosqueId: string; mosqueName: string };
 type EventWithMosque = EventListItem & { mosqueId: string; mosqueName: string };
@@ -33,13 +34,11 @@ function formatRelative(iso: string, locale: string, t: (k: string, o?: Record<s
   if (h < 24) return t('home.feed.hAgo', { h });
   const d = Math.round(h / 24);
   if (d < 7) return t('home.feed.dAgo', { d });
-  return new Date(iso).toLocaleDateString(locale === 'ar' ? 'ar' : locale === 'ur' ? 'ur-PK' : 'en-GB');
+  return formatDate(iso, locale);
 }
 
 function formatEventTime(iso: string, locale: string): string {
-  const d = new Date(iso);
-  const tag = locale === 'ar' ? 'ar' : locale === 'ur' ? 'ur-PK' : 'en-GB';
-  return d.toLocaleString(tag, {
+  return formatDateTime(iso, locale, {
     weekday: 'short',
     day: 'numeric',
     month: 'short',

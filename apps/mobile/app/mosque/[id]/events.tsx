@@ -21,6 +21,7 @@ import {
   getMyMosquePermissions,
 } from '@/lib/permissions';
 import { ProGate } from '@/components/pro-gate';
+import { formatDateTime } from '@/lib/datetime';
 
 type EditorState = {
   id?: string;
@@ -146,7 +147,10 @@ export default function EventsScreen() {
   };
 
   const handleDelete = async (e: EventListItem) => {
-    const ok = await confirm(t('events.deleteConfirm'));
+    const ok = await confirm(t('events.deleteConfirm'), {
+      cancel: t('common:actions.cancel'),
+      confirm: t('common:actions.confirm'),
+    });
     if (!ok) return;
     try {
       await deleteEvent(e.id);
@@ -238,8 +242,8 @@ export default function EventsScreen() {
                         (e.title as Record<string, string>)?.en ?? ''}
                     </Text>
                     <Text variant="caption">
-                      {new Date(e.start_at).toLocaleString()}
-                      {e.end_at ? ` — ${new Date(e.end_at).toLocaleString()}` : ''}
+                      {formatDateTime(e.start_at, i18n.language)}
+                      {e.end_at ? ` — ${formatDateTime(e.end_at, i18n.language)}` : ''}
                     </Text>
                     {e.location ? <Text variant="bodyMuted">{e.location}</Text> : null}
                     {(e.description as Record<string, string>)?.[lang] ? (
@@ -355,11 +359,14 @@ function toLocalInput(iso: string) {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
-function confirm(message: string): Promise<boolean> {
+function confirm(
+  message: string,
+  labels: { cancel: string; confirm: string },
+): Promise<boolean> {
   return new Promise((resolve) => {
     Alert.alert(message, undefined, [
-      { text: 'Cancel', style: 'cancel', onPress: () => resolve(false) },
-      { text: 'OK', style: 'destructive', onPress: () => resolve(true) },
+      { text: labels.cancel, style: 'cancel', onPress: () => resolve(false) },
+      { text: labels.confirm, style: 'destructive', onPress: () => resolve(true) },
     ]);
   });
 }

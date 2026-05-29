@@ -40,16 +40,19 @@ type Draft = {
   adhanTime: string;
   iqamahTime: string;
   note: string;
+  noteI18n?: Record<string, string>;
 };
 
-function overrideToDraft(o: PrayerOverride): Draft {
+function overrideToDraft(o: PrayerOverride, lang: string): Draft {
+  const note = o.note ?? undefined;
   return {
     id: o.id,
     onDate: o.onDate,
     prayer: o.prayer,
     adhanTime: o.adhanTime ?? '',
     iqamahTime: o.iqamahTime ?? '',
-    note: o.note?.en ?? '',
+    note: note?.[lang] ?? note?.en ?? (note ? Object.values(note)[0] ?? '' : ''),
+    noteI18n: note,
   };
 }
 
@@ -71,7 +74,7 @@ function todayIso(): string {
 
 export default function ManageOverridesScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { t } = useTranslation('mosque');
+  const { t, i18n } = useTranslation('mosque');
   const { theme } = useUnistyles();
   const router = useRouter();
 
@@ -96,7 +99,7 @@ export default function ManageOverridesScreen() {
       const list = await fetchPrayerOverrides(id);
       if (cancelled) return;
       setIsAdmin(admin);
-      setDrafts(list.map(overrideToDraft));
+      setDrafts(list.map((o) => overrideToDraft(o, i18n.language)));
       setLoading(false);
     })();
     return () => {
@@ -138,6 +141,11 @@ export default function ManageOverridesScreen() {
     }
     setSavingId(d.id ?? `new-${idx}`);
     try {
+      const lang = i18n.language;
+      const trimmed = d.note.trim();
+      const mergedNote: Record<string, string> = { ...(d.noteI18n ?? {}) };
+      if (trimmed) mergedNote[lang] = trimmed;
+      else delete mergedNote[lang];
       const saved = await upsertPrayerOverride({
         id: d.id,
         mosqueId: id,
@@ -145,9 +153,9 @@ export default function ManageOverridesScreen() {
         prayer: d.prayer,
         adhanTime: d.adhanTime.trim() || null,
         iqamahTime: d.iqamahTime.trim() || null,
-        note: d.note.trim() ? { en: d.note.trim() } : null,
+        note: Object.keys(mergedNote).length > 0 ? mergedNote : null,
       });
-      setDrafts((prev) => prev.map((x, i) => (i === idx ? overrideToDraft(saved) : x)));
+      setDrafts((prev) => prev.map((x, i) => (i === idx ? overrideToDraft(saved, lang) : x)));
       refreshSchedule(id).catch(() => {});
     } catch (e) {
       Alert.alert(String((e as Error).message ?? e));
@@ -243,7 +251,7 @@ export default function ManageOverridesScreen() {
                           }}
                         >
                           <Text variant="caption" color={selected ? 'textOnBrand' : 'text'}>
-                            {p === 'jumuah' ? "Jumu\u02bcah" : t(`times.prayers.${p}`)}
+                            {t(`times.prayers.${p}`)}
                           </Text>
                         </Pressable>
                       );

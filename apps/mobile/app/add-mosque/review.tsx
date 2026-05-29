@@ -20,7 +20,7 @@ export default function ReviewStep() {
 
   const handleSubmit = async () => {
     if (!userId) {
-      Alert.alert('Not signed in');
+      Alert.alert(t('add.errors.notSignedIn'));
       return;
     }
     if (draft.lat == null || draft.lng == null) {

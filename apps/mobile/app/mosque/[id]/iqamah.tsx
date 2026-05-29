@@ -278,8 +278,7 @@ export default function ManageIqamahScreen() {
                             variant="caption"
                             color={selected ? 'textOnBrand' : 'text'}
                           >
-                            {t(`times.prayers.${p === 'jumuah' ? 'dhuhr' : p}`)}
-                            {p === 'jumuah' ? ' (Jumu\u02bcah)' : ''}
+                            {t(`times.prayers.${p}`)}
                           </Text>
                         </Pressable>
                       );

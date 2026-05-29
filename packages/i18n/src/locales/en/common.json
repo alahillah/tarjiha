@@ -11,7 +11,8 @@
     "back": "Back",
     "retry": "Try again",
     "join": "Join",
-    "leave": "Leave"
+    "leave": "Leave",
+    "confirm": "Confirm"
   },
   "language": {
     "label": "Language",
@@ -25,5 +26,17 @@
   "offline": {
     "title": "No internet connection",
     "message": "This screen needs an internet connection. Check your connection and try again."
+  },
+  "notifications": {
+    "adhanBody": "Adhan — {{prayer}}",
+    "iqamahBody": "Iqamah — {{prayer}}",
+    "prayers": {
+      "fajr": "Fajr",
+      "dhuhr": "Dhuhr",
+      "asr": "Asr",
+      "maghrib": "Maghrib",
+      "isha": "Isha",
+      "jumuah": "Jumu'ah"
+    }
   }
 }

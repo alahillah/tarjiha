@@ -76,6 +76,10 @@
       "locationRequired": "براہ کرم مقام منتخب کریں۔",
       "nameRequired": "براہ کرم کم از کم انگریزی نام درج کریں۔",
       "timezoneRequired": "ٹائم زون درکار ہے۔"
+    },
+    "errors": {
+      "location": "آپ کا مقام حاصل نہیں ہو سکا۔",
+      "notSignedIn": "مسجد جمع کرانے کے لیے سائن اِن ہونا ضروری ہے۔"
     }
   },
   "nearby": {
@@ -173,7 +177,8 @@
       "dhuhr": "ظہر",
       "asr": "عصر",
       "maghrib": "مغرب",
-      "isha": "عشاء"
+      "isha": "عشاء",
+      "jumuah": "جمعہ"
     },
     "calcMethods": {
       "muslim_world_league": "مسلم ورلڈ لیگ",

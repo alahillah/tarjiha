@@ -76,6 +76,10 @@
       "locationRequired": "يرجى تحديد الموقع.",
       "nameRequired": "يرجى إدخال الاسم بالإنجليزية على الأقل.",
       "timezoneRequired": "المنطقة الزمنية مطلوبة."
+    },
+    "errors": {
+      "location": "تعذّر تحديد موقعك.",
+      "notSignedIn": "يجب تسجيل الدخول لإرسال مسجد."
     }
   },
   "nearby": {
@@ -173,7 +177,8 @@
       "dhuhr": "الظهر",
       "asr": "العصر",
       "maghrib": "المغرب",
-      "isha": "العشاء"
+      "isha": "العشاء",
+      "jumuah": "الجمعة"
     },
     "calcMethods": {
       "muslim_world_league": "رابطة العالم الإسلامي",

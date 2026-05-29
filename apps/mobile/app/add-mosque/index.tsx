@@ -38,7 +38,7 @@ export default function LocationStep() {
       });
       patch({ lat: pos.coords.latitude, lng: pos.coords.longitude });
     } catch (e) {
-      Alert.alert('Location error', String((e as Error)?.message ?? e));
+      Alert.alert(t('add.errors.location'), String((e as Error)?.message ?? e));
     } finally {
       setLocating(false);
     }

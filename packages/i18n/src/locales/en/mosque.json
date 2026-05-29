@@ -76,6 +76,10 @@
       "locationRequired": "Please pick a location.",
       "nameRequired": "Please enter at least the English name.",
       "timezoneRequired": "Timezone is required."
+    },
+    "errors": {
+      "location": "Couldn't get your location.",
+      "notSignedIn": "You must be signed in to submit a mosque."
     }
   },
   "nearby": {
@@ -173,7 +177,8 @@
       "dhuhr": "Dhuhr",
       "asr": "Asr",
       "maghrib": "Maghrib",
-      "isha": "Isha"
+      "isha": "Isha",
+      "jumuah": "Jumu'ah"
     },
     "calcMethods": {
       "muslim_world_league": "Muslim World League",

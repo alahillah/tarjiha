@@ -21,6 +21,7 @@ import {
   getMyMosquePermissions,
 } from '@/lib/permissions';
 import { ProGate } from '@/components/pro-gate';
+import { formatDateTime } from '@/lib/datetime';
 
 type Editor = {
   id?: string;
@@ -148,7 +149,10 @@ export default function AnnouncementsScreen() {
   };
 
   const handleDelete = async (a: Announcement) => {
-    const ok = await confirm(t('announcements.deleteConfirm'));
+    const ok = await confirm(t('announcements.deleteConfirm'), {
+      cancel: t('common:actions.cancel'),
+      confirm: t('common:actions.confirm'),
+    });
     if (!ok) return;
     try {
       await deleteAnnouncement(a.id);
@@ -226,7 +230,7 @@ export default function AnnouncementsScreen() {
                       {(a.title as Record<string, string>)?.[lang] ??
                         (a.title as Record<string, string>)?.en ?? ''}
                     </Text>
-                    <Text variant="caption">{new Date(a.publish_at).toLocaleString()}</Text>
+                    <Text variant="caption">{formatDateTime(a.publish_at, i18n.language)}</Text>
                     {(a.body as Record<string, string>)?.[lang] ? (
                       <Text>{(a.body as Record<string, string>)[lang]}</Text>
                     ) : null}
@@ -326,11 +330,14 @@ function toLocal(iso: string) {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
-function confirm(message: string): Promise<boolean> {
+function confirm(
+  message: string,
+  labels: { cancel: string; confirm: string },
+): Promise<boolean> {
   return new Promise((resolve) => {
     Alert.alert(message, undefined, [
-      { text: 'Cancel', style: 'cancel', onPress: () => resolve(false) },
-      { text: 'OK', style: 'destructive', onPress: () => resolve(true) },
+      { text: labels.cancel, style: 'cancel', onPress: () => resolve(false) },
+      { text: labels.confirm, style: 'destructive', onPress: () => resolve(true) },
     ]);
   });
 }
