@@ -21,5 +21,9 @@
   },
   "errors": {
     "generic": "Something went wrong. Please try again."
+  },
+  "offline": {
+    "title": "No internet connection",
+    "message": "This screen needs an internet connection. Check your connection and try again."
   }
 }

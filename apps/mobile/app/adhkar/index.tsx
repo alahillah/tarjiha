@@ -88,7 +88,7 @@ export default function AdhkarIndexScreen() {
         </MenuSection>
         <Stack gap="xs">
           <Text variant="caption" color="textMuted" style={{ textAlign: 'center' }}>
-            Hisnul Muslim — Fortress of the Muslim
+            {t('adhkar.sourceBook')}
           </Text>
         </Stack>
       </Box>

@@ -491,6 +491,23 @@
     "benefit": "فضیلت",
     "aboutThisDhikr": "اس ذکر کے بارے میں",
     "tapToCount": "گننے کے لیے کہیں بھی دبائیں",
+    "resetCount": "گنتی ری سیٹ کریں",
+    "completedToday": "آج مکمل",
+    "streak_one": "{{count}} دن کا تسلسل",
+    "streak_other": "{{count}} دن کا تسلسل",
+    "sourceBook": "حصن المسلم",
+    "a11y": {
+      "prev": "پچھلی دعا",
+      "next": "اگلی دعا",
+      "play": "تلاوت چلائیں",
+      "pause": "تلاوت روکیں",
+      "toggleTransliteration": "نقل حرفی دکھائیں",
+      "toggleTranslation": "ترجمہ دکھائیں",
+      "showReference": "حوالہ اور فضیلت دکھائیں",
+      "close": "بند کریں",
+      "counter": "گننے کے لیے دبائیں۔ {{count}} از {{total}}۔",
+      "pager": "دعا {{page}} از {{total}}"
+    },
     "tabs": {
       "morning": "صبح",
       "evening": "شام",

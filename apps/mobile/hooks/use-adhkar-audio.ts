@@ -178,11 +178,27 @@ export function useAdhkarAudio(
     }
   }, [player, source]);
 
+  const seekTo = useCallback(
+    (seconds: number) => {
+      if (!source) return;
+      try {
+        player.seekTo(Math.max(0, seconds));
+        if (status?.didJustFinish) finishHandledRef.current = false;
+      } catch {
+        // Player may already be released.
+      }
+    },
+    [player, source, status?.didJustFinish],
+  );
+
   return {
     hasAudio: hasMapping,
     playing,
     loading,
+    duration: status?.duration ?? 0,
+    position: status?.currentTime ?? 0,
     toggle,
     stop,
+    seekTo,
   };
 }

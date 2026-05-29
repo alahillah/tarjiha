@@ -491,6 +491,23 @@
     "benefit": "Benefit",
     "aboutThisDhikr": "About this dhikr",
     "tapToCount": "Tap anywhere to count",
+    "resetCount": "Reset count",
+    "completedToday": "Completed today",
+    "streak_one": "{{count}}-day streak",
+    "streak_other": "{{count}}-day streak",
+    "sourceBook": "Hisnul Muslim — Fortress of the Muslim",
+    "a11y": {
+      "prev": "Previous dua",
+      "next": "Next dua",
+      "play": "Play recitation",
+      "pause": "Pause recitation",
+      "toggleTransliteration": "Toggle transliteration",
+      "toggleTranslation": "Toggle translation",
+      "showReference": "Show source and virtue",
+      "close": "Close",
+      "counter": "Tap to count. {{count}} of {{total}}.",
+      "pager": "Dua {{page}} of {{total}}"
+    },
     "tabs": {
       "morning": "Morning",
       "evening": "Evening",

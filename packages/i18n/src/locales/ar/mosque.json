@@ -491,6 +491,23 @@
     "benefit": "الفضل",
     "aboutThisDhikr": "عن هذا الذكر",
     "tapToCount": "اضغط في أي مكان للعد",
+    "resetCount": "إعادة العدّ",
+    "completedToday": "أُكمِل اليوم",
+    "streak_one": "سلسلة {{count}} يوم",
+    "streak_other": "سلسلة {{count}} يوم",
+    "sourceBook": "حصن المسلم",
+    "a11y": {
+      "prev": "الذكر السابق",
+      "next": "الذكر التالي",
+      "play": "تشغيل التلاوة",
+      "pause": "إيقاف التلاوة",
+      "toggleTransliteration": "إظهار النقحرة",
+      "toggleTranslation": "إظهار الترجمة",
+      "showReference": "عرض المصدر والفضل",
+      "close": "إغلاق",
+      "counter": "اضغط للعدّ. {{count}} من {{total}}.",
+      "pager": "الذكر {{page}} من {{total}}"
+    },
     "tabs": {
       "morning": "الصباح",
       "evening": "المساء",

@@ -4,20 +4,19 @@ import {
   Dimensions,
   FlatList,
   GestureResponderEvent,
+  I18nManager,
   LayoutChangeEvent,
   Modal,
   NativeScrollEvent,
   NativeSyntheticEvent,
-  PanResponder,
   Pressable,
   ScrollView,
   View,
 } from 'react-native';
 import Animated, {
-  useAnimatedScrollHandler,
   useAnimatedStyle,
   useSharedValue,
-  type SharedValue,
+  withTiming,
 } from 'react-native-reanimated';
 import { Stack as NavStack, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -31,6 +30,7 @@ import { CountRing } from '@/components/adhkar/CountRing';
 import { QuranicText } from '@/components/adhkar/QuranicText';
 import adhkar from '@/data/adhkar.json';
 import { useAdhkarAudio } from '@/hooks/use-adhkar-audio';
+import { useAdhkarProgress } from '@/hooks/use-adhkar-progress';
 
 interface Entry {
   id: string;
@@ -63,6 +63,7 @@ export default function AdhkarCategoryScreen() {
   const { category } = useLocalSearchParams<{ category: string }>();
   const { t } = useTranslation('mosque');
   const { theme } = useUnistyles();
+  const isRTL = I18nManager.isRTL;
 
   const key = VALID_KEYS.has(category as string) ? (category as string) : 'morning';
   const entries = useMemo(
@@ -73,55 +74,55 @@ export default function AdhkarCategoryScreen() {
   const screenWidth = Dimensions.get('window').width;
   const listRef = useRef<FlatList<Entry>>(null);
   const [page, setPage] = useState(0);
-  const progress = useSharedValue(0);
-  const [tally, setTally] = useState<Record<string, number>>({});
   const [showTranslit, setShowTranslit] = useState(false);
   const [showTranslation, setShowTranslation] = useState(true);
   const [referenceModal, setReferenceModal] = useState<{ reference: string; benefit?: string } | null>(null);
+  const advanceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const { tally, streak, completedToday, increment, resetEntry } = useAdhkarProgress(key, entries);
 
   const goTo = useCallback(
     (i: number) => {
       if (i < 0 || i >= entries.length) return;
       listRef.current?.scrollToIndex({ index: i, animated: true });
       setPage(i);
-      progress.value = i;
     },
-    [entries.length, progress],
+    [entries.length],
   );
+
+  const clearAdvance = useCallback(() => {
+    if (advanceTimer.current) {
+      clearTimeout(advanceTimer.current);
+      advanceTimer.current = null;
+    }
+  }, []);
 
   const inc = useCallback(
     (id: string, max: number, currentIndex: number) => {
-      setTally((prev) => {
-        const cur = prev[id] ?? 0;
-        if (cur >= max) {
-          // already complete — tapping resets
-          Haptics.selectionAsync();
-          return { ...prev, [id]: 0 };
+      const r = increment(id, max);
+      if (r.reset) {
+        Haptics.selectionAsync();
+        return;
+      }
+      if (r.justCompletedEntry) {
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+        if (currentIndex < entries.length - 1) {
+          clearAdvance();
+          advanceTimer.current = setTimeout(() => {
+            advanceTimer.current = null;
+            goTo(currentIndex + 1);
+          }, 650);
         }
-        const next = cur + 1;
-        if (next >= max) {
-          Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-          if (currentIndex < entries.length - 1) {
-            setTimeout(() => goTo(currentIndex + 1), 650);
-          }
-        } else {
-          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-        }
-        return { ...prev, [id]: next };
-      });
+      } else {
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      }
     },
-    [entries.length, goTo],
+    [increment, entries.length, goTo, clearAdvance],
   );
 
   const showReference = (ref: string, benefit?: string) => {
     setReferenceModal({ reference: ref, benefit });
   };
-
-  const scrollHandler = useAnimatedScrollHandler({
-    onScroll: (e) => {
-      progress.value = e.contentOffset.x / screenWidth;
-    },
-  });
 
   const currentEntry = entries[page];
   const lockScreenMetadata = useMemo(() => {
@@ -140,11 +141,12 @@ export default function AdhkarCategoryScreen() {
     };
   }, [currentEntry, key, t]);
 
-  const audio = useAdhkarAudio(currentEntry?.id, { metadata: lockScreenMetadata, autoPlay: true });
+  // Tap-to-play: audio never auto-starts; the user presses play explicitly.
+  const audio = useAdhkarAudio(currentEntry?.id, { metadata: lockScreenMetadata });
 
   useEffect(() => {
-    // Stop audio when the screen unmounts (leaving the category).
     return () => {
+      clearAdvance();
       audio.stop();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -152,7 +154,8 @@ export default function AdhkarCategoryScreen() {
 
   const onMomentumEnd = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
     const i = Math.round(e.nativeEvent.contentOffset.x / screenWidth);
-    setPage(i);
+    const clamped = Math.max(0, Math.min(entries.length - 1, i));
+    setPage(clamped);
   };
 
   const renderItem = ({ item, index }: { item: Entry; index: number }) => {
@@ -167,7 +170,7 @@ export default function AdhkarCategoryScreen() {
         <Pressable
           onPress={() => inc(item.id, item.count, index)}
           accessibilityRole="button"
-          accessibilityLabel={`Tap to count. ${count} of ${item.count}.`}
+          accessibilityLabel={t('adhkar.a11y.counter', { count, total: item.count })}
           style={{ flex: 1 }}
         >
           <Box paddingX="xl" paddingY="lg" gap="lg">
@@ -188,25 +191,36 @@ export default function AdhkarCategoryScreen() {
                 textColor={theme.colors.text}
               />
               <View style={{ flexDirection: 'row', gap: 8 }}>
+                {count > 0 ? (
+                  <Chip
+                    icon="refresh"
+                    onPress={() => {
+                      Haptics.selectionAsync();
+                      resetEntry(item.id);
+                    }}
+                    theme={theme}
+                    accessibilityLabel={t('adhkar.resetCount')}
+                  />
+                ) : null}
                 <Chip
                   active={showTranslit}
                   label="Aa"
                   onPress={() => setShowTranslit((v) => !v)}
                   theme={theme}
-                  accessibilityLabel="Toggle transliteration"
+                  accessibilityLabel={t('adhkar.a11y.toggleTransliteration')}
                 />
                 <Chip
                   active={showTranslation}
                   icon="translate"
                   onPress={() => setShowTranslation((v) => !v)}
                   theme={theme}
-                  accessibilityLabel="Toggle translation"
+                  accessibilityLabel={t('adhkar.a11y.toggleTranslation')}
                 />
                 <Chip
                   icon="info-outline"
                   onPress={() => showReference(item.reference, item.benefit)}
                   theme={theme}
-                  accessibilityLabel="Show reference"
+                  accessibilityLabel={t('adhkar.a11y.showReference')}
                 />
               </View>
             </View>
@@ -254,7 +268,7 @@ export default function AdhkarCategoryScreen() {
                   variant="caption"
                   style={{ color: theme.colors.brand, fontWeight: '600' }}
                 >
-                  {t('adhkar.completed', { defaultValue: 'Completed' })}
+                  {t('adhkar.completed')}
                 </Text>
               </View>
             ) : (
@@ -263,7 +277,7 @@ export default function AdhkarCategoryScreen() {
                 color="textMuted"
                 style={{ textAlign: 'center', paddingTop: 8, opacity: 0.6 }}
               >
-                {t('adhkar.tapToCount', { defaultValue: 'Tap anywhere to count' })}
+                {t('adhkar.tapToCount')}
               </Text>
             )}
           </Box>
@@ -276,18 +290,38 @@ export default function AdhkarCategoryScreen() {
     <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
       <NavStack.Screen options={{ title: t(`adhkar.tabs.${key}`), headerShown: true }} />
 
-      <Animated.FlatList
-        ref={listRef as never}
+      {streak > 0 || completedToday ? (
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: 6,
+            paddingVertical: 6,
+            backgroundColor: theme.colors.brandSoft,
+          }}
+        >
+          <MaterialIcons
+            name={completedToday ? 'check-circle' : 'local-fire-department'}
+            size={15}
+            color={theme.colors.brand}
+          />
+          <Text variant="caption" style={{ color: theme.colors.brand, fontWeight: '700' }}>
+            {completedToday ? t('adhkar.completedToday') : t('adhkar.streak', { count: streak })}
+          </Text>
+        </View>
+      ) : null}
+
+      <FlatList
+        ref={listRef}
         data={entries}
         keyExtractor={(e: Entry) => e.id}
         renderItem={renderItem}
         horizontal
         pagingEnabled
         showsHorizontalScrollIndicator={false}
-        onScroll={scrollHandler}
-        scrollEventThrottle={16}
         onMomentumScrollEnd={onMomentumEnd}
-        getItemLayout={(_: unknown, i: number) => ({
+        getItemLayout={(_, i) => ({
           length: screenWidth,
           offset: screenWidth * i,
           index: i,
@@ -301,16 +335,12 @@ export default function AdhkarCategoryScreen() {
           borderTopWidth: 1,
           borderTopColor: theme.colors.border,
           backgroundColor: theme.colors.surface,
-          overflow: 'visible',
         }}
       >
-        <ProgressBar
-          progress={progress}
-          page={page}
-          total={entries.length}
-          onSeek={goTo}
-          theme={theme}
-        />
+        <ProgressBar page={page} total={entries.length} theme={theme} isRTL={isRTL} />
+
+        {audio.hasAudio ? <AudioScrubber audio={audio} theme={theme} isRTL={isRTL} /> : null}
+
         <View
           style={{
             flexDirection: 'row',
@@ -318,77 +348,65 @@ export default function AdhkarCategoryScreen() {
             justifyContent: 'space-between',
             paddingHorizontal: 16,
             paddingBottom: 12,
-            paddingTop: 4,
+            paddingTop: 8,
             gap: 12,
           }}
         >
-          <Pressable
-            onPress={() => goTo(page - 1)}
+          <NavButton
+            direction="prev"
+            isRTL={isRTL}
             disabled={page === 0}
-            accessibilityRole="button"
-            accessibilityLabel="Previous"
-            style={({ pressed }) => ({
-              width: 44,
-              height: 44,
-              alignItems: 'center',
-              justifyContent: 'center',
-              borderRadius: 22,
-              backgroundColor: theme.colors.brandSoft,
-              opacity: page === 0 ? 0.3 : pressed ? 0.7 : 1,
-            })}
-          >
-            <MaterialIcons name="chevron-left" size={26} color={theme.colors.brand} />
-          </Pressable>
+            onPress={() => goTo(page - 1)}
+            theme={theme}
+            label={t('adhkar.a11y.prev')}
+          />
 
-          <View style={{ alignItems: 'center', justifyContent: 'center' }}>
-            <Pressable
-              onPress={() => {
-                if (!audio.hasAudio || audio.loading) return;
-                Haptics.selectionAsync();
-                audio.toggle();
-              }}
-              disabled={!audio.hasAudio || audio.loading}
-              accessibilityRole="button"
-              accessibilityLabel={audio.playing ? 'Pause recitation' : 'Play recitation'}
-              style={({ pressed }) => ({
-                width: 56,
-                height: 56,
-                alignItems: 'center',
-                justifyContent: 'center',
-                borderRadius: 28,
-                backgroundColor: theme.colors.brand,
-                opacity: !audio.hasAudio ? 0.4 : pressed ? 0.7 : 1,
-              })}
-            >
-              {audio.loading ? (
-                <ActivityIndicator size="small" color={theme.colors.textOnBrand} />
-              ) : (
-                <MaterialIcons
-                  name={audio.playing ? 'pause' : 'play-arrow'}
-                  size={30}
-                  color={theme.colors.textOnBrand}
-                />
-              )}
-            </Pressable>
+          <View style={{ alignItems: 'center', justifyContent: 'center', minWidth: 56 }}>
+            {audio.hasAudio ? (
+              <Pressable
+                onPress={() => {
+                  if (audio.loading) return;
+                  Haptics.selectionAsync();
+                  audio.toggle();
+                }}
+                disabled={audio.loading}
+                accessibilityRole="button"
+                accessibilityLabel={audio.playing ? t('adhkar.a11y.pause') : t('adhkar.a11y.play')}
+                style={({ pressed }) => ({
+                  width: 56,
+                  height: 56,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  borderRadius: 28,
+                  backgroundColor: theme.colors.brand,
+                  opacity: pressed ? 0.7 : 1,
+                })}
+              >
+                {audio.loading ? (
+                  <ActivityIndicator size="small" color={theme.colors.textOnBrand} />
+                ) : (
+                  <MaterialIcons
+                    name={audio.playing ? 'pause' : 'play-arrow'}
+                    size={30}
+                    color={theme.colors.textOnBrand}
+                  />
+                )}
+              </Pressable>
+            ) : (
+              <Text variant="caption" color="textMuted" style={{ fontWeight: '700' }}>
+                {page + 1} / {entries.length}
+              </Text>
+            )}
           </View>
 
-          <Pressable
-            onPress={() => goTo(page + 1)}
+          <NavButton
+            direction="next"
+            isRTL={isRTL}
             disabled={page >= entries.length - 1}
-            accessibilityRole="button"
-            accessibilityLabel="Next"
-            style={({ pressed }) => ({
-              width: 44,
-              height: 44,
-              alignItems: 'center',
-              justifyContent: 'center',
-              borderRadius: 22,
-              backgroundColor: theme.colors.brandSoft,
-              opacity: page >= entries.length - 1 ? 0.3 : pressed ? 0.7 : 1,
-            })}
-          >
-            <MaterialIcons name="chevron-right" size={26} color={theme.colors.brand} />
-          </Pressable>
+            onPress={() => goTo(page + 1)}
+            theme={theme}
+            label={t('adhkar.a11y.next')}
+          />
         </View>
       </View>
 
@@ -402,7 +420,7 @@ export default function AdhkarCategoryScreen() {
           onPress={() => setReferenceModal(null)}
           style={{
             flex: 1,
-            backgroundColor: 'rgba(0,0,0,0.4)',
+            backgroundColor: theme.colors.overlay,
             justifyContent: 'center',
             alignItems: 'center',
             paddingHorizontal: 32,
@@ -436,7 +454,7 @@ export default function AdhkarCategoryScreen() {
                 onPress={() => setReferenceModal(null)}
                 hitSlop={8}
                 accessibilityRole="button"
-                accessibilityLabel={t('common:close', { defaultValue: 'Close' })}
+                accessibilityLabel={t('adhkar.a11y.close')}
               >
                 <MaterialIcons name="close" size={18} color={theme.colors.textMuted} />
               </Pressable>
@@ -455,7 +473,7 @@ export default function AdhkarCategoryScreen() {
                   }}
                 />
                 <Text variant="caption" color="textMuted" style={{ fontWeight: '600' }}>
-                  {t('adhkar.virtue', { defaultValue: 'Virtue' })}
+                  {t('adhkar.benefit')}
                 </Text>
                 <Text variant="body" style={{ lineHeight: 21 }}>
                   {referenceModal.benefit}
@@ -469,131 +487,148 @@ export default function AdhkarCategoryScreen() {
   );
 }
 
-interface ProgressBarProps {
-  progress: SharedValue<number>;
-  page: number;
-  total: number;
-  onSeek: (i: number) => void;
-  theme: ReturnType<typeof useUnistyles>['theme'];
+type Theme = ReturnType<typeof useUnistyles>['theme'];
+
+interface NavButtonProps {
+  direction: 'prev' | 'next';
+  isRTL: boolean;
+  disabled: boolean;
+  onPress: () => void;
+  theme: Theme;
+  label: string;
 }
 
-function ProgressBar({ progress, page, total, onSeek, theme }: ProgressBarProps) {
-  const [width, setWidth] = useState(0);
-  const [thumbWidth, setThumbWidth] = useState(38);
-  const widthRef = useRef(0);
+function NavButton({ direction, isRTL, disabled, onPress, theme, label }: NavButtonProps) {
+  // In RTL "previous" visually points right and "next" points left.
+  const pointsLeft = direction === 'prev' ? !isRTL : isRTL;
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={disabled}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      style={({ pressed }) => ({
+        width: 44,
+        height: 44,
+        alignItems: 'center',
+        justifyContent: 'center',
+        borderRadius: 22,
+        backgroundColor: theme.colors.brandSoft,
+        opacity: disabled ? 0.3 : pressed ? 0.7 : 1,
+      })}
+    >
+      <MaterialIcons
+        name={pointsLeft ? 'chevron-left' : 'chevron-right'}
+        size={26}
+        color={theme.colors.brand}
+      />
+    </Pressable>
+  );
+}
 
-  const seekFromX = (x: number) => {
-    const w = widthRef.current;
-    if (w <= 0 || total <= 1) return;
-    const clamped = Math.max(0, Math.min(w, x));
-    const ratio = clamped / w;
-    const i = Math.round(ratio * (total - 1));
-    onSeek(i);
-  };
+interface ProgressBarProps {
+  page: number;
+  total: number;
+  theme: Theme;
+  isRTL: boolean;
+}
 
-  const panResponder = useRef(
-    PanResponder.create({
-      onStartShouldSetPanResponder: () => true,
-      onMoveShouldSetPanResponder: () => true,
-      onPanResponderGrant: (e: GestureResponderEvent) =>
-        seekFromX(e.nativeEvent.locationX),
-      onPanResponderMove: (e: GestureResponderEvent) =>
-        seekFromX(e.nativeEvent.locationX),
-    }),
-  ).current;
-
-  const onLayout = (e: LayoutChangeEvent) => {
-    const w = e.nativeEvent.layout.width;
-    widthRef.current = w;
-    setWidth(w);
-  };
-
-  const containerHeight = 32;
-  const trackTop = -2;
-  const trackHeight = 4;
-  const thumbHeight = 26;
-  const sidePad = thumbWidth / 2 + 2;
+function ProgressBar({ page, total, theme, isRTL }: ProgressBarProps) {
   const denom = Math.max(1, total - 1);
-  const label = `${page + 1}`;
+  const pct = useSharedValue(0);
 
-  const fillStyle = useAnimatedStyle(() => {
-    const r = Math.max(0, Math.min(denom, progress.value)) / denom;
-    return { width: r * width + sidePad };
-  }, [width, sidePad, denom]);
+  useEffect(() => {
+    pct.value = withTiming(Math.max(0, Math.min(1, page / denom)), { duration: 250 });
+  }, [page, denom, pct]);
 
-  const thumbStyle = useAnimatedStyle(() => {
-    const r = Math.max(0, Math.min(denom, progress.value)) / denom;
-    const raw = r * width + sidePad - thumbWidth / 2;
-    const left = Math.max(0, Math.min(width - thumbWidth, raw));
-    return { transform: [{ translateX: left }] };
-  }, [width, sidePad, thumbWidth, denom]);
+  const fillStyle = useAnimatedStyle(() => ({ width: `${pct.value * 100}%` }));
 
   return (
     <View
-      onLayout={onLayout}
-      {...panResponder.panHandlers}
       style={{
-        height: containerHeight,
-        paddingHorizontal: sidePad,
-        overflow: 'visible',
+        height: 4,
+        backgroundColor: theme.colors.brandSoft,
+        flexDirection: isRTL ? 'row-reverse' : 'row',
       }}
-      accessibilityRole="adjustable"
-      accessibilityLabel={`Dua ${page + 1} of ${total}`}
+      accessibilityRole="progressbar"
     >
+      <Animated.View style={[{ height: '100%', backgroundColor: theme.colors.brand }, fillStyle]} />
+    </View>
+  );
+}
+
+interface AudioScrubberProps {
+  audio: ReturnType<typeof useAdhkarAudio>;
+  theme: Theme;
+  isRTL: boolean;
+}
+
+function fmt(sec: number): string {
+  let v = sec;
+  if (!Number.isFinite(v) || v < 0) v = 0;
+  const m = Math.floor(v / 60);
+  const s = Math.floor(v % 60);
+  return `${m}:${String(s).padStart(2, '0')}`;
+}
+
+function AudioScrubber({ audio, theme, isRTL }: AudioScrubberProps) {
+  const [width, setWidth] = useState(0);
+  const { duration, position } = audio;
+  const ratio = duration > 0 ? Math.max(0, Math.min(1, position / duration)) : 0;
+
+  const onLayout = (e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width);
+
+  const seekFromX = (x: number) => {
+    if (width <= 0 || duration <= 0) return;
+    let r = Math.max(0, Math.min(1, x / width));
+    if (isRTL) r = 1 - r;
+    audio.seekTo(r * duration);
+  };
+
+  if (duration <= 0) return null;
+
+  return (
+    <View
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 8,
+        paddingHorizontal: 16,
+        paddingTop: 4,
+      }}
+    >
+      <Text variant="caption" color="textMuted" style={{ fontVariant: ['tabular-nums'] }}>
+        {fmt(position)}
+      </Text>
       <View
-        style={{
-          position: 'absolute',
-          left: 0,
-          right: 0,
-          top: trackTop,
-          height: trackHeight,
-          backgroundColor: theme.colors.brandSoft,
-          overflow: 'hidden',
-        }}
+        onLayout={onLayout}
+        onStartShouldSetResponder={() => true}
+        onResponderGrant={(e: GestureResponderEvent) => seekFromX(e.nativeEvent.locationX)}
+        onResponderMove={(e: GestureResponderEvent) => seekFromX(e.nativeEvent.locationX)}
+        style={{ flex: 1, height: 18, justifyContent: 'center' }}
+        accessibilityRole="adjustable"
       >
-        <Animated.View
-          style={[
-            {
-              height: '100%',
-              backgroundColor: theme.colors.brand,
-            },
-            fillStyle,
-          ]}
-        />
-      </View>
-      <Animated.View
-        pointerEvents="none"
-        onLayout={(e) => setThumbWidth(e.nativeEvent.layout.width)}
-        style={[
-          {
-            position: 'absolute',
-            left: 0,
-            top: trackTop + trackHeight / 2 - thumbHeight / 2,
-            minWidth: 38,
-            height: thumbHeight,
-            paddingHorizontal: 10,
-            borderRadius: thumbHeight / 2,
-            backgroundColor: theme.colors.brand,
-            borderWidth: 2,
-            borderColor: theme.colors.surface,
-            alignItems: 'center',
-            justifyContent: 'center',
-          },
-          thumbStyle,
-        ]}
-      >
-        <Text
-          variant="caption"
+        <View
           style={{
-            color: theme.colors.textOnBrand,
-            fontWeight: '700',
-            fontSize: 13,
-            lineHeight: 16,
+            height: 3,
+            borderRadius: 2,
+            backgroundColor: theme.colors.brandSoft,
+            flexDirection: isRTL ? 'row-reverse' : 'row',
           }}
         >
-          {label}
-        </Text>
-      </Animated.View>
+          <View
+            style={{
+              width: `${ratio * 100}%`,
+              height: '100%',
+              borderRadius: 2,
+              backgroundColor: theme.colors.brand,
+            }}
+          />
+        </View>
+      </View>
+      <Text variant="caption" color="textMuted" style={{ fontVariant: ['tabular-nums'] }}>
+        {fmt(duration)}
+      </Text>
     </View>
   );
 }
@@ -603,7 +638,7 @@ interface ChipProps {
   label?: string;
   icon?: React.ComponentProps<typeof MaterialIcons>['name'];
   onPress: () => void;
-  theme: ReturnType<typeof useUnistyles>['theme'];
+  theme: Theme;
   accessibilityLabel?: string;
 }
 
