@@ -6,7 +6,7 @@ import { useUnistyles } from 'react-native-unistyles';
 
 import { Button, Card, Stack, Text } from '@tarjiha/ui';
 
-import { type MyInvite, acceptTeamInvite, listMyTeamInvites } from '@/lib/permissions';
+import { type MyInvite, acceptTeamInvite, declineTeamInvite, listMyTeamInvites } from '@/lib/permissions';
 
 export default function InvitesScreen() {
   const { t } = useTranslation('mosque');
@@ -51,6 +51,27 @@ export default function InvitesScreen() {
     }
   };
 
+  const handleDecline = (invite: MyInvite) => {
+    Alert.alert(t('team.declineConfirmTitle'), t('team.declineConfirmBody'), [
+      { text: t('team.cancel'), style: 'cancel' },
+      {
+        text: t('team.decline'),
+        style: 'destructive',
+        onPress: async () => {
+          setBusy(invite.id);
+          try {
+            await declineTeamInvite(invite.id);
+            await refresh();
+          } catch (e) {
+            Alert.alert(String((e as Error)?.message ?? e));
+          } finally {
+            setBusy(null);
+          }
+        },
+      },
+    ]);
+  };
+
   return (
     <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
       <NavStack.Screen options={{ title: t('team.myInvites'), headerShown: true }} />
@@ -69,6 +90,12 @@ export default function InvitesScreen() {
                   <Button
                     label={busy === inv.id ? t('team.sending') : t('team.accept')}
                     onPress={() => handleAccept(inv)}
+                    disabled={busy === inv.id}
+                  />
+                  <Button
+                    variant="secondary"
+                    label={t('team.decline')}
+                    onPress={() => handleDecline(inv)}
                     disabled={busy === inv.id}
                   />
                 </Stack>

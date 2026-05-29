@@ -107,6 +107,11 @@ export async function acceptTeamInvite(inviteId: string): Promise<void> {
   if (error) throw error;
 }
 
+export async function declineTeamInvite(inviteId: string): Promise<void> {
+  const { error } = await supabase.rpc('decline_team_invite', { p_invite: inviteId });
+  if (error) throw error;
+}
+
 export async function updateTeamRole(
   mosqueId: string,
   userId: string,

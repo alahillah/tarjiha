@@ -368,7 +368,10 @@
       "moderator": "ماڈریٹر",
       "muezzin": "مؤذن",
       "content_editor": "مواد مدیر"
-    }
+    },
+    "cancel": "منسوخ کریں",
+    "declineConfirmTitle": "دعوت مسترد کریں؟",
+    "declineConfirmBody": "آپ کو بعد میں دوبارہ مدعو کیا جا سکتا ہے۔"
   },
   "admin": {
     "title": "ایڈمن ڈیش بورڈ",

@@ -368,7 +368,10 @@
       "moderator": "Moderator",
       "muezzin": "Muezzin",
       "content_editor": "Content editor"
-    }
+    },
+    "cancel": "Cancel",
+    "declineConfirmTitle": "Decline invite?",
+    "declineConfirmBody": "You can be invited again later."
   },
   "admin": {
     "title": "Admin dashboard",

@@ -1262,6 +1262,7 @@ export type Database = {
         Returns: undefined
       }
       revoke_team_invite: { Args: { p_invite: string }; Returns: undefined }
+      decline_team_invite: { Args: { p_invite: string }; Returns: undefined }
       role_permissions: {
         Args: { p_role: Database["public"]["Enums"]["mosque_role"] }
         Returns: string[]

@@ -53,7 +53,7 @@ export default function BrandingScreen() {
     return () => { cancelled = true; };
   }, [refresh]);
 
-  const canEdit = can(perms, 'mosque.edit');
+  const canEdit = can(perms, 'branding.edit');
 
   const pickAndUpload = async (kind: BrandingKind) => {
     if (!userId || !mosqueId) return;

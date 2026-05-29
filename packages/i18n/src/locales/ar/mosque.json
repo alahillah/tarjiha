@@ -368,7 +368,10 @@
       "moderator": "مشرف",
       "muezzin": "مؤذّن",
       "content_editor": "محرّر المحتوى"
-    }
+    },
+    "cancel": "إلغاء",
+    "declineConfirmTitle": "رفض الدعوة؟",
+    "declineConfirmBody": "يمكن دعوتك مرة أخرى لاحقًا."
   },
   "admin": {
     "title": "لوحة الإدارة",
