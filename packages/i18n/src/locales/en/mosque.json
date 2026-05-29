@@ -56,6 +56,7 @@
     "descriptionUr": "Description (Urdu)",
     "descriptionPlaceholder": "Optional",
     "address": "Address",
+    "addressPlaceholder": "Street, area…",
     "city": "City",
     "countryCode": "Country (ISO code, e.g. GB, SA, US)",
     "timezone": "Timezone",

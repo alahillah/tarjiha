@@ -56,6 +56,7 @@
     "descriptionUr": "تفصیل (اردو)",
     "descriptionPlaceholder": "اختیاری",
     "address": "پتہ",
+    "addressPlaceholder": "گلی، علاقہ…",
     "city": "شہر",
     "countryCode": "ملک (ISO کوڈ، مثلاً PK, SA, GB)",
     "timezone": "ٹائم زون",

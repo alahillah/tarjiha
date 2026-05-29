@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import * as Localization from 'expo-localization';
 import { router } from 'expo-router';
@@ -14,8 +14,6 @@ export default function DetailsStep() {
   const { t: tOnb } = useTranslation('onboarding');
   const { theme } = useUnistyles();
   const { draft, patch } = useAddMosque();
-
-  const [submitting, setSubmitting] = useState(false);
 
   // Auto-fill timezone on first visit.
   useEffect(() => {
@@ -33,9 +31,7 @@ export default function DetailsStep() {
       Alert.alert(t('add.validation.timezoneRequired'));
       return;
     }
-    setSubmitting(true);
     router.push('/add-mosque/photos');
-    setSubmitting(false);
   };
 
   const inputStyle = [
@@ -88,11 +84,45 @@ export default function DetailsStep() {
         </Stack>
 
         <Stack gap="sm">
+          <Text variant="label">{t('add.descriptionEn')}</Text>
+          <TextInput
+            value={draft.descriptionEn}
+            onChangeText={(v) => patch({ descriptionEn: v })}
+            placeholder={t('add.descriptionPlaceholder')}
+            placeholderTextColor={placeholderColor}
+            multiline
+            style={[inputStyle, { minHeight: 88, textAlignVertical: 'top' }]}
+          />
+        </Stack>
+        <Stack gap="sm">
+          <Text variant="label">{t('add.descriptionAr')}</Text>
+          <TextInput
+            value={draft.descriptionAr}
+            onChangeText={(v) => patch({ descriptionAr: v })}
+            placeholder={t('add.descriptionPlaceholder')}
+            placeholderTextColor={placeholderColor}
+            multiline
+            style={[inputStyle, { minHeight: 88, textAlignVertical: 'top' }]}
+          />
+        </Stack>
+        <Stack gap="sm">
+          <Text variant="label">{t('add.descriptionUr')}</Text>
+          <TextInput
+            value={draft.descriptionUr}
+            onChangeText={(v) => patch({ descriptionUr: v })}
+            placeholder={t('add.descriptionPlaceholder')}
+            placeholderTextColor={placeholderColor}
+            multiline
+            style={[inputStyle, { minHeight: 88, textAlignVertical: 'top' }]}
+          />
+        </Stack>
+
+        <Stack gap="sm">
           <Text variant="label">{t('add.address')}</Text>
           <TextInput
             value={draft.address}
             onChangeText={(v) => patch({ address: v })}
-            placeholder={t('add.descriptionPlaceholder')}
+            placeholder={t('add.addressPlaceholder')}
             placeholderTextColor={placeholderColor}
             style={inputStyle}
           />
@@ -223,7 +253,6 @@ export default function DetailsStep() {
         <Button
           label={t('add.next')}
           onPress={handleNext}
-          loading={submitting}
           fullWidth
           size="lg"
         />

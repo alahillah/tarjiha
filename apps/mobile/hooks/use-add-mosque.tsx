@@ -1,4 +1,13 @@
-import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { Database } from '@tarjiha/supabase';
 import type { LocalPhoto } from '@/lib/mosques';
 
@@ -58,13 +67,48 @@ type Ctx = {
 
 const AddMosqueContext = createContext<Ctx | null>(null);
 
+const DRAFT_STORAGE_KEY = '@tarjiha/add-mosque-draft';
+
 export function AddMosqueProvider({ children }: { children: ReactNode }) {
   const [draft, setDraft] = useState<AddMosqueDraft>(EMPTY_DRAFT);
+  const hydrated = useRef(false);
+
+  // Hydrate any in-progress draft so the multi-step form survives navigation,
+  // backgrounding or an app restart instead of living only in memory.
+  useEffect(() => {
+    let active = true;
+    AsyncStorage.getItem(DRAFT_STORAGE_KEY)
+      .then((raw) => {
+        if (active && raw) {
+          try {
+            setDraft({ ...EMPTY_DRAFT, ...(JSON.parse(raw) as Partial<AddMosqueDraft>) });
+          } catch {
+            // ignore corrupt draft
+          }
+        }
+      })
+      .finally(() => {
+        hydrated.current = true;
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // Persist on every change once hydration has completed.
+  useEffect(() => {
+    if (!hydrated.current) return;
+    AsyncStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(draft)).catch(() => {});
+  }, [draft]);
+
   const value = useMemo<Ctx>(
     () => ({
       draft,
       patch: (p) => setDraft((prev) => ({ ...prev, ...p })),
-      reset: () => setDraft(EMPTY_DRAFT),
+      reset: () => {
+        setDraft(EMPTY_DRAFT);
+        AsyncStorage.removeItem(DRAFT_STORAGE_KEY).catch(() => {});
+      },
     }),
     [draft]
   );
