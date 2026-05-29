@@ -305,12 +305,14 @@
     "methodDocumentHelp": "Upload a registration document, lease, or letterhead. Reviewed manually.",
     "code": "Code",
     "codePlaceholder": "8-character code",
+    "codeTooShort": "Enter the full code from the mosque (at least 6 characters).",
     "phone": "Phone number",
     "phonePlaceholder": "+1 555 123 4567",
     "notes": "Notes for the reviewer",
     "notesPlaceholder": "Anything that helps us verify",
     "evidence": "Document",
     "pickDocument": "Choose document",
+    "evidenceRequired": "Please attach a verification document first.",
     "documentSelected": "Document selected",
     "submit": "Submit claim",
     "submitting": "Submitting…",
@@ -326,7 +328,10 @@
       "copyHint": "Save this code — it will not be shown again.",
       "create": "Save code",
       "ttl": "Valid days",
-      "done": "Done"
+      "done": "Done",
+      "notAllowed": "You don't have permission to generate a code for this mosque.",
+      "copy": "Copy code",
+      "copied": "Code copied"
     }
   },
   "team": {

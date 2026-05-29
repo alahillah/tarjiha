@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, ScrollView, TextInput, View } from 'react-native';
+import * as Clipboard from 'expo-clipboard';
 import { Stack as NavStack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useUnistyles } from 'react-native-unistyles';
@@ -58,6 +59,12 @@ export default function ClaimCodeScreen() {
     }
   };
 
+  const handleCopy = async () => {
+    if (!code) return;
+    await Clipboard.setStringAsync(code);
+    Alert.alert(t('claim.generateCode.copied'));
+  };
+
   return (
     <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
       <NavStack.Screen options={{ title: t('claim.generateCode.title'), headerShown: true }} />
@@ -65,7 +72,9 @@ export default function ClaimCodeScreen() {
         {loading ? (
           <ActivityIndicator color={theme.colors.brand} />
         ) : !allowed ? (
-          <Text variant="bodyMuted">—</Text>
+          <Card>
+            <Text variant="bodyMuted">{t('claim.generateCode.notAllowed')}</Text>
+          </Card>
         ) : (
           <Stack gap="md">
             <Text variant="bodyMuted">{t('claim.generateCode.intro')}</Text>
@@ -102,6 +111,10 @@ export default function ClaimCodeScreen() {
                     {code}
                   </Text>
                   <Text variant="bodyMuted">{t('claim.generateCode.copyHint')}</Text>
+                  <Button
+                    label={t('claim.generateCode.copy')}
+                    onPress={handleCopy}
+                  />
                   <Button
                     label={t('claim.generateCode.done')}
                     variant="secondary"

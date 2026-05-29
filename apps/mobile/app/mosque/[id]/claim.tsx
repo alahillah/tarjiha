@@ -72,12 +72,17 @@ export default function ClaimScreen() {
 
   const handleSubmit = async () => {
     if (!id || !userId) return;
+    if (method === 'on_site_code' && code.trim().length < 6) {
+      Alert.alert(t('claim.codeTooShort'));
+      return;
+    }
+    if (method === 'document' && !evidence) {
+      Alert.alert(t('claim.evidenceRequired'));
+      return;
+    }
     setSubmitting(true);
     try {
       if (method === 'on_site_code') {
-        if (code.trim().length < 6) {
-          throw new Error(t('claim.codePlaceholder'));
-        }
         await submitClaimWithCode(id, code);
         Alert.alert(t('claim.successInstant'));
         router.back();
@@ -85,10 +90,7 @@ export default function ClaimScreen() {
       }
 
       let evidenceUrl: string | null = null;
-      if (method === 'document') {
-        if (!evidence) {
-          throw new Error(t('claim.pickDocument'));
-        }
+      if (method === 'document' && evidence) {
         const ext = (evidence.fileName?.split('.').pop() ?? 'jpg').toLowerCase();
         const mime = evidence.mimeType ?? 'image/jpeg';
         const body =
