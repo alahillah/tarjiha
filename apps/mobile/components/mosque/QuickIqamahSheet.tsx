@@ -111,7 +111,7 @@ export function QuickIqamahSheet({ mosqueId, prayer, rules, onClose, onSaved }: 
       >
         <Pressable
           onPress={onClose}
-          style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', justifyContent: 'flex-end' }}
+          style={{ flex: 1, backgroundColor: theme.colors.overlay, justifyContent: 'flex-end' }}
         >
           <Pressable
             onPress={(e) => e.stopPropagation()}

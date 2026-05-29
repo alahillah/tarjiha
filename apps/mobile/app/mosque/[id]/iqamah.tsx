@@ -153,7 +153,7 @@ export default function ManageIqamahScreen() {
     if (!d || !id) return;
     if (d.mode === 'offset') {
       const n = Number(d.offsetMinutes);
-      if (!Number.isInteger(n)) {
+      if (!Number.isInteger(n) || n < 0 || n > 120) {
         Alert.alert(t('iqamah.manage.invalidOffset'));
         return;
       }

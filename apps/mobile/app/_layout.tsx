@@ -207,7 +207,6 @@ function ThemedRoot() {
           <Stack.Screen name="mosque/[id]/iqamah" options={{ headerShown: true, title: 'Manage Iqamah' }} />
           <Stack.Screen name="mosque/[id]/overrides" options={{ headerShown: true, title: 'Special day overrides' }} />
           <Stack.Screen name="mosque/flag" options={{ headerShown: true, presentation: 'modal', title: 'Report mosque' }} />
-          <Stack.Screen name="modal" options={{ presentation: 'modal', title: 'Modal' }} />
         </Stack>
       </AuthGate>
       <StatusBar style="auto" />

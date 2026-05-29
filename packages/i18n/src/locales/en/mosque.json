@@ -249,7 +249,7 @@
       },
       "newRule": "New rule",
       "notAdmin": "Only mosque admins can edit Iqamah rules.",
-      "invalidOffset": "Offset must be a whole number of minutes.",
+      "invalidOffset": "Offset must be a whole number between 0 and 120 minutes.",
       "invalidTime": "Time must be HH:MM (24-hour).",
       "noRulesYet": "No rules yet — tap Add rule to create one.",
       "verifyRequiredTitle": "Verify this mosque to set Iqamah",

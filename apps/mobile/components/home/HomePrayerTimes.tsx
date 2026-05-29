@@ -217,7 +217,7 @@ export function HomePrayerTimes() {
           onPress={() => setPickerOpen(false)}
           style={{
             flex: 1,
-            backgroundColor: 'rgba(0,0,0,0.4)',
+            backgroundColor: theme.colors.overlay,
             justifyContent: 'flex-end',
           }}
         >

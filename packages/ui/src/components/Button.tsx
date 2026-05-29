@@ -6,7 +6,7 @@ import {
   View,
   type PressableProps,
 } from 'react-native';
-import { StyleSheet } from 'react-native-unistyles';
+import { StyleSheet, useUnistyles } from 'react-native-unistyles';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
 export type ButtonSize = 'sm' | 'md' | 'lg';
@@ -36,6 +36,7 @@ export const Button = forwardRef<View, ButtonProps>(function Button(
   ref,
 ) {
   const isDisabled = disabled || loading;
+  const { theme } = useUnistyles();
   styles.useVariants({ variant, size, disabled: isDisabled, fullWidth });
 
   return (
@@ -48,7 +49,7 @@ export const Button = forwardRef<View, ButtonProps>(function Button(
       {...rest}
     >
       {loading ? (
-        <ActivityIndicator size="small" color={resolveSpinnerColor(variant)} />
+        <ActivityIndicator size="small" color={resolveSpinnerColor(variant, theme)} />
       ) : (
         <>
           {leftIcon}
@@ -60,13 +61,18 @@ export const Button = forwardRef<View, ButtonProps>(function Button(
   );
 });
 
-const resolveSpinnerColor = (variant: ButtonVariant): string => {
+const resolveSpinnerColor = (
+  variant: ButtonVariant,
+  theme: { colors: { textOnBrand: string; brand: string; text: string } },
+): string => {
   switch (variant) {
     case 'primary':
     case 'danger':
-      return '#ffffff';
+      return theme.colors.textOnBrand;
+    case 'secondary':
+      return theme.colors.text;
     default:
-      return '#0f7d5e';
+      return theme.colors.brand;
   }
 };
 

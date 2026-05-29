@@ -15,7 +15,12 @@ const PRAYERS: PrayerKey[] = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha', 'jumuah
 
 const readProfilePrefs = (raw: unknown): NotifPrefs => {
   if (!raw || typeof raw !== 'object') return DEFAULT_NOTIF_PREFS;
-  return { ...DEFAULT_NOTIF_PREFS, ...(raw as Partial<NotifPrefs>) };
+  const partial = raw as Partial<NotifPrefs>;
+  return {
+    ...DEFAULT_NOTIF_PREFS,
+    ...partial,
+    perPrayer: { ...DEFAULT_NOTIF_PREFS.perPrayer, ...(partial.perPrayer ?? {}) },
+  };
 };
 
 export default function NotifsStep() {

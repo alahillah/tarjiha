@@ -24,8 +24,11 @@ export type IqamahRule = {
   createdAt: string;        // ISO
 };
 
-// JS Date#getDay returns 0 for Sunday, matching our mask convention.
-const dayBit = (d: Date): number => 1 << d.getDay();
+// The date key is a UTC-midnight instant representing a mosque-local calendar
+// day, so we must read its weekday in UTC too (getUTCDay), otherwise machines in
+// a negative-offset timezone resolve the previous day → off-by-one weekday.
+// getUTCDay returns 0 for Sunday, matching our mask convention.
+const dayBit = (d: Date): number => 1 << d.getUTCDay();
 
 // Parse "YYYY-MM-DD" into a UTC midnight for ordering.
 const parseIsoDate = (s: string): number => {
