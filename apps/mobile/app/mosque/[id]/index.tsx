@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Image, ScrollView, View } from 'react-native';
+import { ActivityIndicator, Image, Linking, ScrollView, View } from 'react-native';
 import { Link, Stack as NavStack, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useUnistyles } from 'react-native-unistyles';
@@ -143,13 +143,39 @@ export default function MosqueDetailScreen() {
               </Stack>
             </Card>
             {mosque.website_url ? (
-              <Text variant="bodyMuted">{mosque.website_url}</Text>
+              <Text
+                variant="bodyMuted"
+                accessibilityRole="link"
+                style={{ color: theme.colors.brand }}
+                onPress={() => {
+                  const url = /^https?:\/\//i.test(mosque.website_url!)
+                    ? mosque.website_url!
+                    : `https://${mosque.website_url}`;
+                  void Linking.openURL(url);
+                }}
+              >
+                {mosque.website_url}
+              </Text>
             ) : null}
             {mosque.contact_email ? (
-              <Text variant="bodyMuted">{mosque.contact_email}</Text>
+              <Text
+                variant="bodyMuted"
+                accessibilityRole="link"
+                style={{ color: theme.colors.brand }}
+                onPress={() => void Linking.openURL(`mailto:${mosque.contact_email}`)}
+              >
+                {mosque.contact_email}
+              </Text>
             ) : null}
             {mosque.contact_phone ? (
-              <Text variant="bodyMuted">{mosque.contact_phone}</Text>
+              <Text
+                variant="bodyMuted"
+                accessibilityRole="link"
+                style={{ color: theme.colors.brand }}
+                onPress={() => void Linking.openURL(`tel:${mosque.contact_phone}`)}
+              >
+                {mosque.contact_phone}
+              </Text>
             ) : null}
             {mosque.lat != null && mosque.lng != null && mosque.timezone ? (
               <PrayerTimesCard
