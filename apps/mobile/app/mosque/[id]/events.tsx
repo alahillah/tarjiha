@@ -32,6 +32,10 @@ type EditorState = {
   location: string;
   rsvpRequired: boolean;
   capacity: string;
+  // Full multilingual objects as loaded, so editing one language preserves the
+  // others instead of wholesale-replacing the jsonb (data-loss fix).
+  titleI18n: Record<string, string>;
+  descriptionI18n: Record<string, string>;
 };
 
 const EMPTY: EditorState = {
@@ -42,6 +46,8 @@ const EMPTY: EditorState = {
   location: '',
   rsvpRequired: false,
   capacity: '',
+  titleI18n: {},
+  descriptionI18n: {},
 };
 
 export default function EventsScreen() {
@@ -99,6 +105,8 @@ export default function EventsScreen() {
       location: e.location ?? '',
       rsvpRequired: e.rsvp_required,
       capacity: e.capacity != null ? String(e.capacity) : '',
+      titleI18n: (e.title as Record<string, string>) ?? {},
+      descriptionI18n: (e.description as Record<string, string>) ?? {},
     });
 
   const handleSave = async () => {
@@ -111,8 +119,11 @@ export default function EventsScreen() {
     try {
       const startIso = new Date(editor.startAt).toISOString();
       const endIso = editor.endAt ? new Date(editor.endAt).toISOString() : null;
-      const titleJson = { [lang]: editor.title.trim() };
-      const descJson = editor.description.trim() ? { [lang]: editor.description.trim() } : {};
+      const titleJson = { ...editor.titleI18n, [lang]: editor.title.trim() };
+      const descText = editor.description.trim();
+      const descJson: Record<string, string> = { ...editor.descriptionI18n };
+      if (descText) descJson[lang] = descText;
+      else delete descJson[lang];
       const cap = editor.capacity ? Math.max(1, parseInt(editor.capacity, 10)) : null;
       if (editor.id) {
         await updateEvent({

@@ -31,6 +31,10 @@ type Editor = {
   audience: NotifAudience;
   pinned: boolean;
   push: boolean;
+  // Full multilingual objects as loaded, so editing one language preserves the
+  // others instead of wholesale-replacing the jsonb (data-loss fix).
+  titleI18n: Record<string, string>;
+  bodyI18n: Record<string, string>;
 };
 
 const EMPTY: Editor = {
@@ -40,6 +44,8 @@ const EMPTY: Editor = {
   audience: 'all_members',
   pinned: false,
   push: true,
+  titleI18n: {},
+  bodyI18n: {},
 };
 
 const AUDIENCES: NotifAudience[] = ['all_members', 'admins'];
@@ -105,6 +111,8 @@ export default function AnnouncementsScreen() {
       audience: a.audience,
       pinned: a.pinned,
       push: false,
+      titleI18n: (a.title as Record<string, string>) ?? {},
+      bodyI18n: (a.body as Record<string, string>) ?? {},
     });
 
   const handleSave = async () => {
@@ -115,8 +123,11 @@ export default function AnnouncementsScreen() {
     }
     setBusy(true);
     try {
-      const title = { [lang]: editor.title.trim() };
-      const body = editor.body.trim() ? { [lang]: editor.body.trim() } : {};
+      const title = { ...editor.titleI18n, [lang]: editor.title.trim() };
+      const bodyText = editor.body.trim();
+      const body: Record<string, string> = { ...editor.bodyI18n };
+      if (bodyText) body[lang] = bodyText;
+      else delete body[lang];
       const expiresAt = editor.expiresAt ? new Date(editor.expiresAt).toISOString() : null;
       if (editor.id) {
         await updateAnnouncement({
