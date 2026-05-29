@@ -129,12 +129,13 @@ async function pushExpoChunks(messages: ExpoMessage[]): Promise<ExpoTicket[]> {
 async function processRow(
   supabase: ReturnType<typeof createClient>,
   row: QueueRow,
-): Promise<{ status: 'sent' | 'partial' | 'failed'; lastError: string | null }> {
+): Promise<{ status: 'sent' | 'partial' | 'failed' | 'skipped'; lastError: string | null }> {
   const userIds = await resolveUserIds(supabase, row);
   const devices = await loadDevices(supabase, userIds);
 
   if (devices.length === 0) {
-    return { status: 'sent', lastError: null };
+    // No recipients — not a real send; don't inflate delivery metrics.
+    return { status: 'skipped', lastError: null };
   }
 
   const messages: ExpoMessage[] = devices.map((d) => {
