@@ -80,7 +80,11 @@
     },
     "errors": {
       "location": "تعذّر تحديد موقعك.",
-      "notSignedIn": "يجب تسجيل الدخول لإرسال مسجد."
+      "notSignedIn": "يجب تسجيل الدخول لإرسال مسجد.",
+      "photosPermissionTitle": "يلزم الوصول إلى الصور",
+      "photosPermission": "اسمح بالوصول إلى مكتبة الصور لإضافة صور المسجد.",
+      "photosPermissionSettings": "الوصول إلى الصور معطّل. فعّله من الإعدادات لإضافة الصور.",
+      "photosFull": "يمكنك إضافة حتى {{max}} صور."
     }
   },
   "nearby": {

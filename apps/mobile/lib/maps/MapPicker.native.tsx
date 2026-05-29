@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { View } from 'react-native';
+import { Linking, Text, View } from 'react-native';
 import MapView, { Marker, UrlTile, PROVIDER_DEFAULT, type Region } from 'react-native-maps';
 import { DEFAULT_MAP_STYLE_URL, type MapPickerProps } from './types';
 
@@ -68,6 +68,24 @@ export default function MapPicker({
           pinColor="#1F8B4C"
         />
       </MapView>
+      {/* OpenStreetMap tile usage policy requires visible attribution. */}
+      <Text
+        accessibilityRole="link"
+        onPress={() => Linking.openURL('https://www.openstreetmap.org/copyright')}
+        style={{
+          position: 'absolute',
+          bottom: 4,
+          right: 6,
+          fontSize: 10,
+          color: '#1b1b1b',
+          backgroundColor: 'rgba(255,255,255,0.7)',
+          paddingHorizontal: 4,
+          borderRadius: 4,
+          overflow: 'hidden',
+        }}
+      >
+        © OpenStreetMap contributors
+      </Text>
     </View>
   );
 }

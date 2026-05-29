@@ -80,7 +80,11 @@
     },
     "errors": {
       "location": "Couldn't get your location.",
-      "notSignedIn": "You must be signed in to submit a mosque."
+      "notSignedIn": "You must be signed in to submit a mosque.",
+      "photosPermissionTitle": "Photo access needed",
+      "photosPermission": "Allow photo library access to add mosque photos.",
+      "photosPermissionSettings": "Photo access is off. Enable it in Settings to add photos.",
+      "photosFull": "You can add up to {{max}} photos."
     }
   },
   "nearby": {

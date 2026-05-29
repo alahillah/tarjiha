@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { ActivityIndicator, Alert, ScrollView, StyleSheet, View } from 'react-native';
 import * as Location from 'expo-location';
 import { router } from 'expo-router';
@@ -43,14 +43,6 @@ export default function LocationStep() {
       setLocating(false);
     }
   }, [patch]);
-
-  // Auto-attempt on first mount if no value yet.
-  useEffect(() => {
-    if (draft.lat == null && draft.lng == null) {
-      void handleUseMyLocation();
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   const handleNext = () => {
     if (draft.lat == null || draft.lng == null) {

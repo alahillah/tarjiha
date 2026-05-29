@@ -20,9 +20,20 @@ export default function PhotosStep() {
     setPicking(true);
     try {
       const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
-      if (!perm.granted) return;
+      if (!perm.granted) {
+        Alert.alert(
+          t('add.errors.photosPermissionTitle'),
+          perm.canAskAgain
+            ? t('add.errors.photosPermission')
+            : t('add.errors.photosPermissionSettings'),
+        );
+        return;
+      }
       const slotsLeft = MAX_PHOTOS - draft.photos.length;
-      if (slotsLeft <= 0) return;
+      if (slotsLeft <= 0) {
+        Alert.alert(t('add.errors.photosFull', { max: MAX_PHOTOS }));
+        return;
+      }
       const result = await ImagePicker.launchImageLibraryAsync({
         mediaTypes: ImagePicker.MediaTypeOptions.Images,
         allowsMultipleSelection: true,
