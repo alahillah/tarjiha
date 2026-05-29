@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, ScrollView, View } from 'react-native';
+import { ActivityIndicator, Alert, I18nManager, Pressable, ScrollView, View } from 'react-native';
 import { Stack as NavStack, useRouter } from 'expo-router';
 import { MaterialIcons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
@@ -89,7 +89,7 @@ export default function MyMosquesScreen() {
                         </Text>
                       ) : null}
                     </View>
-                    <MaterialIcons name="chevron-right" size={20} color={theme.colors.textMuted} />
+                    <MaterialIcons name={I18nManager.isRTL ? 'chevron-left' : 'chevron-right'} size={20} color={theme.colors.textMuted} />
                   </Pressable>
 
                   {isPrimary ? (

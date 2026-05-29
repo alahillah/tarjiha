@@ -17,6 +17,10 @@ import type { Database } from '@tarjiha/supabase';
 
 type MosqueDetail = Database['public']['Functions']['get_mosque_detail']['Returns'][number];
 
+function isValidHexColor(value: string | null | undefined): value is string {
+  return typeof value === 'string' && /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(value.trim());
+}
+
 export default function MosqueDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { i18n, t } = useTranslation('mosque');
@@ -94,6 +98,7 @@ export default function MosqueDetailScreen() {
   );
 
   const title = mosque ? pickLocalizedName(mosque.name, i18n.language) : '';
+  const accent = isValidHexColor(mosque?.accent_color) ? mosque!.accent_color.trim() : null;
 
   return (
     <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
@@ -118,7 +123,7 @@ export default function MosqueDetailScreen() {
                 <Image source={{ uri: mosque.logo_url }}
                   style={{ width: 56, height: 56, borderRadius: theme.radii.md }} />
               ) : null}
-              <Text variant="displayMd" style={{ flex: 1 }}>{title}</Text>
+              <Text variant="displayMd" style={{ flex: 1, ...(accent ? { color: accent } : null) }}>{title}</Text>
             </View>
             <Card>
               <Stack gap="sm">

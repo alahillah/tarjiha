@@ -1,4 +1,4 @@
-import { Pressable, View } from 'react-native';
+import { Pressable, View, I18nManager } from 'react-native';
 import { useUnistyles } from 'react-native-unistyles';
 import { MaterialIcons } from '@expo/vector-icons';
 
@@ -78,7 +78,7 @@ export function MenuRow({
         </Text>
       ) : null}
       {onPress && !destructive ? (
-        <MaterialIcons name="chevron-right" size={20} color={theme.colors.textMuted} />
+        <MaterialIcons name={I18nManager.isRTL ? 'chevron-left' : 'chevron-right'} size={20} color={theme.colors.textMuted} />
       ) : null}
     </Pressable>
   );

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Alert, KeyboardAvoidingView, Modal, Platform, Pressable, TextInput, View } from 'react-native';
+import { Alert, I18nManager, KeyboardAvoidingView, Modal, Platform, Pressable, TextInput, View } from 'react-native';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -235,7 +235,7 @@ export function QuickIqamahSheet({ mosqueId, prayer, rules, onClose, onSaved }: 
             <Text variant="body" style={{ color: theme.colors.brand, fontWeight: '600' }}>
               {t('iqamah.quick.openFull')}
             </Text>
-            <MaterialIcons name="chevron-right" size={18} color={theme.colors.brand} />
+            <MaterialIcons name={I18nManager.isRTL ? 'chevron-left' : 'chevron-right'} size={18} color={theme.colors.brand} />
           </Pressable>
         </Pressable>
       </Pressable>
