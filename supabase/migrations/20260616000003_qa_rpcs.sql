@@ -78,7 +78,7 @@ begin
      -- re-applying resets a rejected/suspended profile back to pending review
      verification_status = case
        when public.sheikh_profiles.verification_status = 'verified' then 'verified'
-       else 'pending' end,
+       else 'pending' end::public.sheikh_status,
      updated_at     = now()
   returning * into v_row;
   return v_row;
