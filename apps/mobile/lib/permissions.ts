@@ -25,7 +25,11 @@ export type MosquePermission =
   | 'announcements.delete'
   | 'flags.resolve'
   | 'branding.edit'
-  | 'insights.read';
+  | 'insights.read'
+  | 'questions.answer'
+  | 'questions.triage'
+  | 'questions.publish'
+  | 'questions.moderate';
 
 export type MyPermissions = {
   role: MosqueRole;

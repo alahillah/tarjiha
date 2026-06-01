@@ -149,6 +149,11 @@ export default function MoreScreen() {
             hint={t('rows.qiblaHint')}
             onPress={() => router.push('/qibla')}
             isFirst
+          />
+          <MenuRow
+            icon="help-outline"
+            label={t('qa:title')}
+            onPress={() => router.push('/sheikh')}
             isLast={!staff}
           />
           {staff ? (
@@ -156,6 +161,13 @@ export default function MoreScreen() {
               icon="admin-panel-settings"
               label={t('rows.staff')}
               onPress={() => router.push('/staff')}
+            />
+          ) : null}
+          {staff ? (
+            <MenuRow
+              icon="verified-user"
+              label={t('qa:staff.reviewTitle')}
+              onPress={() => router.push('/staff-sheikhs')}
               isLast
             />
           ) : null}

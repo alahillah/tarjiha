@@ -20,7 +20,8 @@ export type ProFeature =
   | 'events'
   | 'announcements'
   | 'branding'
-  | 'insights';
+  | 'insights'
+  | 'questions';
 
 const PRO_TIERS: ReadonlyArray<PlanTier> = ['pro', 'custom'];
 
