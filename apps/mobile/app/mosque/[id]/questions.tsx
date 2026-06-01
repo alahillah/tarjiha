@@ -11,9 +11,12 @@ import {
   type QaKnowledgeItem,
   type QaSearchHit,
   type QaThreadListItem,
+  editKnowledge,
   listKnowledge,
   listMyThreads,
+  reportContent,
   searchKnowledge,
+  setKnowledgeVisibility,
   voteKnowledge,
 } from '@/lib/qa';
 import { can, getMyMosquePermissions } from '@/lib/permissions';
@@ -46,6 +49,7 @@ function Inner({ mosqueId }: { mosqueId: string }) {
   const [kb, setKb] = useState<QaKnowledgeItem[]>([]);
   const [mine, setMine] = useState<QaThreadListItem[]>([]);
   const [canTriage, setCanTriage] = useState(false);
+  const [canModerate, setCanModerate] = useState(false);
 
   const refresh = useCallback(async () => {
     const [list, threads, perms] = await Promise.all([
@@ -56,6 +60,7 @@ function Inner({ mosqueId }: { mosqueId: string }) {
     setKb(list);
     setMine(threads.filter((th) => th.mosque_id === mosqueId));
     setCanTriage(can(perms, 'questions.triage'));
+    setCanModerate(can(perms, 'questions.moderate'));
   }, [mosqueId]);
 
   useFocusEffect(
@@ -99,6 +104,61 @@ function Inner({ mosqueId }: { mosqueId: string }) {
     } catch (e) {
       Alert.alert(String((e as Error)?.message ?? e));
     }
+  };
+
+  const report = (id: string) => {
+    Alert.prompt?.(t('report.title'), t('report.reasonPlaceholder'), async (reason?: string) => {
+      if (!reason?.trim()) return;
+      try {
+        await reportContent({ targetType: 'knowledge', targetId: id, reason: reason.trim() });
+        Alert.alert(t('report.done'));
+      } catch (e) {
+        Alert.alert(String((e as Error)?.message ?? e));
+      }
+    });
+  };
+
+  const unpublish = (id: string) => {
+    Alert.alert(t('kb.unpublishTitle'), t('kb.unpublishConfirm'), [
+      { text: t('kb.cancel'), style: 'cancel' },
+      {
+        text: t('kb.unpublish'),
+        style: 'destructive',
+        onPress: async () => {
+          try {
+            await setKnowledgeVisibility(id, 'private');
+            Alert.alert(t('kb.unpublished'));
+            await refresh();
+          } catch (e) {
+            Alert.alert(String((e as Error)?.message ?? e));
+          }
+        },
+      },
+    ]);
+  };
+
+  const editAnswer = (k: { id: string; question: string; answer: string; madhhab: string | null }) => {
+    Alert.prompt?.(
+      t('kb.editTitle'),
+      t('publish.answer'),
+      async (answer?: string) => {
+        if (!answer?.trim()) return;
+        try {
+          await editKnowledge({
+            knowledgeId: k.id,
+            question: k.question,
+            answer: answer.trim(),
+            madhhab: k.madhhab,
+          });
+          Alert.alert(t('kb.edited'));
+          await refresh();
+        } catch (e) {
+          Alert.alert(String((e as Error)?.message ?? e));
+        }
+      },
+      'plain-text',
+      k.answer,
+    );
   };
 
   const goAsk = () =>
@@ -184,13 +244,41 @@ function Inner({ mosqueId }: { mosqueId: string }) {
                   {k.madhhab ? (
                     <Text variant="caption">{k.madhhab}</Text>
                   ) : null}
-                  <View style={{ flexDirection: 'row', gap: theme.spacing.md }}>
+                  <View style={{ flexDirection: 'row', gap: theme.spacing.md, flexWrap: 'wrap' }}>
                     <Pressable onPress={() => vote(k.id, true)}>
                       <Text variant="caption">👍 {t('kb.helpful')}</Text>
                     </Pressable>
                     <Pressable onPress={() => vote(k.id, false)}>
                       <Text variant="caption">👎 {t('kb.notHelpful')}</Text>
                     </Pressable>
+                    <Pressable onPress={() => report(k.id)}>
+                      <Text variant="caption" color="textMuted">
+                        ⚑ {t('thread.report')}
+                      </Text>
+                    </Pressable>
+                    {canModerate ? (
+                      <>
+                        <Pressable
+                          onPress={() =>
+                            editAnswer({
+                              id: k.id,
+                              question: k.question,
+                              answer: k.answer,
+                              madhhab: k.madhhab,
+                            })
+                          }
+                        >
+                          <Text variant="caption" color="brand">
+                            ✎ {t('kb.edit')}
+                          </Text>
+                        </Pressable>
+                        <Pressable onPress={() => unpublish(k.id)}>
+                          <Text variant="caption" color="danger">
+                            🗑 {t('kb.unpublish')}
+                          </Text>
+                        </Pressable>
+                      </>
+                    ) : null}
                   </View>
                 </Stack>
               </Card>

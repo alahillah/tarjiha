@@ -168,6 +168,13 @@ export default function MoreScreen() {
               icon="verified-user"
               label={t('qa:staff.reviewTitle')}
               onPress={() => router.push('/staff-sheikhs')}
+            />
+          ) : null}
+          {staff ? (
+            <MenuRow
+              icon="flag"
+              label={t('qa:reports.title')}
+              onPress={() => router.push('/staff-reports')}
               isLast
             />
           ) : null}

@@ -5,6 +5,12 @@
   "browseAnswers": "Browse answered questions",
   "myQuestions": "My questions",
   "proGate": "Ask the Imam is a Pro feature for this mosque.",
+  "messages": {
+    "title": "Messages",
+    "subtitle": "Your conversations with imams and verified sheikhs.",
+    "empty": "You haven't asked any questions yet.",
+    "askCta": "Ask a question"
+  },
   "ask": {
     "title": "Ask a question",
     "answeredByLabel": "Who should answer?",
@@ -82,7 +88,15 @@
     "thanksFeedback": "Thanks for your feedback.",
     "askInstead": "Didn't find it? Ask the imam",
     "global": "Tarjiha",
-    "viewCount": "{{count}} views"
+    "viewCount": "{{count}} views",
+    "edit": "Edit",
+    "editTitle": "Correct this answer",
+    "edited": "Answer updated.",
+    "unpublish": "Unpublish",
+    "unpublishTitle": "Unpublish answer",
+    "unpublishConfirm": "This will hide the answer from the knowledge base. You can republish it later.",
+    "unpublished": "Answer unpublished.",
+    "cancel": "Cancel"
   },
   "status": {
     "draft": "Draft",
@@ -142,6 +156,20 @@
     "reasonPlaceholder": "Tell us what's wrong…",
     "submit": "Submit report",
     "done": "Thank you. Our team will review this."
+  },
+  "reports": {
+    "title": "Reported content",
+    "empty": "No open reports.",
+    "dismiss": "Dismiss",
+    "unpublish": "Unpublish",
+    "resolved": "Report resolved.",
+    "dismissed": "Report dismissed.",
+    "reasonLabel": "Reason",
+    "target": {
+      "knowledge": "Published answer",
+      "thread": "Question thread",
+      "message": "Message"
+    }
   },
   "scope": {
     "mosque": "Mosque imam",

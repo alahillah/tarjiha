@@ -211,6 +211,53 @@ export async function reportContent(input: {
   if (error) throw error;
 }
 
+// ---- moderation actions -----------------------------------------------------
+export type QaReportItem =
+  Database['public']['Functions']['qa_list_reports']['Returns'][number];
+
+export async function setKnowledgeVisibility(
+  knowledgeId: string,
+  visibility: QaVisibility,
+): Promise<void> {
+  const { error } = await supabase.rpc('qa_knowledge_set_visibility', {
+    p_knowledge: knowledgeId,
+    p_visibility: visibility,
+  });
+  if (error) throw error;
+}
+
+export async function editKnowledge(input: {
+  knowledgeId: string;
+  question: string;
+  answer: string;
+  madhhab?: string | null;
+}): Promise<void> {
+  const { error } = await supabase.rpc('qa_knowledge_edit', {
+    p_knowledge: input.knowledgeId,
+    p_question: input.question,
+    p_answer: input.answer,
+    p_madhhab: input.madhhab ?? null,
+  });
+  if (error) throw error;
+}
+
+export async function resolveReport(
+  reportId: string,
+  action: 'dismiss' | 'unpublish',
+): Promise<void> {
+  const { error } = await supabase.rpc('qa_resolve_report', {
+    p_report: reportId,
+    p_action: action,
+  });
+  if (error) throw error;
+}
+
+export async function listReports(limit = 50): Promise<QaReportItem[]> {
+  const { data, error } = await supabase.rpc('qa_list_reports', { p_limit: limit });
+  if (error) throw error;
+  return data ?? [];
+}
+
 // ---- independent sheikhs ----------------------------------------------------
 export async function listVerifiedSheikhs(input?: {
   language?: AppLocale | null;
