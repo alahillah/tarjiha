@@ -1648,6 +1648,42 @@ export type Database = {
         }
         Returns: undefined
       }
+      qa_knowledge_can_moderate: {
+        Args: { p_knowledge: string; p_user: string }
+        Returns: boolean
+      }
+      qa_knowledge_set_visibility: {
+        Args: {
+          p_knowledge: string
+          p_visibility: Database["public"]["Enums"]["qa_visibility"]
+        }
+        Returns: undefined
+      }
+      qa_knowledge_edit: {
+        Args: {
+          p_knowledge: string
+          p_question: string
+          p_answer: string
+          p_madhhab?: string | null
+        }
+        Returns: undefined
+      }
+      qa_resolve_report: {
+        Args: { p_report: string; p_action: string }
+        Returns: undefined
+      }
+      qa_list_reports: {
+        Args: { p_limit?: number }
+        Returns: {
+          id: string
+          target_type: Database["public"]["Enums"]["qa_report_target"]
+          target_id: string
+          reason: string
+          status: string
+          created_at: string
+          preview: string | null
+        }[]
+      }
       qa_my_threads: {
         Args: never
         Returns: {
