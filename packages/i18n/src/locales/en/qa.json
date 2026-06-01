@@ -55,7 +55,15 @@
     "reopen": "Reopen",
     "report": "Report",
     "assign": "Assign",
-    "loadError": "Couldn't load this conversation."
+    "loadError": "Couldn't load this conversation.",
+    "recording": "Recording…",
+    "micDenied": "Microphone permission is required to record a voice note.",
+    "mediaDenied": "Photo library permission is required to attach an image.",
+    "attach": {
+      "image": "Photo",
+      "audio": "Voice note",
+      "file": "File"
+    }
   },
   "publish": {
     "title": "Publish answer",

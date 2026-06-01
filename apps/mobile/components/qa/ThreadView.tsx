@@ -1,18 +1,32 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
+  FlatList,
+  I18nManager,
+  KeyboardAvoidingView,
+  Platform,
   Pressable,
-  ScrollView,
   TextInput,
   View,
 } from 'react-native';
+import { MaterialIcons } from '@expo/vector-icons';
+import * as ImagePicker from 'expo-image-picker';
+import * as DocumentPicker from 'expo-document-picker';
+import {
+  RecordingPresets,
+  requestRecordingPermissionsAsync,
+  setAudioModeAsync,
+  useAudioRecorder,
+  useAudioRecorderState,
+} from 'expo-audio';
 import { useTranslation } from 'react-i18next';
 import { useUnistyles } from 'react-native-unistyles';
 
-import { Button, Card, Stack, Text } from '@tarjiha/ui';
+import { Button, Stack, Text } from '@tarjiha/ui';
 
 import {
+  type QaAttachment,
   type QaMessage,
   type QaStatus,
   type QaThreadDetail,
@@ -24,8 +38,23 @@ import {
   reportContent,
   setThreadStatus,
   subscribeToThread,
+  uploadQaAttachment,
 } from '@/lib/qa';
-import { formatDateTime } from '@/lib/datetime';
+import { formatDate, formatDateTime } from '@/lib/datetime';
+
+import { AttachmentView } from './AttachmentView';
+
+function timeOnly(iso: string, locale: string): string {
+  return formatDateTime(iso, locale, { hour: '2-digit', minute: '2-digit' });
+}
+
+function dayKey(iso: string): string {
+  return new Date(iso).toISOString().slice(0, 10);
+}
+
+type Row =
+  | { kind: 'date'; id: string; label: string }
+  | { kind: 'msg'; id: string; m: QaMessage; showName: boolean };
 
 export function QaThreadView({ threadId }: { threadId: string }) {
   const { t, i18n } = useTranslation('qa');
@@ -37,11 +66,15 @@ export function QaThreadView({ threadId }: { threadId: string }) {
   const [draft, setDraft] = useState('');
   const [asAnswer, setAsAnswer] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [pending, setPending] = useState<QaAttachment[]>([]);
   const [publishing, setPublishing] = useState(false);
   const [pubQ, setPubQ] = useState('');
   const [pubA, setPubA] = useState('');
   const [pubMadhhab, setPubMadhhab] = useState('');
-  const scrollRef = useRef<ScrollView>(null);
+
+  const recorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
+  const recState = useAudioRecorderState(recorder);
 
   const refresh = useCallback(async () => {
     const [th, msgs] = await Promise.all([
@@ -75,19 +108,140 @@ export function QaThreadView({ threadId }: { threadId: string }) {
   const canAnswer = Boolean(thread?.can_answer);
   const isOpenPool = thread?.scope === 'independent' && !thread?.sheikh_id;
 
+  // Build display rows (chronological) with date separators + name grouping,
+  // then reverse for the inverted FlatList (index 0 = newest at the bottom).
+  const rows = useMemo<Row[]>(() => {
+    const out: Row[] = [];
+    let lastDay: string | null = null;
+    let lastKey: string | null = null;
+    for (const m of messages) {
+      const day = dayKey(m.created_at);
+      if (day !== lastDay) {
+        out.push({
+          kind: 'date',
+          id: `date-${day}`,
+          label: formatDate(m.created_at, i18n.language, {
+            day: 'numeric',
+            month: 'short',
+            year: 'numeric',
+          }),
+        });
+        lastDay = day;
+        lastKey = null;
+      }
+      const key = m.is_mine ? 'me' : (m.sender_id ?? m.sender_name ?? 'anon');
+      const showName = !m.is_mine && !m.is_system && key !== lastKey;
+      out.push({ kind: 'msg', id: m.id, m, showName });
+      lastKey = m.is_system ? null : key;
+    }
+    return out.reverse();
+  }, [messages, i18n.language]);
+
+  const queueAttachment = async (a: {
+    uri: string;
+    type: QaAttachment['type'];
+    mime: string;
+    name?: string;
+    size?: number;
+    duration?: number;
+    width?: number;
+    height?: number;
+  }) => {
+    setUploading(true);
+    try {
+      const att = await uploadQaAttachment({ threadId, ...a });
+      setPending((p) => [...p, att]);
+    } catch (e) {
+      Alert.alert(String((e as Error)?.message ?? e));
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const pickImage = async () => {
+    const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!perm.granted) {
+      Alert.alert(t('thread.mediaDenied'));
+      return;
+    }
+    const res = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ['images'],
+      quality: 0.7,
+    });
+    if (res.canceled) return;
+    const a = res.assets[0];
+    await queueAttachment({
+      uri: a.uri,
+      type: 'image',
+      mime: a.mimeType ?? 'image/jpeg',
+      name: a.fileName ?? undefined,
+      size: a.fileSize ?? undefined,
+      width: a.width,
+      height: a.height,
+    });
+  };
+
+  const pickFile = async () => {
+    const res = await DocumentPicker.getDocumentAsync({
+      copyToCacheDirectory: true,
+    });
+    if (res.canceled) return;
+    const a = res.assets[0];
+    await queueAttachment({
+      uri: a.uri,
+      type: 'file',
+      mime: a.mimeType ?? 'application/octet-stream',
+      name: a.name,
+      size: a.size ?? undefined,
+    });
+  };
+
+  const startRecording = async () => {
+    const perm = await requestRecordingPermissionsAsync();
+    if (!perm.granted) {
+      Alert.alert(t('thread.micDenied'));
+      return;
+    }
+    try {
+      await setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true });
+      await recorder.prepareToRecordAsync();
+      recorder.record();
+    } catch (e) {
+      Alert.alert(String((e as Error)?.message ?? e));
+    }
+  };
+
+  const stopRecording = async (discard: boolean) => {
+    const duration = recState.durationMillis / 1000;
+    try {
+      await recorder.stop();
+    } catch {
+      /* ignore */
+    }
+    const uri = recorder.uri;
+    if (discard || !uri || duration < 0.5) return;
+    await queueAttachment({
+      uri,
+      type: 'audio',
+      mime: 'audio/m4a',
+      duration,
+    });
+  };
+
   const send = async () => {
-    if (!draft.trim()) return;
+    if (!draft.trim() && pending.length === 0) return;
     setBusy(true);
     try {
       await postMessage({
         threadId,
         body: draft.trim(),
+        attachments: pending,
         isAnswer: canAnswer && asAnswer,
       });
       setDraft('');
+      setPending([]);
       setAsAnswer(false);
       await refresh();
-      setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 100);
     } catch (e) {
       Alert.alert(String((e as Error)?.message ?? e));
     } finally {
@@ -164,6 +318,36 @@ export function QaThreadView({ threadId }: { threadId: string }) {
     );
   };
 
+  const renderRow = useCallback(
+    ({ item }: { item: Row }) => {
+      if (item.kind === 'date') {
+        return (
+          <View style={{ alignItems: 'center', marginVertical: theme.spacing.sm }}>
+            <View
+              style={{
+                paddingHorizontal: theme.spacing.md,
+                paddingVertical: 4,
+                borderRadius: theme.radii.xl,
+                backgroundColor: theme.colors.surfaceMuted,
+              }}
+            >
+              <Text variant="caption">{item.label}</Text>
+            </View>
+          </View>
+        );
+      }
+      return (
+        <MessageBubble
+          m={item.m}
+          showName={item.showName}
+          onReport={handleReport}
+        />
+      );
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [theme],
+  );
+
   if (loading) {
     return (
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
@@ -181,139 +365,462 @@ export function QaThreadView({ threadId }: { threadId: string }) {
   }
 
   return (
-    <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
-      <ScrollView
-        ref={scrollRef}
-        contentContainerStyle={{ padding: theme.spacing.lg, gap: theme.spacing.md }}
-      >
-        <Stack gap="xs">
-          <Text variant="headingSm">{thread.title}</Text>
-          <Text variant="caption">{t(`status.${thread.status}` as const)}</Text>
-        </Stack>
+    <KeyboardAvoidingView
+      style={{ flex: 1, backgroundColor: theme.colors.background }}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      keyboardVerticalOffset={Platform.OS === 'ios' ? 88 : 0}
+    >
+      <FlatList
+        data={rows}
+        keyExtractor={(r) => r.id}
+        renderItem={renderRow}
+        inverted
+        contentContainerStyle={{ padding: theme.spacing.lg, gap: theme.spacing.xs }}
+        ListFooterComponent={
+          <View style={{ alignItems: 'center', paddingBottom: theme.spacing.md }}>
+            <Text variant="headingSm" style={{ textAlign: 'center' }}>
+              {thread.title}
+            </Text>
+            <Text variant="caption">{t(`status.${thread.status}` as const)}</Text>
+          </View>
+        }
+        ListEmptyComponent={
+          <Text variant="bodyMuted" style={{ textAlign: 'center' }}>
+            {t('thread.empty')}
+          </Text>
+        }
+        keyboardShouldPersistTaps="handled"
+        initialNumToRender={20}
+        maxToRenderPerBatch={20}
+        windowSize={11}
+      />
 
-        {messages.length === 0 ? (
-          <Text variant="bodyMuted">{t('thread.empty')}</Text>
-        ) : (
-          messages.map((m) => (
-            <Card
-              key={m.id}
-              style={{
-                backgroundColor: m.is_answer
-                  ? theme.colors.brandSoft
-                  : theme.colors.surface,
-                borderColor: m.is_answer ? theme.colors.brand : theme.colors.border,
-                borderWidth: 1,
-              }}
-            >
-              <Stack gap="xs">
-                <View
-                  style={{ flexDirection: 'row', justifyContent: 'space-between' }}
-                >
-                  <Text variant="caption">
-                    {m.is_mine
-                      ? t('thread.you')
-                      : m.sender_name ?? t('thread.anonymousAsker')}
-                    {m.is_answer ? ` · ${t('thread.answeredBadge')}` : ''}
-                  </Text>
-                  <Text variant="caption">
-                    {formatDateTime(m.created_at, i18n.language)}
-                  </Text>
-                </View>
-                <Text>{m.body}</Text>
-                {!m.is_mine ? (
-                  <Pressable onPress={() => handleReport(m.id)}>
-                    <Text variant="caption" style={{ color: theme.colors.danger }}>
-                      {t('thread.report')}
-                    </Text>
-                  </Pressable>
-                ) : null}
-              </Stack>
-            </Card>
-          ))
-        )}
+      {publishing ? (
+        <View
+          style={{
+            padding: theme.spacing.md,
+            borderTopWidth: 1,
+            borderTopColor: theme.colors.border,
+            backgroundColor: theme.colors.surface,
+          }}
+        >
+          <Stack gap="sm">
+            <Text variant="headingSm">{t('publish.title')}</Text>
+            <Text variant="caption">{t('publish.subtitle')}</Text>
+            <Field
+              label={t('publish.question')}
+              value={pubQ}
+              onChangeText={setPubQ}
+              multiline
+              theme={theme}
+            />
+            <Field
+              label={t('publish.answer')}
+              value={pubA}
+              onChangeText={setPubA}
+              multiline
+              theme={theme}
+            />
+            <Field
+              label={t('publish.madhhab')}
+              value={pubMadhhab}
+              onChangeText={setPubMadhhab}
+              theme={theme}
+            />
+            <Text variant="caption">{t('publish.madhhabHint')}</Text>
+            <View style={{ flexDirection: 'row', gap: theme.spacing.sm }}>
+              <Button
+                label={busy ? t('publish.submitting') : t('publish.submit')}
+                onPress={submitPublish}
+                disabled={busy}
+              />
+              <Button
+                label={t('thread.reopen')}
+                variant="ghost"
+                onPress={() => setPublishing(false)}
+              />
+            </View>
+          </Stack>
+        </View>
+      ) : (
+        <Composer
+          theme={theme}
+          t={t}
+          draft={draft}
+          setDraft={setDraft}
+          pending={pending}
+          removePending={(idx) =>
+            setPending((p) => p.filter((_, i) => i !== idx))
+          }
+          uploading={uploading}
+          busy={busy}
+          recording={recState.isRecording}
+          recDuration={recState.durationMillis / 1000}
+          onStartRecording={startRecording}
+          onStopRecording={() => stopRecording(false)}
+          onCancelRecording={() => stopRecording(true)}
+          onPickImage={pickImage}
+          onPickFile={pickFile}
+          onSend={send}
+          canAnswer={canAnswer}
+          asAnswer={asAnswer}
+          toggleAsAnswer={() => setAsAnswer((v) => !v)}
+          onPublish={openPublish}
+          onClose={() => handleStatus('closed')}
+          isOpenPool={Boolean(isOpenPool)}
+          onClaim={handleClaim}
+        />
+      )}
+    </KeyboardAvoidingView>
+  );
+}
 
-        {publishing ? (
-          <Card>
-            <Stack gap="sm">
-              <Text variant="headingSm">{t('publish.title')}</Text>
-              <Text variant="caption">{t('publish.subtitle')}</Text>
-              <Field
-                label={t('publish.question')}
-                value={pubQ}
-                onChangeText={setPubQ}
-                multiline
-                theme={theme}
-              />
-              <Field
-                label={t('publish.answer')}
-                value={pubA}
-                onChangeText={setPubA}
-                multiline
-                theme={theme}
-              />
-              <Field
-                label={t('publish.madhhab')}
-                value={pubMadhhab}
-                onChangeText={setPubMadhhab}
-                theme={theme}
-              />
-              <Text variant="caption">{t('publish.madhhabHint')}</Text>
-              <View style={{ flexDirection: 'row', gap: theme.spacing.sm }}>
-                <Button
-                  label={busy ? t('publish.submitting') : t('publish.submit')}
-                  onPress={submitPublish}
-                  disabled={busy}
-                />
-                <Button
-                  label={t('thread.reopen')}
-                  variant="ghost"
-                  onPress={() => setPublishing(false)}
-                />
-              </View>
-            </Stack>
-          </Card>
-        ) : null}
-      </ScrollView>
+function MessageBubble({
+  m,
+  showName,
+  onReport,
+}: {
+  m: QaMessage;
+  showName: boolean;
+  onReport: (id: string) => void;
+}) {
+  const { t, i18n } = useTranslation('qa');
+  const { theme } = useUnistyles();
+  const attachments = (m.attachments as unknown as QaAttachment[]) ?? [];
 
+  if (m.is_system) {
+    return (
+      <View style={{ alignItems: 'center', marginVertical: theme.spacing.xs }}>
+        <View
+          style={{
+            paddingHorizontal: theme.spacing.md,
+            paddingVertical: 4,
+            borderRadius: theme.radii.xl,
+            backgroundColor: theme.colors.surfaceMuted,
+            maxWidth: '85%',
+          }}
+        >
+          <Text variant="caption" style={{ textAlign: 'center' }}>
+            {m.body}
+          </Text>
+        </View>
+      </View>
+    );
+  }
+
+  const mine = m.is_mine;
+  const bubbleBg = m.is_answer
+    ? theme.colors.brandSoft
+    : mine
+      ? theme.colors.brand
+      : theme.colors.surface;
+  const textColor = mine && !m.is_answer ? theme.colors.surface : theme.colors.text;
+  const metaColor =
+    mine && !m.is_answer ? theme.colors.surface : theme.colors.textMuted;
+
+  return (
+    <View
+      style={{
+        alignSelf: mine ? 'flex-end' : 'flex-start',
+        maxWidth: '82%',
+        marginVertical: 2,
+      }}
+    >
+      {showName ? (
+        <Text
+          variant="caption"
+          style={{
+            marginBottom: 2,
+            marginHorizontal: theme.spacing.sm,
+            color: theme.colors.brandStrong,
+          }}
+        >
+          {m.sender_name ?? t('thread.anonymousAsker')}
+        </Text>
+      ) : null}
       <View
         style={{
-          padding: theme.spacing.md,
-          gap: theme.spacing.sm,
-          borderTopWidth: 1,
-          borderTopColor: theme.colors.border,
-          backgroundColor: theme.colors.surface,
+          backgroundColor: bubbleBg,
+          borderRadius: theme.radii.lg,
+          borderWidth: m.is_answer ? 1 : 0,
+          borderColor: theme.colors.brand,
+          paddingHorizontal: theme.spacing.md,
+          paddingVertical: theme.spacing.sm,
+          gap: theme.spacing.xs,
         }}
       >
-        {isOpenPool && canAnswer ? (
-          <Button
-            label={busy ? t('thread.claiming') : t('thread.claim')}
-            variant="secondary"
-            onPress={handleClaim}
-            disabled={busy}
-          />
+        {m.is_answer ? (
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+            <MaterialIcons
+              name="verified"
+              size={14}
+              color={theme.colors.brandStrong}
+            />
+            <Text variant="caption" style={{ color: theme.colors.brandStrong }}>
+              {t('thread.answeredBadge')}
+            </Text>
+          </View>
         ) : null}
 
-        <TextInput
-          value={draft}
-          onChangeText={setDraft}
-          placeholder={canAnswer ? t('thread.writeAnswer') : t('thread.writeReply')}
-          placeholderTextColor={theme.colors.textMuted}
-          multiline
-          style={{
-            borderWidth: 1,
-            borderColor: theme.colors.border,
-            borderRadius: theme.radii.md,
-            paddingHorizontal: theme.spacing.md,
-            paddingVertical: theme.spacing.sm,
-            color: theme.colors.text,
-            minHeight: 44,
-            maxHeight: 120,
-          }}
-        />
+        {attachments.map((a, idx) => (
+          <AttachmentView
+            key={`${m.id}-${idx}`}
+            attachment={a}
+            mine={mine && !m.is_answer}
+          />
+        ))}
 
-        {canAnswer ? (
+        {m.body ? <Text style={{ color: textColor }}>{m.body}</Text> : null}
+
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'flex-end',
+            gap: theme.spacing.sm,
+          }}
+        >
+          {!mine ? (
+            <Pressable onPress={() => onReport(m.id)} hitSlop={8}>
+              <Text variant="caption" style={{ color: theme.colors.danger }}>
+                {t('thread.report')}
+              </Text>
+            </Pressable>
+          ) : null}
+          <Text variant="caption" style={{ color: metaColor }}>
+            {timeOnly(m.created_at, i18n.language)}
+          </Text>
+        </View>
+      </View>
+    </View>
+  );
+}
+
+type ComposerProps = {
+  theme: ReturnType<typeof useUnistyles>['theme'];
+  t: (k: string) => string;
+  draft: string;
+  setDraft: (v: string) => void;
+  pending: QaAttachment[];
+  removePending: (idx: number) => void;
+  uploading: boolean;
+  busy: boolean;
+  recording: boolean;
+  recDuration: number;
+  onStartRecording: () => void;
+  onStopRecording: () => void;
+  onCancelRecording: () => void;
+  onPickImage: () => void;
+  onPickFile: () => void;
+  onSend: () => void;
+  canAnswer: boolean;
+  asAnswer: boolean;
+  toggleAsAnswer: () => void;
+  onPublish: () => void;
+  onClose: () => void;
+  isOpenPool: boolean;
+  onClaim: () => void;
+};
+
+function Composer(props: ComposerProps) {
+  const {
+    theme,
+    t,
+    draft,
+    setDraft,
+    pending,
+    removePending,
+    uploading,
+    busy,
+    recording,
+    recDuration,
+    onStartRecording,
+    onStopRecording,
+    onCancelRecording,
+    onPickImage,
+    onPickFile,
+    onSend,
+    canAnswer,
+    asAnswer,
+    toggleAsAnswer,
+    onPublish,
+    onClose,
+    isOpenPool,
+    onClaim,
+  } = props;
+
+  const canSend = (draft.trim().length > 0 || pending.length > 0) && !busy;
+
+  const mm = Math.floor(recDuration / 60);
+  const ss = Math.floor(recDuration % 60)
+    .toString()
+    .padStart(2, '0');
+
+  return (
+    <View
+      style={{
+        padding: theme.spacing.md,
+        gap: theme.spacing.sm,
+        borderTopWidth: 1,
+        borderTopColor: theme.colors.border,
+        backgroundColor: theme.colors.surface,
+      }}
+    >
+      {isOpenPool && canAnswer ? (
+        <Button
+          label={busy ? t('thread.claiming') : t('thread.claim')}
+          variant="secondary"
+          onPress={onClaim}
+          disabled={busy}
+        />
+      ) : null}
+
+      {pending.length > 0 ? (
+        <View
+          style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.sm }}
+        >
+          {pending.map((a, idx) => (
+            <View
+              key={`${a.path}-${idx}`}
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: 4,
+                paddingHorizontal: theme.spacing.sm,
+                paddingVertical: 4,
+                borderRadius: theme.radii.md,
+                backgroundColor: theme.colors.surfaceMuted,
+              }}
+            >
+              <MaterialIcons
+                name={
+                  a.type === 'image'
+                    ? 'image'
+                    : a.type === 'audio'
+                      ? 'mic'
+                      : 'insert-drive-file'
+                }
+                size={16}
+                color={theme.colors.textMuted}
+              />
+              <Text variant="caption">
+                {a.name ?? t(`thread.attach.${a.type}`)}
+              </Text>
+              <Pressable onPress={() => removePending(idx)} hitSlop={8}>
+                <MaterialIcons
+                  name="close"
+                  size={16}
+                  color={theme.colors.danger}
+                />
+              </Pressable>
+            </View>
+          ))}
+        </View>
+      ) : null}
+
+      {recording ? (
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: theme.spacing.md,
+          }}
+        >
+          <Pressable onPress={onCancelRecording} hitSlop={8}>
+            <MaterialIcons name="delete" size={26} color={theme.colors.danger} />
+          </Pressable>
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: theme.spacing.sm,
+              flex: 1,
+            }}
+          >
+            <View
+              style={{
+                width: 10,
+                height: 10,
+                borderRadius: 5,
+                backgroundColor: theme.colors.danger,
+              }}
+            />
+            <Text>{`${mm}:${ss}`}</Text>
+            <Text variant="caption" style={{ color: theme.colors.textMuted }}>
+              {t('thread.recording')}
+            </Text>
+          </View>
+          <Pressable onPress={onStopRecording} hitSlop={8}>
+            <MaterialIcons
+              name="check-circle"
+              size={30}
+              color={theme.colors.brand}
+            />
+          </Pressable>
+        </View>
+      ) : (
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'flex-end',
+            gap: theme.spacing.sm,
+          }}
+        >
+          <Pressable onPress={onPickImage} hitSlop={8} disabled={uploading}>
+            <MaterialIcons name="image" size={26} color={theme.colors.brand} />
+          </Pressable>
+          <Pressable onPress={onPickFile} hitSlop={8} disabled={uploading}>
+            <MaterialIcons
+              name="attach-file"
+              size={26}
+              color={theme.colors.brand}
+            />
+          </Pressable>
+
+          <TextInput
+            value={draft}
+            onChangeText={setDraft}
+            placeholder={canAnswer ? t('thread.writeAnswer') : t('thread.writeReply')}
+            placeholderTextColor={theme.colors.textMuted}
+            multiline
+            style={{
+              flex: 1,
+              borderWidth: 1,
+              borderColor: theme.colors.border,
+              borderRadius: theme.radii.lg,
+              paddingHorizontal: theme.spacing.md,
+              paddingVertical: theme.spacing.sm,
+              color: theme.colors.text,
+              minHeight: 44,
+              maxHeight: 120,
+              textAlign: I18nManager.isRTL ? 'right' : 'left',
+            }}
+          />
+
+          {uploading ? (
+            <ActivityIndicator color={theme.colors.brand} />
+          ) : canSend ? (
+            <Pressable onPress={onSend} hitSlop={8}>
+              <MaterialIcons name="send" size={28} color={theme.colors.brand} />
+            </Pressable>
+          ) : (
+            <Pressable onPress={onStartRecording} hitSlop={8}>
+              <MaterialIcons name="mic" size={28} color={theme.colors.brand} />
+            </Pressable>
+          )}
+        </View>
+      )}
+
+      {canAnswer ? (
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+          }}
+        >
           <Pressable
-            onPress={() => setAsAnswer((v) => !v)}
+            onPress={toggleAsAnswer}
             style={{
               flexDirection: 'row',
               alignItems: 'center',
@@ -332,33 +839,27 @@ export function QaThreadView({ threadId }: { threadId: string }) {
             />
             <Text variant="caption">{t('thread.markAsAnswer')}</Text>
           </Pressable>
-        ) : null}
 
-        <View style={{ flexDirection: 'row', gap: theme.spacing.sm }}>
-          <View style={{ flex: 1 }}>
-            <Button
-              label={busy ? t('thread.sending') : t('thread.send')}
-              onPress={send}
-              disabled={busy || !draft.trim()}
-            />
+          <View
+            style={{
+              flexDirection: 'row',
+              gap: theme.spacing.md,
+              alignItems: 'center',
+            }}
+          >
+            <Pressable onPress={onPublish} hitSlop={8}>
+              <Text variant="caption" style={{ color: theme.colors.brand }}>
+                {t('thread.publish')}
+              </Text>
+            </Pressable>
+            <Pressable onPress={onClose} hitSlop={8}>
+              <Text variant="caption" style={{ color: theme.colors.danger }}>
+                {t('thread.close')}
+              </Text>
+            </Pressable>
           </View>
-          {canAnswer ? (
-            <Button
-              label={t('thread.publish')}
-              variant="secondary"
-              onPress={openPublish}
-            />
-          ) : null}
         </View>
-
-        {canAnswer ? (
-          <Pressable onPress={() => handleStatus('closed')}>
-            <Text variant="caption" style={{ color: theme.colors.danger }}>
-              {t('thread.close')}
-            </Text>
-          </Pressable>
-        ) : null}
-      </View>
+      ) : null}
     </View>
   );
 }

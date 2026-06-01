@@ -1,5 +1,84 @@
+import { Platform } from 'react-native';
 import { supabase } from './supabase';
 import type { Database } from '@tarjiha/supabase';
+
+const QA_BUCKET = 'qa-attachments';
+
+export type QaAttachmentType = 'audio' | 'image' | 'file';
+
+export type QaAttachment = {
+  type: QaAttachmentType;
+  path: string;
+  mime: string;
+  name?: string;
+  size?: number;
+  duration?: number;
+  width?: number;
+  height?: number;
+};
+
+function mimeToExt(mime: string): string {
+  const map: Record<string, string> = {
+    'image/jpeg': 'jpg',
+    'image/png': 'png',
+    'image/webp': 'webp',
+    'image/gif': 'gif',
+    'audio/m4a': 'm4a',
+    'audio/mp4': 'm4a',
+    'audio/mpeg': 'mp3',
+    'audio/aac': 'aac',
+    'application/pdf': 'pdf',
+  };
+  return map[mime] ?? mime.split('/').pop() ?? 'bin';
+}
+
+export async function uploadQaAttachment(opts: {
+  threadId: string;
+  uri: string;
+  type: QaAttachmentType;
+  mime: string;
+  name?: string;
+  size?: number;
+  duration?: number;
+  width?: number;
+  height?: number;
+}): Promise<QaAttachment> {
+  const ext = opts.name?.split('.').pop()?.toLowerCase() ?? mimeToExt(opts.mime);
+  const rand = Math.random().toString(36).slice(2, 8);
+  const path = `${opts.threadId}/${Date.now()}-${rand}.${ext}`;
+  const body =
+    Platform.OS === 'web'
+      ? await (await fetch(opts.uri)).blob()
+      : await (await fetch(opts.uri)).arrayBuffer();
+  const { error } = await supabase.storage
+    .from(QA_BUCKET)
+    .upload(path, body as Blob | ArrayBuffer, {
+      contentType: opts.mime,
+      upsert: false,
+    });
+  if (error) throw error;
+  return {
+    type: opts.type,
+    path,
+    mime: opts.mime,
+    name: opts.name,
+    size: opts.size,
+    duration: opts.duration,
+    width: opts.width,
+    height: opts.height,
+  };
+}
+
+export async function signQaAttachment(
+  path: string,
+  expiresIn = 3600,
+): Promise<string> {
+  const { data, error } = await supabase.storage
+    .from(QA_BUCKET)
+    .createSignedUrl(path, expiresIn);
+  if (error) throw error;
+  return data.signedUrl;
+}
 
 export type QaScope = Database['public']['Enums']['qa_scope'];
 export type QaStatus = Database['public']['Enums']['qa_status'];
@@ -57,7 +136,7 @@ export async function askQuestion(input: {
 export async function postMessage(input: {
   threadId: string;
   body: string;
-  attachments?: unknown[];
+  attachments?: QaAttachment[];
   isAnswer?: boolean;
 }): Promise<string> {
   const { data, error } = await supabase.rpc('qa_post_message', {

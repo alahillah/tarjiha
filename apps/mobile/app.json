@@ -82,9 +82,10 @@
       [
         "expo-audio",
         {
-          "microphonePermission": false
+          "microphonePermission": "Allow Tarjiha to record voice notes for your questions and answers."
         }
-      ]
+      ],
+      "expo-document-picker"
     ],
     "experiments": {
       "typedRoutes": true,
