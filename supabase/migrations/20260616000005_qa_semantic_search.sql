@@ -59,7 +59,7 @@ as $$
            + 0.2 * extensions.similarity(k.question, coalesce(p_q, ''))
            + case
                when p_embedding is null or k.embedding is null then 0.0
-               else 0.3 * (1.0 - (k.embedding <=> p_embedding))
+               else 0.3 * (1.0 - (k.embedding OPERATOR(extensions.<=>) p_embedding))
              end
          )::real as score
   from public.qa_knowledge k
