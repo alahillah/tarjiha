@@ -1697,6 +1697,9 @@ export type Database = {
           language: Database["public"]["Enums"]["app_locale"]
           last_message_at: string
           created_at: string
+          last_snippet: string
+          last_is_answer: boolean
+          last_attachment_type: string | null
         }[]
       }
       qa_get_thread: {
@@ -1743,6 +1746,9 @@ export type Database = {
           language: Database["public"]["Enums"]["app_locale"]
           last_message_at: string
           created_at: string
+          last_snippet: string
+          last_is_answer: boolean
+          last_attachment_type: string | null
         }[]
       }
       qa_sheikh_inbox: {
@@ -1756,6 +1762,9 @@ export type Database = {
           is_open_pool: boolean
           last_message_at: string
           created_at: string
+          last_snippet: string
+          last_is_answer: boolean
+          last_attachment_type: string | null
         }[]
       }
       staff_list_sheikh_applications: {

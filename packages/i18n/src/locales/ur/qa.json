@@ -85,7 +85,8 @@
     "unanswered": "جواب کے منتظر",
     "empty": "اس وقت کوئی سوال نہیں۔",
     "from": "از",
-    "newQuestion": "نیا"
+    "newQuestion": "نیا",
+    "noMessages": "ابھی کوئی پیغام نہیں"
   },
   "kb": {
     "title": "جواب شدہ سوالات",

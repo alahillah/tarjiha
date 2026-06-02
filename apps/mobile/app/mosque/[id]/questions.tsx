@@ -21,7 +21,7 @@ import {
 } from '@/lib/qa';
 import { can, getMyMosquePermissions } from '@/lib/permissions';
 import { ProGate } from '@/components/pro-gate';
-import { formatDateTime } from '@/lib/datetime';
+import { ConversationRow } from '@/components/qa/ConversationRow';
 
 export default function MosqueQuestionsScreen() {
   const { id: mosqueId } = useLocalSearchParams<{ id: string }>();
@@ -205,25 +205,25 @@ function Inner({ mosqueId }: { mosqueId: string }) {
         />
 
         {mine.length > 0 ? (
-          <Stack gap="sm">
+          <Stack gap="xs">
             <Text variant="headingSm">{t('myQuestions')}</Text>
             {mine.map((th) => (
-              <Pressable
+              <ConversationRow
                 key={th.id}
+                title={th.title}
+                avatarText={th.title}
+                timestamp={th.last_message_at}
+                snippet={th.last_snippet}
+                isAnswer={th.last_is_answer}
+                attachmentType={th.last_attachment_type}
+                statusLabel={t(`status.${th.status}` as const)}
                 onPress={() =>
-                  router.push({ pathname: '/qa/[threadId]', params: { threadId: th.id } })
+                  router.push({
+                    pathname: '/qa/[threadId]',
+                    params: { threadId: th.id },
+                  })
                 }
-              >
-                <Card>
-                  <Stack gap="xs">
-                    <Text variant="label">{th.title}</Text>
-                    <Text variant="caption">
-                      {t(`status.${th.status}` as const)} ·{' '}
-                      {formatDateTime(th.last_message_at, i18n.language)}
-                    </Text>
-                  </Stack>
-                </Card>
-              </Pressable>
+              />
             ))}
           </Stack>
         ) : null}

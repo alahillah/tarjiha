@@ -85,7 +85,8 @@
     "unanswered": "بانتظار الإجابة",
     "empty": "لا توجد أسئلة حالياً.",
     "from": "من",
-    "newQuestion": "جديد"
+    "newQuestion": "جديد",
+    "noMessages": "لا توجد رسائل بعد"
   },
   "kb": {
     "title": "الأسئلة المُجابة",

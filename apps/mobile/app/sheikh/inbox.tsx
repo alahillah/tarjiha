@@ -1,16 +1,16 @@
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, ScrollView, View } from 'react-native';
+import { ActivityIndicator, Alert, ScrollView, View } from 'react-native';
 import { Stack as NavStack, router, useFocusEffect } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useUnistyles } from 'react-native-unistyles';
 
-import { Card, Stack, Text } from '@tarjiha/ui';
+import { Stack, Text } from '@tarjiha/ui';
 
 import { type QaSheikhInboxItem, listSheikhInbox } from '@/lib/qa';
-import { formatDateTime } from '@/lib/datetime';
+import { ConversationRow } from '@/components/qa/ConversationRow';
 
 export default function SheikhInboxScreen() {
-  const { t, i18n } = useTranslation('qa');
+  const { t } = useTranslation('qa');
   const { theme } = useUnistyles();
   const [loading, setLoading] = useState(true);
   const [items, setItems] = useState<QaSheikhInboxItem[]>([]);
@@ -45,21 +45,20 @@ export default function SheikhInboxScreen() {
   }
 
   const Row = (it: QaSheikhInboxItem) => (
-    <Pressable
+    <ConversationRow
       key={it.id}
-      onPress={() => router.push({ pathname: '/qa/[threadId]', params: { threadId: it.id } })}
-    >
-      <Card>
-        <Stack gap="xs">
-          <Text variant="label">{it.title}</Text>
-          <Text variant="caption">
-            {it.asker_name ?? t('thread.anonymousAsker')} ·{' '}
-            {t(`status.${it.status}` as const)} ·{' '}
-            {formatDateTime(it.last_message_at, i18n.language)}
-          </Text>
-        </Stack>
-      </Card>
-    </Pressable>
+      title={it.title}
+      avatarText={it.asker_name ?? t('thread.anonymousAsker')}
+      timestamp={it.last_message_at}
+      snippet={it.last_snippet}
+      isAnswer={it.last_is_answer}
+      attachmentType={it.last_attachment_type}
+      statusLabel={t(`status.${it.status}` as const)}
+      accent={it.is_open_pool}
+      onPress={() =>
+        router.push({ pathname: '/qa/[threadId]', params: { threadId: it.id } })
+      }
+    />
   );
 
   return (
@@ -71,13 +70,13 @@ export default function SheikhInboxScreen() {
         ) : (
           <Stack gap="lg">
             {assigned.length > 0 ? (
-              <Stack gap="sm">
+              <Stack gap="xs">
                 <Text variant="headingSm">{t('inbox.assignedToMe')}</Text>
                 {assigned.map(Row)}
               </Stack>
             ) : null}
             {open.length > 0 ? (
-              <Stack gap="sm">
+              <Stack gap="xs">
                 <Text variant="headingSm">{t('inbox.openPool')}</Text>
                 {open.map(Row)}
               </Stack>

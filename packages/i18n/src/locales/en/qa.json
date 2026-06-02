@@ -85,7 +85,8 @@
     "unanswered": "Awaiting answer",
     "empty": "No questions right now.",
     "from": "From",
-    "newQuestion": "New"
+    "newQuestion": "New",
+    "noMessages": "No messages yet"
   },
   "kb": {
     "title": "Answered questions",

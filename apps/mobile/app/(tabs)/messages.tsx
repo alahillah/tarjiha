@@ -1,17 +1,17 @@
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
+import { ActivityIndicator, ScrollView, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useUnistyles } from 'react-native-unistyles';
 
-import { Box, Button, Card, Stack, Text } from '@tarjiha/ui';
+import { Box, Button, Stack, Text } from '@tarjiha/ui';
 
 import { type QaThreadListItem, listMyThreads } from '@/lib/qa';
-import { formatDateTime } from '@/lib/datetime';
+import { ConversationRow } from '@/components/qa/ConversationRow';
 
 export default function MessagesScreen() {
-  const { t, i18n } = useTranslation('qa');
+  const { t } = useTranslation('qa');
   const { theme } = useUnistyles();
   const insets = useSafeAreaInsets();
   const [loading, setLoading] = useState(true);
@@ -37,20 +37,19 @@ export default function MessagesScreen() {
   );
 
   const Row = (it: QaThreadListItem) => (
-    <Pressable
+    <ConversationRow
       key={it.id}
-      onPress={() => router.push({ pathname: '/qa/[threadId]', params: { threadId: it.id } })}
-    >
-      <Card>
-        <Stack gap="xs">
-          <Text variant="label">{it.title}</Text>
-          <Text variant="caption" color="textMuted">
-            {t(`scope.${it.scope}` as const)} · {t(`status.${it.status}` as const)} ·{' '}
-            {formatDateTime(it.last_message_at, i18n.language)}
-          </Text>
-        </Stack>
-      </Card>
-    </Pressable>
+      title={it.title}
+      avatarText={it.title}
+      timestamp={it.last_message_at}
+      snippet={it.last_snippet}
+      isAnswer={it.last_is_answer}
+      attachmentType={it.last_attachment_type}
+      statusLabel={t(`status.${it.status}` as const)}
+      onPress={() =>
+        router.push({ pathname: '/qa/[threadId]', params: { threadId: it.id } })
+      }
+    />
   );
 
   return (
@@ -74,7 +73,7 @@ export default function MessagesScreen() {
             <Button label={t('messages.askCta')} onPress={() => router.push('/sheikh')} />
           </Stack>
         ) : (
-          <Stack gap="md">{threads.map(Row)}</Stack>
+          <Stack gap="xs">{threads.map(Row)}</Stack>
         )}
       </Box>
     </ScrollView>
