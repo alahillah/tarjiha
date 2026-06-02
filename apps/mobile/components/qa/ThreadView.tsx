@@ -7,10 +7,15 @@ import {
   KeyboardAvoidingView,
   Platform,
   Pressable,
+  StyleSheet,
   TextInput,
   View,
 } from 'react-native';
+import { Stack as NavStack } from 'expo-router';
+import { useHeaderHeight } from '@react-navigation/elements';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MaterialIcons } from '@expo/vector-icons';
+import * as Clipboard from 'expo-clipboard';
 import * as ImagePicker from 'expo-image-picker';
 import * as DocumentPicker from 'expo-document-picker';
 import {
@@ -53,6 +58,13 @@ function dayKey(iso: string): string {
   return new Date(iso).toISOString().slice(0, 10);
 }
 
+function initials(source: string): string {
+  const parts = source.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return '…';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+}
+
 type Row =
   | { kind: 'date'; id: string; label: string }
   | { kind: 'msg'; id: string; m: QaMessage; showName: boolean };
@@ -60,6 +72,8 @@ type Row =
 export function QaThreadView({ threadId }: { threadId: string }) {
   const { t, i18n } = useTranslation('qa');
   const { theme } = useUnistyles();
+  const insets = useSafeAreaInsets();
+  const headerHeight = useHeaderHeight();
 
   const [loading, setLoading] = useState(true);
   const [thread, setThread] = useState<QaThreadDetail | null>(null);
@@ -127,6 +141,21 @@ export function QaThreadView({ threadId }: { threadId: string }) {
     if (!last) return false;
     return new Date(at).getTime() >= new Date(last.created_at).getTime();
   }, [thread?.counterpart_read_at, myLastMessageId, messages]);
+
+  // Who the current user is talking to — used for the chat header. Prefer the
+  // most recent inbound sender name; otherwise fall back to a sensible label
+  // (the asker is anonymous to the answerer; the answerer is "a sheikh/imam").
+  const counterpartName = useMemo(() => {
+    for (let i = messages.length - 1; i >= 0; i--) {
+      const m = messages[i];
+      if (!m.is_mine && !m.is_system && m.sender_name) return m.sender_name;
+    }
+    if (!thread) return t('title');
+    if (thread.can_answer) return t('thread.anonymousAsker');
+    return t(`scope.${thread.scope}` as const);
+  }, [messages, thread, t]);
+
+  const statusLabel = thread ? t(`status.${thread.status}` as const) : '';
 
   // Build display rows (chronological) with date separators + name grouping,
   // then reverse for the inverted FlatList (index 0 = newest at the bottom).
@@ -318,24 +347,48 @@ export function QaThreadView({ threadId }: { threadId: string }) {
     }
   };
 
-  const handleReport = (targetId: string) => {
-    Alert.prompt?.(
-      t('report.title'),
-      t('report.reasonPlaceholder'),
-      async (reason?: string) => {
-        if (!reason?.trim()) return;
-        try {
-          await reportContent({
-            targetType: 'message',
-            targetId,
-            reason: reason.trim(),
-          });
-          Alert.alert(t('report.done'));
-        } catch (e) {
-          Alert.alert(String((e as Error)?.message ?? e));
-        }
+  // Thread-level actions live in a header overflow menu (answerers only), so the
+  // composer stays focused on writing a message.
+  const showThreadMenu = () => {
+    if (!thread) return;
+    const closed = thread.status === 'closed';
+    Alert.alert(thread.title, undefined, [
+      { text: t('thread.publish'), onPress: openPublish },
+      {
+        text: closed ? t('thread.reopen') : t('thread.close'),
+        style: closed ? 'default' : 'destructive',
+        onPress: () => handleStatus(closed ? 'in_progress' : 'closed'),
       },
-    );
+      { text: t('thread.cancel'), style: 'cancel' },
+    ]);
+  };
+
+  const handleReport = (targetId: string) => {
+    const submit = async (reason: string) => {
+      const trimmed = reason.trim();
+      if (!trimmed) return;
+      try {
+        await reportContent({ targetType: 'message', targetId, reason: trimmed });
+        Alert.alert(t('report.done'));
+      } catch (e) {
+        Alert.alert(String((e as Error)?.message ?? e));
+      }
+    };
+    // Alert.prompt is iOS-only; fall back to a confirm + generic reason elsewhere.
+    if (Platform.OS === 'ios' && Alert.prompt) {
+      Alert.prompt(t('report.title'), t('report.reasonPlaceholder'), (r?: string) =>
+        submit(r ?? ''),
+      );
+    } else {
+      Alert.alert(t('report.title'), t('report.reasonPlaceholder'), [
+        { text: t('thread.cancel'), style: 'cancel' },
+        {
+          text: t('report.submit'),
+          style: 'destructive',
+          onPress: () => submit(t('report.genericReason')),
+        },
+      ]);
+    }
   };
 
   const renderRow = useCallback(
@@ -392,24 +445,53 @@ export function QaThreadView({ threadId }: { threadId: string }) {
   }
 
   return (
-    <KeyboardAvoidingView
-      style={{ flex: 1, backgroundColor: theme.colors.background }}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      keyboardVerticalOffset={Platform.OS === 'ios' ? 88 : 0}
-    >
+    <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
+      <NavStack.Screen
+        options={{
+          headerTitleAlign: 'left',
+          headerTitle: () => (
+            <ChatHeaderTitle
+              name={counterpartName}
+              subtitle={statusLabel}
+              theme={theme}
+            />
+          ),
+          headerRight: canAnswer
+            ? () => (
+                <Pressable onPress={showThreadMenu} hitSlop={8}>
+                  <MaterialIcons
+                    name="more-vert"
+                    size={24}
+                    color={theme.colors.text}
+                  />
+                </Pressable>
+              )
+            : undefined,
+        }}
+      />
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        keyboardVerticalOffset={headerHeight}
+      >
       <FlatList
         data={rows}
         keyExtractor={(r) => r.id}
         renderItem={renderRow}
         inverted
-        contentContainerStyle={{ padding: theme.spacing.lg, gap: theme.spacing.xs }}
+        contentContainerStyle={{
+          paddingHorizontal: theme.spacing.lg,
+          paddingTop: theme.spacing.lg,
+          paddingBottom: theme.spacing.sm,
+          gap: theme.spacing.xs,
+        }}
         ListFooterComponent={
-          <View style={{ alignItems: 'center', paddingBottom: theme.spacing.md }}>
-            <Text variant="headingSm" style={{ textAlign: 'center' }}>
-              {thread.title}
-            </Text>
-            <Text variant="caption">{t(`status.${thread.status}` as const)}</Text>
-          </View>
+          <ConversationStart
+            thread={thread}
+            theme={theme}
+            t={t}
+            locale={i18n.language}
+          />
         }
         ListEmptyComponent={
           <Text variant="bodyMuted" style={{ textAlign: 'center' }}>
@@ -425,7 +507,9 @@ export function QaThreadView({ threadId }: { threadId: string }) {
       {publishing ? (
         <View
           style={{
-            padding: theme.spacing.md,
+            paddingHorizontal: theme.spacing.md,
+            paddingTop: theme.spacing.md,
+            paddingBottom: insets.bottom + theme.spacing.md,
             borderTopWidth: 1,
             borderTopColor: theme.colors.border,
             backgroundColor: theme.colors.surface,
@@ -462,7 +546,7 @@ export function QaThreadView({ threadId }: { threadId: string }) {
                 disabled={busy}
               />
               <Button
-                label={t('thread.reopen')}
+                label={t('thread.cancel')}
                 variant="ghost"
                 onPress={() => setPublishing(false)}
               />
@@ -492,13 +576,12 @@ export function QaThreadView({ threadId }: { threadId: string }) {
           canAnswer={canAnswer}
           asAnswer={asAnswer}
           toggleAsAnswer={() => setAsAnswer((v) => !v)}
-          onPublish={openPublish}
-          onClose={() => handleStatus('closed')}
           isOpenPool={Boolean(isOpenPool)}
           onClaim={handleClaim}
         />
       )}
-    </KeyboardAvoidingView>
+      </KeyboardAvoidingView>
+    </View>
   );
 }
 
@@ -546,6 +629,36 @@ function MessageBubble({
   const textColor = mine && !m.is_answer ? theme.colors.surface : theme.colors.text;
   const metaColor =
     mine && !m.is_answer ? theme.colors.surface : theme.colors.textMuted;
+  // Received/answer bubbles get a hairline border so they read against the
+  // near-white chat background; the user's own brand-coloured bubble doesn't.
+  const borderWidth = m.is_answer ? 1 : mine ? 0 : StyleSheet.hairlineWidth;
+  const borderColor = m.is_answer ? theme.colors.brand : theme.colors.border;
+
+  // Long-press a bubble for contextual actions (copy / report) instead of
+  // hanging a permanent "Report" link off every incoming message.
+  const onLongPress = () => {
+    const options: {
+      text: string;
+      style?: 'cancel' | 'destructive' | 'default';
+      onPress?: () => void;
+    }[] = [];
+    if (m.body) {
+      options.push({
+        text: t('thread.copy'),
+        onPress: () => void Clipboard.setStringAsync(m.body),
+      });
+    }
+    if (!mine) {
+      options.push({
+        text: t('thread.report'),
+        style: 'destructive',
+        onPress: () => onReport(m.id),
+      });
+    }
+    if (options.length === 0) return;
+    options.push({ text: t('thread.cancel'), style: 'cancel' });
+    Alert.alert('', undefined, options);
+  };
 
   return (
     <View
@@ -567,12 +680,14 @@ function MessageBubble({
           {m.sender_name ?? t('thread.anonymousAsker')}
         </Text>
       ) : null}
-      <View
+      <Pressable
+        onLongPress={onLongPress}
+        delayLongPress={250}
         style={{
           backgroundColor: bubbleBg,
           borderRadius: theme.radii.lg,
-          borderWidth: m.is_answer ? 1 : 0,
-          borderColor: theme.colors.brand,
+          borderWidth,
+          borderColor,
           paddingHorizontal: theme.spacing.md,
           paddingVertical: theme.spacing.sm,
           gap: theme.spacing.xs,
@@ -606,39 +721,27 @@ function MessageBubble({
             flexDirection: 'row',
             alignItems: 'center',
             justifyContent: 'flex-end',
-            gap: theme.spacing.sm,
+            gap: 4,
           }}
         >
-          {!mine ? (
-            <Pressable onPress={() => onReport(m.id)} hitSlop={8}>
-              <Text variant="caption" style={{ color: theme.colors.danger }}>
-                {t('thread.report')}
-              </Text>
-            </Pressable>
-          ) : null}
           <Text variant="caption" style={{ color: metaColor }}>
             {timeOnly(m.created_at, i18n.language)}
           </Text>
           {receipt ? (
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
-              <MaterialIcons
-                name={receipt === 'read' ? 'done-all' : 'done'}
-                size={14}
-                color={
-                  receipt === 'read'
-                    ? mine && !m.is_answer
-                      ? theme.colors.surface
-                      : theme.colors.brandStrong
-                    : metaColor
-                }
-              />
-              <Text variant="caption" style={{ color: metaColor }}>
-                {t(receipt === 'read' ? 'thread.read' : 'thread.sent')}
-              </Text>
-            </View>
+            <MaterialIcons
+              name={receipt === 'read' ? 'done-all' : 'done'}
+              size={15}
+              color={
+                receipt === 'read'
+                  ? mine && !m.is_answer
+                    ? theme.colors.surface
+                    : theme.colors.brandStrong
+                  : metaColor
+              }
+            />
           ) : null}
         </View>
-      </View>
+      </Pressable>
     </View>
   );
 }
@@ -663,8 +766,6 @@ type ComposerProps = {
   canAnswer: boolean;
   asAnswer: boolean;
   toggleAsAnswer: () => void;
-  onPublish: () => void;
-  onClose: () => void;
   isOpenPool: boolean;
   onClaim: () => void;
 };
@@ -690,12 +791,11 @@ function Composer(props: ComposerProps) {
     canAnswer,
     asAnswer,
     toggleAsAnswer,
-    onPublish,
-    onClose,
     isOpenPool,
     onClaim,
   } = props;
 
+  const insets = useSafeAreaInsets();
   const canSend = (draft.trim().length > 0 || pending.length > 0) && !busy;
 
   const mm = Math.floor(recDuration / 60);
@@ -706,7 +806,9 @@ function Composer(props: ComposerProps) {
   return (
     <View
       style={{
-        padding: theme.spacing.md,
+        paddingHorizontal: theme.spacing.md,
+        paddingTop: theme.spacing.md,
+        paddingBottom: Math.max(theme.spacing.md, insets.bottom),
         gap: theme.spacing.sm,
         borderTopWidth: 1,
         borderTopColor: theme.colors.border,
@@ -859,53 +961,42 @@ function Composer(props: ComposerProps) {
       )}
 
       {canAnswer ? (
-        <View
+        <Pressable
+          onPress={toggleAsAnswer}
+          hitSlop={6}
           style={{
             flexDirection: 'row',
             alignItems: 'center',
-            justifyContent: 'space-between',
+            alignSelf: 'flex-start',
+            gap: theme.spacing.sm,
           }}
         >
-          <Pressable
-            onPress={toggleAsAnswer}
-            style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: theme.spacing.sm,
-            }}
-          >
-            <View
-              style={{
-                width: 20,
-                height: 20,
-                borderRadius: theme.radii.sm,
-                borderWidth: 1,
-                borderColor: theme.colors.border,
-                backgroundColor: asAnswer ? theme.colors.brand : 'transparent',
-              }}
-            />
-            <Text variant="caption">{t('thread.markAsAnswer')}</Text>
-          </Pressable>
-
           <View
             style={{
-              flexDirection: 'row',
-              gap: theme.spacing.md,
+              width: 22,
+              height: 22,
+              borderRadius: theme.radii.sm,
+              borderWidth: 1.5,
+              borderColor: asAnswer ? theme.colors.brand : theme.colors.borderStrong,
+              backgroundColor: asAnswer ? theme.colors.brand : 'transparent',
               alignItems: 'center',
+              justifyContent: 'center',
             }}
           >
-            <Pressable onPress={onPublish} hitSlop={8}>
-              <Text variant="caption" style={{ color: theme.colors.brand }}>
-                {t('thread.publish')}
-              </Text>
-            </Pressable>
-            <Pressable onPress={onClose} hitSlop={8}>
-              <Text variant="caption" style={{ color: theme.colors.danger }}>
-                {t('thread.close')}
-              </Text>
-            </Pressable>
+            {asAnswer ? (
+              <MaterialIcons name="check" size={16} color={theme.colors.surface} />
+            ) : null}
           </View>
-        </View>
+          <Text
+            variant="caption"
+            style={{
+              color: asAnswer ? theme.colors.brandStrong : theme.colors.textMuted,
+              fontWeight: asAnswer ? '700' : undefined,
+            }}
+          >
+            {t('thread.markAsAnswer')}
+          </Text>
+        </Pressable>
       ) : null}
     </View>
   );
@@ -944,5 +1035,153 @@ function Field({
         }}
       />
     </Stack>
+  );
+}
+
+/** Native-header title: avatar + who you're talking to + status subtitle. */
+function ChatHeaderTitle({
+  name,
+  subtitle,
+  theme,
+}: {
+  name: string;
+  subtitle: string;
+  theme: ReturnType<typeof useUnistyles>['theme'];
+}) {
+  return (
+    <View
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: theme.spacing.sm,
+        maxWidth: 220,
+      }}
+    >
+      <View
+        style={{
+          width: 34,
+          height: 34,
+          borderRadius: 17,
+          backgroundColor: theme.colors.brandSoft,
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
+        <Text
+          variant="caption"
+          style={{ color: theme.colors.brandStrong, fontWeight: '700' }}
+        >
+          {initials(name)}
+        </Text>
+      </View>
+      <View style={{ flexShrink: 1 }}>
+        <Text variant="label" numberOfLines={1} style={{ fontWeight: '700' }}>
+          {name}
+        </Text>
+        {subtitle ? (
+          <Text variant="caption" numberOfLines={1}>
+            {subtitle}
+          </Text>
+        ) : null}
+      </View>
+    </View>
+  );
+}
+
+// Statuses that read as "resolved" get the brand-coloured pill; the rest are neutral.
+const BRAND_STATUSES = new Set(['answered', 'resolved_by_kb']);
+
+function StatusPill({
+  status,
+  label,
+  theme,
+}: {
+  status: string;
+  label: string;
+  theme: ReturnType<typeof useUnistyles>['theme'];
+}) {
+  const brand = BRAND_STATUSES.has(status);
+  return (
+    <View
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 4,
+        paddingHorizontal: theme.spacing.md,
+        paddingVertical: 4,
+        borderRadius: theme.radii.pill,
+        backgroundColor: brand ? theme.colors.brandSoft : theme.colors.surfaceMuted,
+      }}
+    >
+      {brand ? (
+        <MaterialIcons
+          name="check-circle"
+          size={13}
+          color={theme.colors.brandStrong}
+        />
+      ) : null}
+      <Text
+        variant="caption"
+        style={{ color: brand ? theme.colors.brandStrong : theme.colors.textMuted }}
+      >
+        {label}
+      </Text>
+    </View>
+  );
+}
+
+/** The pinned "subject" header at the very top of the conversation. */
+function ConversationStart({
+  thread,
+  theme,
+  t,
+  locale,
+}: {
+  thread: QaThreadDetail;
+  theme: ReturnType<typeof useUnistyles>['theme'];
+  t: (k: string) => string;
+  locale: string;
+}) {
+  const created = formatDate(thread.created_at, locale, {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
+  return (
+    <View
+      style={{
+        alignItems: 'center',
+        gap: theme.spacing.sm,
+        paddingTop: theme.spacing.xs,
+        paddingBottom: theme.spacing.lg,
+      }}
+    >
+      <View
+        style={{
+          width: 56,
+          height: 56,
+          borderRadius: 28,
+          backgroundColor: theme.colors.brandSoft,
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
+        <MaterialIcons name="forum" size={26} color={theme.colors.brandStrong} />
+      </View>
+      <Text variant="caption" style={{ color: theme.colors.textMuted }}>
+        {t(`scope.${thread.scope}`)}
+      </Text>
+      <Text variant="headingSm" style={{ textAlign: 'center' }}>
+        {thread.title}
+      </Text>
+      <StatusPill
+        status={thread.status}
+        label={t(`status.${thread.status}`)}
+        theme={theme}
+      />
+      <Text variant="caption" style={{ color: theme.colors.textMuted }}>
+        {created}
+      </Text>
+    </View>
   );
 }

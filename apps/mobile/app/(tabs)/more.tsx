@@ -10,7 +10,6 @@ import { Box, Stack, Text } from '@tarjiha/ui';
 
 import { MenuRow, MenuSection } from '@/components/menu/MenuRow';
 import { useAuth } from '@/hooks/use-auth';
-import { useProfile } from '@/hooks/use-profile';
 import { useMyMosques } from '@/hooks/use-my-mosques';
 import { useThemePreference } from '@/hooks/use-theme-preference';
 import { supabase } from '@/lib/supabase';
@@ -29,7 +28,6 @@ export default function MoreScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { user } = useAuth();
-  const { profile } = useProfile();
   const { mosques } = useMyMosques();
   const { preference: themePref } = useThemePreference();
 
@@ -71,8 +69,6 @@ export default function MoreScreen() {
     ]);
   }, [t]);
 
-  const displayName = profile?.display_name || user?.email || '—';
-  const email = user?.email ?? undefined;
   const langLabel = LANG_LABELS[i18n.language] ?? i18n.language;
   const themeLabel = t(`appearance.${themePref}`);
   const appVersion =
@@ -86,12 +82,6 @@ export default function MoreScreen() {
       <Box paddingX="xl" paddingY="lg" gap="lg">
         <Stack gap="xs">
           <Text variant="displayMd">{t('title')}</Text>
-          <Text variant="bodyMuted">{displayName}</Text>
-          {email && email !== displayName ? (
-            <Text variant="caption" color="textMuted">
-              {email}
-            </Text>
-          ) : null}
         </Stack>
 
         <MenuSection title={t('sections.account')}>

@@ -8,7 +8,13 @@ export default function QaThreadScreen() {
   const { t } = useTranslation('qa');
   return (
     <>
-      <NavStack.Screen options={{ title: t('title'), headerShown: true }} />
+      <NavStack.Screen
+        options={{
+          title: t('title'),
+          headerShown: true,
+          headerBackButtonDisplayMode: 'minimal',
+        }}
+      />
       {threadId ? <QaThreadView threadId={threadId} /> : null}
     </>
   );

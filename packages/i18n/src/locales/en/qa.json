@@ -63,6 +63,8 @@
     "assign": "Assign",
     "read": "Read",
     "sent": "Sent",
+    "copy": "Copy",
+    "cancel": "Cancel",
     "loadError": "Couldn't load this conversation.",
     "recording": "Recording…",
     "micDenied": "Microphone permission is required to record a voice note.",
@@ -131,6 +133,11 @@
   "sheikh": {
     "directoryTitle": "Verified sheikhs",
     "directorySubtitle": "Platform-verified scholars available to answer your questions.",
+    "poolSubtitle": "Sent to the first verified scholar who's free — usually the fastest reply.",
+    "orChoose": "Or pick a specific scholar",
+    "availableCount": "{{count}} available now",
+    "searchPlaceholder": "Search by name or topic",
+    "noResults": "No scholars match your search.",
     "noSheikhs": "No verified sheikhs available yet.",
     "accepting": "Accepting questions",
     "notAccepting": "Not taking questions",
@@ -171,6 +178,7 @@
     "title": "Report content",
     "reason": "Reason",
     "reasonPlaceholder": "Tell us what's wrong…",
+    "genericReason": "Reported from conversation",
     "submit": "Submit report",
     "done": "Thank you. Our team will review this."
   },

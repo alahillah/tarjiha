@@ -170,7 +170,6 @@ export default function DiscoverScreen() {
     <Box paddingX="xl" paddingY="lg" gap="md">
       <Stack gap="xs">
         <Text variant="displayMd">{t('nearby.title')}</Text>
-        <Text variant="bodyMuted">{t('nearby.subtitle')}</Text>
       </Stack>
       <View
         style={{

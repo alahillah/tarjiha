@@ -147,7 +147,6 @@ export default function MessagesScreen() {
         <Box paddingX="xl" paddingY="lg" gap="lg">
           <Stack gap="xs">
             <Text variant="displayMd">{t('messages.title')}</Text>
-            <Text variant="bodyMuted">{t('messages.subtitle')}</Text>
           </Stack>
 
           {hasAnswering ? (
