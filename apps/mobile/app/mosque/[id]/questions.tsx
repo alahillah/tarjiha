@@ -217,6 +217,7 @@ function Inner({ mosqueId }: { mosqueId: string }) {
                 isAnswer={th.last_is_answer}
                 attachmentType={th.last_attachment_type}
                 statusLabel={t(`status.${th.status}` as const)}
+                unreadCount={th.unread_count}
                 onPress={() =>
                   router.push({
                     pathname: '/qa/[threadId]',

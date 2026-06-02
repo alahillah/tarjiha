@@ -33,6 +33,7 @@ import {
   claimThread,
   getThread,
   listThreadMessages,
+  markThreadRead,
   postMessage,
   publishAnswer,
   reportContent,
@@ -83,6 +84,7 @@ export function QaThreadView({ threadId }: { threadId: string }) {
     ]);
     setThread(th);
     setMessages(msgs);
+    void markThreadRead(threadId).catch(() => {});
   }, [threadId]);
 
   useEffect(() => {
@@ -107,6 +109,24 @@ export function QaThreadView({ threadId }: { threadId: string }) {
 
   const canAnswer = Boolean(thread?.can_answer);
   const isOpenPool = thread?.scope === 'independent' && !thread?.sheikh_id;
+
+  // Read receipt: the id of my latest non-system message, and whether the
+  // counterpart's read watermark has reached it.
+  const myLastMessageId = useMemo(() => {
+    for (let i = messages.length - 1; i >= 0; i--) {
+      const m = messages[i];
+      if (m.is_mine && !m.is_system) return m.id;
+    }
+    return null;
+  }, [messages]);
+
+  const lastReadByCounterpart = useMemo(() => {
+    const at = thread?.counterpart_read_at;
+    if (!at || !myLastMessageId) return false;
+    const last = messages.find((m) => m.id === myLastMessageId);
+    if (!last) return false;
+    return new Date(at).getTime() >= new Date(last.created_at).getTime();
+  }, [thread?.counterpart_read_at, myLastMessageId, messages]);
 
   // Build display rows (chronological) with date separators + name grouping,
   // then reverse for the inverted FlatList (index 0 = newest at the bottom).
@@ -341,11 +361,18 @@ export function QaThreadView({ threadId }: { threadId: string }) {
           m={item.m}
           showName={item.showName}
           onReport={handleReport}
+          receipt={
+            item.m.id === myLastMessageId
+              ? lastReadByCounterpart
+                ? 'read'
+                : 'sent'
+              : null
+          }
         />
       );
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [theme],
+    [theme, myLastMessageId, lastReadByCounterpart],
   );
 
   if (loading) {
@@ -479,10 +506,12 @@ function MessageBubble({
   m,
   showName,
   onReport,
+  receipt,
 }: {
   m: QaMessage;
   showName: boolean;
   onReport: (id: string) => void;
+  receipt?: 'read' | 'sent' | null;
 }) {
   const { t, i18n } = useTranslation('qa');
   const { theme } = useUnistyles();
@@ -590,6 +619,24 @@ function MessageBubble({
           <Text variant="caption" style={{ color: metaColor }}>
             {timeOnly(m.created_at, i18n.language)}
           </Text>
+          {receipt ? (
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
+              <MaterialIcons
+                name={receipt === 'read' ? 'done-all' : 'done'}
+                size={14}
+                color={
+                  receipt === 'read'
+                    ? mine && !m.is_answer
+                      ? theme.colors.surface
+                      : theme.colors.brandStrong
+                    : metaColor
+                }
+              />
+              <Text variant="caption" style={{ color: metaColor }}>
+                {t(receipt === 'read' ? 'thread.read' : 'thread.sent')}
+              </Text>
+            </View>
+          ) : null}
         </View>
       </View>
     </View>

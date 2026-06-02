@@ -219,6 +219,11 @@ export async function listThreadMessages(threadId: string): Promise<QaMessage[]>
   return data ?? [];
 }
 
+export async function markThreadRead(threadId: string): Promise<void> {
+  const { error } = await supabase.rpc('qa_mark_read', { p_thread: threadId });
+  if (error) throw error;
+}
+
 export async function listMosqueInbox(
   mosqueId: string,
 ): Promise<QaMosqueInboxItem[]> {

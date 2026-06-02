@@ -46,6 +46,7 @@ export default function MessagesScreen() {
       isAnswer={it.last_is_answer}
       attachmentType={it.last_attachment_type}
       statusLabel={t(`status.${it.status}` as const)}
+      unreadCount={it.unread_count}
       onPress={() =>
         router.push({ pathname: '/qa/[threadId]', params: { threadId: it.id } })
       }

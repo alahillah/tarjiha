@@ -55,6 +55,8 @@
     "reopen": "Reopen",
     "report": "Report",
     "assign": "Assign",
+    "read": "Read",
+    "sent": "Sent",
     "loadError": "Couldn't load this conversation.",
     "recording": "Recording…",
     "micDenied": "Microphone permission is required to record a voice note.",

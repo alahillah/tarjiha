@@ -1700,6 +1700,7 @@ export type Database = {
           last_snippet: string
           last_is_answer: boolean
           last_attachment_type: string | null
+          unread_count: number
         }[]
       }
       qa_get_thread: {
@@ -1719,6 +1720,7 @@ export type Database = {
           last_message_at: string
           created_at: string
           can_answer: boolean
+          counterpart_read_at: string | null
         }[]
       }
       qa_thread_messages: {
@@ -1735,6 +1737,10 @@ export type Database = {
           is_mine: boolean
         }[]
       }
+      qa_mark_read: {
+        Args: { p_thread: string }
+        Returns: undefined
+      }
       qa_mosque_inbox: {
         Args: { p_mosque: string }
         Returns: {
@@ -1749,6 +1755,7 @@ export type Database = {
           last_snippet: string
           last_is_answer: boolean
           last_attachment_type: string | null
+          unread_count: number
         }[]
       }
       qa_sheikh_inbox: {
@@ -1765,6 +1772,7 @@ export type Database = {
           last_snippet: string
           last_is_answer: boolean
           last_attachment_type: string | null
+          unread_count: number
         }[]
       }
       staff_list_sheikh_applications: {

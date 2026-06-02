@@ -37,6 +37,7 @@ export type ConversationRowProps = {
   attachmentType?: string | null;
   statusLabel?: string | null;
   accent?: boolean;
+  unreadCount?: number | null;
   onPress: () => void;
 };
 
@@ -49,10 +50,13 @@ export function ConversationRow({
   attachmentType,
   statusLabel,
   accent,
+  unreadCount,
   onPress,
 }: ConversationRowProps) {
   const { t, i18n } = useTranslation('qa');
   const { theme } = useUnistyles();
+
+  const unread = (unreadCount ?? 0) > 0;
 
   const attachmentIcon =
     attachmentType === 'image'
@@ -105,10 +109,23 @@ export function ConversationRow({
               gap: theme.spacing.sm,
             }}
           >
-            <Text variant="label" numberOfLines={1} style={{ flex: 1 }}>
+            <Text
+              variant="label"
+              numberOfLines={1}
+              style={{
+                flex: 1,
+                fontWeight: unread ? '700' : undefined,
+              }}
+            >
               {title}
             </Text>
-            <Text variant="caption" style={{ color: theme.colors.textMuted }}>
+            <Text
+              variant="caption"
+              style={{
+                color: unread ? theme.colors.brandStrong : theme.colors.textMuted,
+                fontWeight: unread ? '700' : undefined,
+              }}
+            >
               {threadTime(timestamp, i18n.language)}
             </Text>
           </View>
@@ -137,11 +154,34 @@ export function ConversationRow({
             <Text
               variant="caption"
               numberOfLines={1}
-              style={{ flex: 1, color: theme.colors.textMuted }}
+              style={{
+                flex: 1,
+                color: unread ? theme.colors.text : theme.colors.textMuted,
+                fontWeight: unread ? '600' : undefined,
+              }}
             >
               {previewText}
             </Text>
-            {statusLabel ? (
+            {unread ? (
+              <View
+                style={{
+                  minWidth: 20,
+                  height: 20,
+                  paddingHorizontal: 6,
+                  borderRadius: 10,
+                  backgroundColor: theme.colors.brand,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                <Text
+                  variant="caption"
+                  style={{ color: theme.colors.surface, fontWeight: '700' }}
+                >
+                  {(unreadCount ?? 0) > 99 ? '99+' : unreadCount}
+                </Text>
+              </View>
+            ) : statusLabel ? (
               <View
                 style={{
                   paddingHorizontal: theme.spacing.sm,

@@ -55,6 +55,7 @@ export default function SheikhInboxScreen() {
       attachmentType={it.last_attachment_type}
       statusLabel={t(`status.${it.status}` as const)}
       accent={it.is_open_pool}
+      unreadCount={it.unread_count}
       onPress={() =>
         router.push({ pathname: '/qa/[threadId]', params: { threadId: it.id } })
       }
