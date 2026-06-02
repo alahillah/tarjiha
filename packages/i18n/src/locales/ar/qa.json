@@ -9,7 +9,13 @@
     "title": "الرسائل",
     "subtitle": "محادثاتك مع الأئمة والمشايخ المعتمدين.",
     "empty": "لم تطرح أي أسئلة بعد.",
-    "askCta": "اطرح سؤالاً"
+    "askCta": "اطرح سؤالاً",
+    "newQuestion": "سؤال جديد",
+    "filterAll": "الكل",
+    "filterAsked": "أسئلتي",
+    "filterAnswering": "للإجابة",
+    "emptyAnswering": "لا توجد أسئلة للإجابة عليها الآن.",
+    "emptyFiltered": "لا يوجد شيء هنا بعد."
   },
   "ask": {
     "title": "اطرح سؤالاً",

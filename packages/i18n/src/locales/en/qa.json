@@ -9,7 +9,13 @@
     "title": "Messages",
     "subtitle": "Your conversations with imams and verified sheikhs.",
     "empty": "You haven't asked any questions yet.",
-    "askCta": "Ask a question"
+    "askCta": "Ask a question",
+    "newQuestion": "New question",
+    "filterAll": "All",
+    "filterAsked": "Asked",
+    "filterAnswering": "Answering",
+    "emptyAnswering": "No questions to answer right now.",
+    "emptyFiltered": "Nothing here yet."
   },
   "ask": {
     "title": "Ask a question",
