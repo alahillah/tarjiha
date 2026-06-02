@@ -10,6 +10,8 @@ import { Box, Button, Card, Stack, Text } from '@tarjiha/ui';
 
 import { distanceToKaabaKm, qiblaBearing, toHijri } from '@tarjiha/core';
 
+import { magneticToTrue } from '@/lib/declination';
+
 type Coords = { lat: number; lng: number };
 
 const CACHED_COORDS_KEY = 'tarjiha:qibla:lastCoords';
@@ -29,9 +31,13 @@ function blendHeading(prev: number | null, next: number, alpha: number): number 
   return (a + 360) % 360;
 }
 
-function useDeviceHeading(): HeadingSample | null {
+function useDeviceHeading(coords: Coords | null): HeadingSample | null {
   const [sample, setSample] = useState<HeadingSample | null>(null);
   const smoothed = useRef<number | null>(null);
+  // Keep the latest coords in a ref so the sensor subscription (set up once)
+  // can apply an up-to-date magnetic declination without re-subscribing.
+  const coordsRef = useRef<Coords | null>(coords);
+  coordsRef.current = coords;
 
   useEffect(() => {
     let mounted = true;
@@ -41,14 +47,23 @@ function useDeviceHeading(): HeadingSample | null {
       setSample({ value: smoothed.current, accuracy });
     };
 
+    // Convert a magnetic-north heading to true north using the local
+    // declination. The qibla bearing is referenced to true north, so this
+    // keeps magnetic-only sources (Android / magnetometer fallback) accurate.
+    const magToTrue = (mag: number) => {
+      const c = coordsRef.current;
+      return c ? magneticToTrue(mag, c.lat, c.lng) : mag;
+    };
+
     if (Platform.OS === 'web') {
       const handler = (e: DeviceOrientationEvent & { webkitCompassHeading?: number; webkitCompassAccuracy?: number }) => {
         if (typeof e.webkitCompassHeading === 'number') {
+          // iOS Safari: webkitCompassHeading is already true-north referenced.
           apply(e.webkitCompassHeading, typeof e.webkitCompassAccuracy === 'number' ? e.webkitCompassAccuracy : null);
         } else if (typeof e.alpha === 'number') {
           // alpha: 0 when device top points to magnetic north, increases counter-clockwise.
-          // Note: this is magnetic, not true; declination is not corrected on web.
-          apply((360 - e.alpha) % 360, null);
+          // This is magnetic, so correct it to true north via local declination.
+          apply(magToTrue((360 - e.alpha) % 360), null);
         }
       };
       if (typeof window !== 'undefined' && 'DeviceOrientationEvent' in window) {
@@ -65,14 +80,17 @@ function useDeviceHeading(): HeadingSample | null {
     }
 
     // Native: use expo-location's fused heading. It is tilt-compensated
-    // (accelerometer + magnetometer/gyro) and exposes a true-north heading
-    // when the OS can compute it, which matches qiblaBearing's reference frame.
+    // (accelerometer + magnetometer/gyro). iOS exposes a true-north heading;
+    // Android usually returns trueHeading = -1, so we correct magHeading with
+    // the WMM declination ourselves to match qiblaBearing's true-north frame.
     let sub: Location.LocationSubscription | null = null;
     (async () => {
       try {
         sub = await Location.watchHeadingAsync((h) => {
-          // trueHeading is -1 when unavailable (e.g., Android without GPS fix).
-          const value = h.trueHeading != null && h.trueHeading >= 0 ? h.trueHeading : h.magHeading;
+          const value =
+            h.trueHeading != null && h.trueHeading >= 0
+              ? h.trueHeading
+              : magToTrue(h.magHeading);
           const acc = typeof h.accuracy === 'number' ? h.accuracy : null;
           apply(value, acc);
         });
@@ -85,7 +103,7 @@ function useDeviceHeading(): HeadingSample | null {
           const mag = Magnetometer.addListener(({ x, y }: { x: number; y: number }) => {
             let angle = Math.atan2(y, x) * (180 / Math.PI);
             angle = (450 - angle) % 360;
-            apply(angle, null);
+            apply(magToTrue(angle), null);
           });
           sub = { remove: () => mag.remove() } as Location.LocationSubscription;
         } catch {
@@ -118,22 +136,43 @@ function CompassFace({
   const aligned =
     heading != null && Math.abs(((qibla - heading.value + 540) % 360) - 180) < 5;
   const size = 240;
+  const markerColor = aligned ? theme.colors.brand : theme.colors.accent;
 
   return (
     <View style={{ alignItems: 'center', justifyContent: 'center', paddingVertical: theme.spacing.xl }}>
-      <View
-        style={{
-          width: size,
-          height: size,
-          borderRadius: size / 2,
-          borderWidth: 2,
-          borderColor: theme.colors.border,
-          backgroundColor: theme.colors.surface,
-          alignItems: 'center',
-          justifyContent: 'center',
-          transform: [{ rotate: `${faceRotation}deg` }],
-        }}
-      >
+      <View style={{ width: size, height: size }}>
+        {/* Fixed top alignment index — does NOT rotate. The user turns until
+            the qibla marker on the dial points up to meet this index. */}
+        <View
+          style={{
+            position: 'absolute',
+            top: -10,
+            left: size / 2 - 10,
+            width: 0,
+            height: 0,
+            borderLeftWidth: 10,
+            borderRightWidth: 10,
+            borderTopWidth: 16,
+            borderLeftColor: 'transparent',
+            borderRightColor: 'transparent',
+            borderTopColor: markerColor,
+            zIndex: 2,
+          }}
+        />
+
+        <View
+          style={{
+            width: size,
+            height: size,
+            borderRadius: size / 2,
+            borderWidth: 2,
+            borderColor: aligned ? theme.colors.brand : theme.colors.border,
+            backgroundColor: theme.colors.surface,
+            alignItems: 'center',
+            justifyContent: 'center',
+            transform: [{ rotate: `${faceRotation}deg` }],
+          }}
+        >
         {/* Cardinal labels */}
         {[
           { label: 'N', rot: 0, color: theme.colors.danger },
@@ -157,7 +196,9 @@ function CompassFace({
           </View>
         ))}
 
-        {/* Qibla arrow */}
+        {/* Qibla arrow — fixed on the dial at the qibla bearing, so it rotates
+            with the dial. When the device faces the qibla it lines up with the
+            fixed top index above. */}
         <View
           style={{
             position: 'absolute',
@@ -176,7 +217,7 @@ function CompassFace({
               borderBottomWidth: size / 2 - 12,
               borderLeftColor: 'transparent',
               borderRightColor: 'transparent',
-              borderBottomColor: aligned ? theme.colors.brand : theme.colors.accent,
+              borderBottomColor: markerColor,
               marginTop: 12,
             }}
           />
@@ -185,10 +226,11 @@ function CompassFace({
               width: 14,
               height: 14,
               borderRadius: 7,
-              backgroundColor: aligned ? theme.colors.brand : theme.colors.accent,
+              backgroundColor: markerColor,
               marginTop: -2,
             }}
           />
+        </View>
         </View>
       </View>
     </View>
@@ -204,7 +246,7 @@ export default function QiblaScreen() {
   const [permissionDenied, setPermissionDenied] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const heading = useDeviceHeading();
+  const heading = useDeviceHeading(coords);
 
   const requestLocation = useCallback(async () => {
     setLocating(true);
@@ -274,6 +316,16 @@ export default function QiblaScreen() {
     heading != null &&
     Math.abs(((qibla - heading.value + 540) % 360) - 180) < 5;
 
+  // Signed turn needed to face the qibla: positive = clockwise (turn right).
+  const turnHint = useMemo(() => {
+    if (qibla == null || heading == null || aligned) return null;
+    const delta = ((qibla - heading.value + 540) % 360) - 180;
+    const deg = Math.round(Math.abs(delta));
+    return delta > 0
+      ? t('qibla.turnRight', { deg })
+      : t('qibla.turnLeft', { deg });
+  }, [qibla, heading, aligned, t]);
+
   return (
     <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
       <NavStack.Screen options={{ title: t('title'), headerShown: true }} />
@@ -317,6 +369,11 @@ export default function QiblaScreen() {
                   <Text variant="headingMd" color={aligned ? 'brand' : 'text'}>
                     {aligned ? t('qibla.facing') : t('qibla.rotate')}
                   </Text>
+                  {turnHint ? (
+                    <Text variant="bodyMuted" color="accent">
+                      {turnHint}
+                    </Text>
+                  ) : null}
                   <Text variant="bodyMuted">
                     {t('qibla.bearing')}: {Math.round(qibla)}°
                   </Text>
