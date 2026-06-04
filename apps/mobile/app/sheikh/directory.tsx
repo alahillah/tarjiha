@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   I18nManager,
@@ -14,7 +14,7 @@ import { useUnistyles } from 'react-native-unistyles';
 
 import { Card, Stack, Text } from '@tarjiha/ui';
 
-import { type VerifiedSheikh, listVerifiedSheikhs } from '@/lib/qa';
+import { type AppLocale, type VerifiedSheikh, listVerifiedSheikhs } from '@/lib/qa';
 
 type Theme = ReturnType<typeof useUnistyles>['theme'];
 
@@ -29,11 +29,23 @@ function initials(source: string): string {
 }
 
 export default function SheikhDirectoryScreen() {
-  const { t } = useTranslation('qa');
+  const { t, i18n } = useTranslation('qa');
+  const { t: tc } = useTranslation('common');
   const { theme } = useUnistyles();
   const [loading, setLoading] = useState(true);
   const [sheikhs, setSheikhs] = useState<VerifiedSheikh[]>([]);
   const [query, setQuery] = useState('');
+
+  // Default the directory to scholars who answer in the user's language, with an
+  // "All languages" escape. Falls back to All if nobody speaks it (so the first
+  // view is never empty). Only the initial default is auto-set — after the list
+  // loads, the choice is the user's.
+  const myLang = useMemo<AppLocale>(() => {
+    const l = (i18n.language || '').slice(0, 2).toLowerCase();
+    return l === 'ar' || l === 'ur' ? (l as AppLocale) : 'en';
+  }, [i18n.language]);
+  const [langFilter, setLangFilter] = useState<AppLocale | null>(myLang);
+  const didInitFilter = useRef(false);
 
   useFocusEffect(
     useCallback(() => {
@@ -41,7 +53,13 @@ export default function SheikhDirectoryScreen() {
       (async () => {
         try {
           const list = await listVerifiedSheikhs();
-          if (!cancelled) setSheikhs(list);
+          if (cancelled) return;
+          setSheikhs(list);
+          if (!didInitFilter.current) {
+            didInitFilter.current = true;
+            const speaksMine = list.some((s) => (s.languages ?? []).includes(myLang));
+            if (!speaksMine) setLangFilter(null);
+          }
         } catch {
           // ignore — the empty state covers a failed/empty fetch
         } finally {
@@ -51,11 +69,10 @@ export default function SheikhDirectoryScreen() {
       return () => {
         cancelled = true;
       };
-    }, []),
+    }, [myLang]),
   );
 
-  const askPool = () =>
-    router.push({ pathname: '/qa/ask', params: { scope: 'independent' } });
+  const askPool = () => router.push({ pathname: '/qa/ask', params: { scope: 'independent' } });
   const ask = (sheikhId: string) =>
     router.push({ pathname: '/qa/ask', params: { scope: 'independent', sheikhId } });
 
@@ -73,9 +90,10 @@ export default function SheikhDirectoryScreen() {
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return sorted;
-    return sorted.filter((s) =>
-      [
+    return sorted.filter((s) => {
+      if (langFilter && !(s.languages ?? []).includes(langFilter)) return false;
+      if (!q) return true;
+      return [
         s.display_name,
         s.qualifications,
         s.bio,
@@ -85,9 +103,18 @@ export default function SheikhDirectoryScreen() {
         ...(s.topics ?? []),
       ]
         .filter(Boolean)
-        .some((field) => String(field).toLowerCase().includes(q)),
-    );
-  }, [sorted, query]);
+        .some((field) => String(field).toLowerCase().includes(q));
+    });
+  }, [sorted, query, langFilter]);
+
+  // Show the language filter only when the verified scholars actually span more
+  // than one language — otherwise it's just noise.
+  const presentLangs = useMemo(() => {
+    const order: AppLocale[] = ['en', 'ar', 'ur'];
+    const set = new Set<AppLocale>();
+    for (const s of sheikhs) for (const l of s.languages ?? []) set.add(l);
+    return order.filter((l) => set.has(l));
+  }, [sheikhs]);
 
   const availableCount = useMemo(
     () => sheikhs.filter((s) => s.accepting_questions).length,
@@ -98,9 +125,7 @@ export default function SheikhDirectoryScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
-      <NavStack.Screen
-        options={{ title: t('messages.newQuestion'), headerShown: true }}
-      />
+      <NavStack.Screen options={{ title: t('messages.newQuestion'), headerShown: true }} />
       <ScrollView
         contentContainerStyle={{
           padding: theme.spacing.xl,
@@ -137,9 +162,7 @@ export default function SheikhDirectoryScreen() {
             {t('sheikh.orChoose')}
           </Text>
           {!loading && availableCount > 0 ? (
-            <View
-              style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}
-            >
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
               <View
                 style={{
                   width: 7,
@@ -148,12 +171,21 @@ export default function SheikhDirectoryScreen() {
                   backgroundColor: theme.colors.success,
                 }}
               />
-              <Text variant="caption">
-                {t('sheikh.availableCount', { count: availableCount })}
-              </Text>
+              <Text variant="caption">{t('sheikh.availableCount', { count: availableCount })}</Text>
             </View>
           ) : null}
         </View>
+
+        {presentLangs.length > 1 ? (
+          <LanguageFilter
+            theme={theme}
+            langs={presentLangs}
+            value={langFilter}
+            onChange={setLangFilter}
+            allLabel={t('sheikh.allLanguages')}
+            nameOf={(l) => tc(`language.${l}` as const)}
+          />
+        ) : null}
 
         {showSearch ? (
           <SearchBar
@@ -171,11 +203,7 @@ export default function SheikhDirectoryScreen() {
         ) : filtered.length === 0 ? (
           <EmptyState
             theme={theme}
-            message={
-              query.trim().length > 0
-                ? t('sheikh.noResults')
-                : t('sheikh.noSheikhs')
-            }
+            message={query.trim().length > 0 ? t('sheikh.noResults') : t('sheikh.noSheikhs')}
             searching={query.trim().length > 0}
           />
         ) : (
@@ -186,9 +214,7 @@ export default function SheikhDirectoryScreen() {
                 theme={theme}
                 sheikh={s}
                 statusLabel={
-                  s.accepting_questions
-                    ? t('sheikh.accepting')
-                    : t('sheikh.notAccepting')
+                  s.accepting_questions ? t('sheikh.accepting') : t('sheikh.notAccepting')
                 }
                 onAsk={() => ask(s.user_id)}
               />
@@ -248,11 +274,7 @@ function PoolCard({
               {subtitle}
             </Text>
           </View>
-          <MaterialIcons
-            name={CHEVRON}
-            size={22}
-            color={theme.colors.brandStrong}
-          />
+          <MaterialIcons name={CHEVRON} size={22} color={theme.colors.brandStrong} />
         </View>
       )}
     </Pressable>
@@ -270,6 +292,7 @@ function SheikhCard({
   statusLabel: string;
   onAsk: () => void;
 }) {
+  const { t: tc } = useTranslation('common');
   const online = sheikh.accepting_questions;
 
   const chips: string[] = [];
@@ -280,6 +303,7 @@ function SheikhCard({
   if (topics.length > 3) chips.push(`+${topics.length - 3}`);
 
   const detail = sheikh.qualifications ?? sheikh.bio ?? null;
+  const languages = sheikh.languages ?? [];
 
   return (
     <Pressable disabled={!online} onPress={onAsk} accessibilityRole="button">
@@ -292,42 +316,24 @@ function SheikhCard({
             <PresenceAvatar name={sheikh.display_name} online={online} theme={theme} />
 
             <View style={{ flex: 1, gap: theme.spacing.xs }}>
-              <View
-                style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}
-              >
-                <Text
-                  variant="headingSm"
-                  numberOfLines={1}
-                  style={{ flexShrink: 1 }}
-                >
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
+                <Text variant="headingSm" numberOfLines={1} style={{ flexShrink: 1 }}>
                   {sheikh.display_name}
                 </Text>
-                <MaterialIcons
-                  name="verified"
-                  size={16}
-                  color={theme.colors.brand}
-                />
+                <MaterialIcons name="verified" size={16} color={theme.colors.brand} />
                 <View style={{ flex: 1 }} />
                 {online ? (
-                  <MaterialIcons
-                    name={CHEVRON}
-                    size={20}
-                    color={theme.colors.textMuted}
-                  />
+                  <MaterialIcons name={CHEVRON} size={20} color={theme.colors.textMuted} />
                 ) : null}
               </View>
 
-              <View
-                style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}
-              >
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                 <View
                   style={{
                     width: 7,
                     height: 7,
                     borderRadius: 4,
-                    backgroundColor: online
-                      ? theme.colors.success
-                      : theme.colors.borderStrong,
+                    backgroundColor: online ? theme.colors.success : theme.colors.borderStrong,
                   }}
                 />
                 <Text
@@ -345,6 +351,15 @@ function SheikhCard({
                 <Text variant="caption" numberOfLines={2}>
                   {detail}
                 </Text>
+              ) : null}
+
+              {languages.length > 0 ? (
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 2 }}>
+                  <MaterialIcons name="translate" size={13} color={theme.colors.textMuted} />
+                  <Text variant="caption" style={{ color: theme.colors.textMuted }}>
+                    {languages.map((l) => tc(`language.${l}` as const)).join(' · ')}
+                  </Text>
+                </View>
               ) : null}
 
               {chips.length > 0 ? (
@@ -369,15 +384,7 @@ function SheikhCard({
   );
 }
 
-function PresenceAvatar({
-  name,
-  online,
-  theme,
-}: {
-  name: string;
-  online: boolean;
-  theme: Theme;
-}) {
+function PresenceAvatar({ name, online, theme }: { name: string; online: boolean; theme: Theme }) {
   return (
     <View>
       <View
@@ -404,9 +411,7 @@ function PresenceAvatar({
           borderRadius: 8,
           borderWidth: 2,
           borderColor: theme.colors.surface,
-          backgroundColor: online
-            ? theme.colors.success
-            : theme.colors.borderStrong,
+          backgroundColor: online ? theme.colors.success : theme.colors.borderStrong,
         }}
       />
     </View>
@@ -426,6 +431,59 @@ function Chip({ label, theme }: { label: string; theme: Theme }) {
       <Text variant="caption" style={{ color: theme.colors.textMuted }}>
         {label}
       </Text>
+    </View>
+  );
+}
+
+// Pill toggles to filter the directory by the language a scholar answers in.
+// "All languages" first, then one pill per language actually present.
+function LanguageFilter({
+  theme,
+  langs,
+  value,
+  onChange,
+  allLabel,
+  nameOf,
+}: {
+  theme: Theme;
+  langs: AppLocale[];
+  value: AppLocale | null;
+  onChange: (l: AppLocale | null) => void;
+  allLabel: string;
+  nameOf: (l: AppLocale) => string;
+}) {
+  const options: { key: AppLocale | null; label: string }[] = [
+    { key: null, label: allLabel },
+    ...langs.map((l) => ({ key: l, label: nameOf(l) })),
+  ];
+  return (
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.xs }}>
+      {options.map((o) => {
+        const active = o.key === value;
+        return (
+          <Pressable
+            key={o.key ?? 'all'}
+            onPress={() => onChange(o.key)}
+            accessibilityRole="button"
+            style={{
+              paddingHorizontal: theme.spacing.md,
+              paddingVertical: 6,
+              borderRadius: theme.radii.pill,
+              backgroundColor: active ? theme.colors.brand : theme.colors.surfaceMuted,
+            }}
+          >
+            <Text
+              variant="caption"
+              style={{
+                color: active ? theme.colors.textOnBrand : theme.colors.textMuted,
+                fontWeight: active ? '700' : undefined,
+              }}
+            >
+              {o.label}
+            </Text>
+          </Pressable>
+        );
+      })}
     </View>
   );
 }

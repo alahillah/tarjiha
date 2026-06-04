@@ -141,12 +141,15 @@ export default function AskScreen() {
             onToggle={() => setAnonymous((v) => !v)}
             theme={theme}
           />
-          <Toggle
-            label={t('ask.visibilityPublic')}
-            value={allowPublish}
-            onToggle={() => setAllowPublish((v) => !v)}
-            theme={theme}
-          />
+          <Card>
+            <Toggle
+              label={t('ask.visibilityPublic')}
+              hint={t('ask.visibilityPublicNote')}
+              value={allowPublish}
+              onToggle={() => setAllowPublish((v) => !v)}
+              theme={theme}
+            />
+          </Card>
 
           <Button
             label={busy ? t('ask.submitting') : t('ask.submit')}

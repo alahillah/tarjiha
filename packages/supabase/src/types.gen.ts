@@ -1636,6 +1636,59 @@ export type Database = {
           updated_at: string
         }[]
       }
+      qa_list_knowledge_localized: {
+        Args: {
+          p_mosque?: string | null
+          p_category?: string | null
+          p_locale?: Database["public"]["Enums"]["app_locale"]
+          p_limit?: number
+        }
+        Returns: {
+          id: string
+          source: Database["public"]["Enums"]["qa_scope"]
+          mosque_id: string | null
+          sheikh_id: string | null
+          category_id: string | null
+          madhhab: string | null
+          language: Database["public"]["Enums"]["app_locale"]
+          question: string
+          answer: string
+          question_original: string
+          answer_original: string
+          is_translated: boolean
+          is_machine: boolean
+          helpful_count: number
+          view_count: number
+          published_at: string
+        }[]
+      }
+      search_qa_knowledge_localized: {
+        Args: {
+          p_q?: string
+          p_mosque?: string | null
+          p_locale?: Database["public"]["Enums"]["app_locale"]
+          p_limit?: number
+        }
+        Returns: {
+          id: string
+          source: Database["public"]["Enums"]["qa_scope"]
+          mosque_id: string | null
+          sheikh_id: string | null
+          category_id: string | null
+          madhhab: string | null
+          language: Database["public"]["Enums"]["app_locale"]
+          question: string
+          answer: string
+          question_original: string
+          answer_original: string
+          is_translated: boolean
+          is_machine: boolean
+          helpful_count: number
+          view_count: number
+          published_at: string
+          score: number
+        }[]
+      }
       qa_feedback_vote: {
         Args: { p_knowledge: string; p_helpful: boolean }
         Returns: undefined

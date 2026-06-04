@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
+  type AlertButton,
   FlatList,
   I18nManager,
   KeyboardAvoidingView,
@@ -87,15 +88,13 @@ export function QaThreadView({ threadId }: { threadId: string }) {
   const [pubQ, setPubQ] = useState('');
   const [pubA, setPubA] = useState('');
   const [pubMadhhab, setPubMadhhab] = useState('');
+  const [pubFromVoice, setPubFromVoice] = useState(false);
 
   const recorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
   const recState = useAudioRecorderState(recorder);
 
   const refresh = useCallback(async () => {
-    const [th, msgs] = await Promise.all([
-      getThread(threadId),
-      listThreadMessages(threadId),
-    ]);
+    const [th, msgs] = await Promise.all([getThread(threadId), listThreadMessages(threadId)]);
     setThread(th);
     setMessages(msgs);
     void markThreadRead(threadId).catch(() => {});
@@ -321,8 +320,13 @@ export function QaThreadView({ threadId }: { threadId: string }) {
 
   const openPublish = () => {
     const lastAnswer = [...messages].reverse().find((m) => m.is_answer);
+    // Voice answers have no body — fall back to the auto-transcript so a spoken
+    // answer is publishable as (Sheikh-reviewed) text instead of opening blank.
+    const typed = lastAnswer?.body?.trim() ?? '';
+    const spoken = lastAnswer?.transcript?.trim() ?? '';
     setPubQ(thread?.title ?? '');
-    setPubA(lastAnswer?.body ?? '');
+    setPubA(typed || spoken);
+    setPubFromVoice(!typed && spoken.length > 0);
     setPubMadhhab('');
     setPublishing(true);
   };
@@ -352,15 +356,19 @@ export function QaThreadView({ threadId }: { threadId: string }) {
   const showThreadMenu = () => {
     if (!thread) return;
     const closed = thread.status === 'closed';
-    Alert.alert(thread.title, undefined, [
-      { text: t('thread.publish'), onPress: openPublish },
-      {
-        text: closed ? t('thread.reopen') : t('thread.close'),
-        style: closed ? 'default' : 'destructive',
-        onPress: () => handleStatus(closed ? 'in_progress' : 'closed'),
-      },
-      { text: t('thread.cancel'), style: 'cancel' },
-    ]);
+    const actions: AlertButton[] = [];
+    // Only offer "Publish" when the asker consented (not a private thread). The
+    // server enforces this too (qa_publish), so this just avoids a confusing error.
+    if (thread.visibility !== 'private') {
+      actions.push({ text: t('thread.publish'), onPress: openPublish });
+    }
+    actions.push({
+      text: closed ? t('thread.reopen') : t('thread.close'),
+      style: closed ? 'default' : 'destructive',
+      onPress: () => handleStatus(closed ? 'in_progress' : 'closed'),
+    });
+    actions.push({ text: t('thread.cancel'), style: 'cancel' });
+    Alert.alert(thread.title, undefined, actions);
   };
 
   const handleReport = (targetId: string) => {
@@ -414,13 +422,7 @@ export function QaThreadView({ threadId }: { threadId: string }) {
           m={item.m}
           showName={item.showName}
           onReport={handleReport}
-          receipt={
-            item.m.id === myLastMessageId
-              ? lastReadByCounterpart
-                ? 'read'
-                : 'sent'
-              : null
-          }
+          receipt={item.m.id === myLastMessageId ? (lastReadByCounterpart ? 'read' : 'sent') : null}
         />
       );
     },
@@ -450,20 +452,12 @@ export function QaThreadView({ threadId }: { threadId: string }) {
         options={{
           headerTitleAlign: 'left',
           headerTitle: () => (
-            <ChatHeaderTitle
-              name={counterpartName}
-              subtitle={statusLabel}
-              theme={theme}
-            />
+            <ChatHeaderTitle name={counterpartName} subtitle={statusLabel} theme={theme} />
           ),
           headerRight: canAnswer
             ? () => (
                 <Pressable onPress={showThreadMenu} hitSlop={8}>
-                  <MaterialIcons
-                    name="more-vert"
-                    size={24}
-                    color={theme.colors.text}
-                  />
+                  <MaterialIcons name="more-vert" size={24} color={theme.colors.text} />
                 </Pressable>
               )
             : undefined,
@@ -474,112 +468,110 @@ export function QaThreadView({ threadId }: { threadId: string }) {
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         keyboardVerticalOffset={headerHeight}
       >
-      <FlatList
-        data={rows}
-        keyExtractor={(r) => r.id}
-        renderItem={renderRow}
-        inverted
-        contentContainerStyle={{
-          paddingHorizontal: theme.spacing.lg,
-          paddingTop: theme.spacing.lg,
-          paddingBottom: theme.spacing.sm,
-          gap: theme.spacing.xs,
-        }}
-        ListFooterComponent={
-          <ConversationStart
-            thread={thread}
+        <FlatList
+          data={rows}
+          keyExtractor={(r) => r.id}
+          renderItem={renderRow}
+          inverted
+          contentContainerStyle={{
+            paddingHorizontal: theme.spacing.lg,
+            paddingTop: theme.spacing.lg,
+            paddingBottom: theme.spacing.sm,
+            gap: theme.spacing.xs,
+          }}
+          ListFooterComponent={
+            <ConversationStart thread={thread} theme={theme} t={t} locale={i18n.language} />
+          }
+          ListEmptyComponent={
+            <Text variant="bodyMuted" style={{ textAlign: 'center' }}>
+              {t('thread.empty')}
+            </Text>
+          }
+          keyboardShouldPersistTaps="handled"
+          initialNumToRender={20}
+          maxToRenderPerBatch={20}
+          windowSize={11}
+        />
+
+        {publishing ? (
+          <View
+            style={{
+              paddingHorizontal: theme.spacing.md,
+              paddingTop: theme.spacing.md,
+              paddingBottom: insets.bottom + theme.spacing.md,
+              borderTopWidth: 1,
+              borderTopColor: theme.colors.border,
+              backgroundColor: theme.colors.surface,
+            }}
+          >
+            <Stack gap="sm">
+              <Text variant="headingSm">{t('publish.title')}</Text>
+              <Text variant="caption">{t('publish.subtitle')}</Text>
+              <Field
+                label={t('publish.question')}
+                value={pubQ}
+                onChangeText={setPubQ}
+                multiline
+                theme={theme}
+              />
+              <Field
+                label={t('publish.answer')}
+                value={pubA}
+                onChangeText={setPubA}
+                multiline
+                theme={theme}
+              />
+              <Field
+                label={t('publish.madhhab')}
+                value={pubMadhhab}
+                onChangeText={setPubMadhhab}
+                theme={theme}
+              />
+              <Text variant="caption">{t('publish.madhhabHint')}</Text>
+              {pubFromVoice ? (
+                <Text variant="caption" style={{ color: theme.colors.brandStrong }}>
+                  {t('publish.reviewVoiceHint')}
+                </Text>
+              ) : null}
+              <View style={{ flexDirection: 'row', gap: theme.spacing.sm }}>
+                <Button
+                  label={busy ? t('publish.submitting') : t('publish.submit')}
+                  onPress={submitPublish}
+                  disabled={busy}
+                />
+                <Button
+                  label={t('thread.cancel')}
+                  variant="ghost"
+                  onPress={() => setPublishing(false)}
+                />
+              </View>
+            </Stack>
+          </View>
+        ) : (
+          <Composer
             theme={theme}
             t={t}
-            locale={i18n.language}
+            draft={draft}
+            setDraft={setDraft}
+            pending={pending}
+            removePending={(idx) => setPending((p) => p.filter((_, i) => i !== idx))}
+            uploading={uploading}
+            busy={busy}
+            recording={recState.isRecording}
+            recDuration={recState.durationMillis / 1000}
+            onStartRecording={startRecording}
+            onStopRecording={() => stopRecording(false)}
+            onCancelRecording={() => stopRecording(true)}
+            onPickImage={pickImage}
+            onPickFile={pickFile}
+            onSend={send}
+            canAnswer={canAnswer}
+            asAnswer={asAnswer}
+            toggleAsAnswer={() => setAsAnswer((v) => !v)}
+            isOpenPool={Boolean(isOpenPool)}
+            onClaim={handleClaim}
           />
-        }
-        ListEmptyComponent={
-          <Text variant="bodyMuted" style={{ textAlign: 'center' }}>
-            {t('thread.empty')}
-          </Text>
-        }
-        keyboardShouldPersistTaps="handled"
-        initialNumToRender={20}
-        maxToRenderPerBatch={20}
-        windowSize={11}
-      />
-
-      {publishing ? (
-        <View
-          style={{
-            paddingHorizontal: theme.spacing.md,
-            paddingTop: theme.spacing.md,
-            paddingBottom: insets.bottom + theme.spacing.md,
-            borderTopWidth: 1,
-            borderTopColor: theme.colors.border,
-            backgroundColor: theme.colors.surface,
-          }}
-        >
-          <Stack gap="sm">
-            <Text variant="headingSm">{t('publish.title')}</Text>
-            <Text variant="caption">{t('publish.subtitle')}</Text>
-            <Field
-              label={t('publish.question')}
-              value={pubQ}
-              onChangeText={setPubQ}
-              multiline
-              theme={theme}
-            />
-            <Field
-              label={t('publish.answer')}
-              value={pubA}
-              onChangeText={setPubA}
-              multiline
-              theme={theme}
-            />
-            <Field
-              label={t('publish.madhhab')}
-              value={pubMadhhab}
-              onChangeText={setPubMadhhab}
-              theme={theme}
-            />
-            <Text variant="caption">{t('publish.madhhabHint')}</Text>
-            <View style={{ flexDirection: 'row', gap: theme.spacing.sm }}>
-              <Button
-                label={busy ? t('publish.submitting') : t('publish.submit')}
-                onPress={submitPublish}
-                disabled={busy}
-              />
-              <Button
-                label={t('thread.cancel')}
-                variant="ghost"
-                onPress={() => setPublishing(false)}
-              />
-            </View>
-          </Stack>
-        </View>
-      ) : (
-        <Composer
-          theme={theme}
-          t={t}
-          draft={draft}
-          setDraft={setDraft}
-          pending={pending}
-          removePending={(idx) =>
-            setPending((p) => p.filter((_, i) => i !== idx))
-          }
-          uploading={uploading}
-          busy={busy}
-          recording={recState.isRecording}
-          recDuration={recState.durationMillis / 1000}
-          onStartRecording={startRecording}
-          onStopRecording={() => stopRecording(false)}
-          onCancelRecording={() => stopRecording(true)}
-          onPickImage={pickImage}
-          onPickFile={pickFile}
-          onSend={send}
-          canAnswer={canAnswer}
-          asAnswer={asAnswer}
-          toggleAsAnswer={() => setAsAnswer((v) => !v)}
-          isOpenPool={Boolean(isOpenPool)}
-          onClaim={handleClaim}
-        />
-      )}
+        )}
       </KeyboardAvoidingView>
     </View>
   );
@@ -627,8 +619,7 @@ function MessageBubble({
       ? theme.colors.brand
       : theme.colors.surface;
   const textColor = mine && !m.is_answer ? theme.colors.surface : theme.colors.text;
-  const metaColor =
-    mine && !m.is_answer ? theme.colors.surface : theme.colors.textMuted;
+  const metaColor = mine && !m.is_answer ? theme.colors.surface : theme.colors.textMuted;
   // Received/answer bubbles get a hairline border so they read against the
   // near-white chat background; the user's own brand-coloured bubble doesn't.
   const borderWidth = m.is_answer ? 1 : mine ? 0 : StyleSheet.hairlineWidth;
@@ -695,11 +686,7 @@ function MessageBubble({
       >
         {m.is_answer ? (
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-            <MaterialIcons
-              name="verified"
-              size={14}
-              color={theme.colors.brandStrong}
-            />
+            <MaterialIcons name="verified" size={14} color={theme.colors.brandStrong} />
             <Text variant="caption" style={{ color: theme.colors.brandStrong }}>
               {t('thread.answeredBadge')}
             </Text>
@@ -707,12 +694,20 @@ function MessageBubble({
         ) : null}
 
         {attachments.map((a, idx) => (
-          <AttachmentView
-            key={`${m.id}-${idx}`}
-            attachment={a}
-            mine={mine && !m.is_answer}
-          />
+          <AttachmentView key={`${m.id}-${idx}`} attachment={a} mine={mine && !m.is_answer} />
         ))}
+
+        {attachments.some((a) => a.type === 'audio') &&
+        (m.transcript || m.transcript_status === 'pending') ? (
+          <View style={{ gap: 2 }}>
+            <Text variant="caption" style={{ color: metaColor }}>
+              {m.transcript ? t('thread.transcript') : t('thread.transcribing')}
+            </Text>
+            {m.transcript ? (
+              <Text style={{ color: textColor, fontStyle: 'italic' }}>{m.transcript}</Text>
+            ) : null}
+          </View>
+        ) : null}
 
         {m.body ? <Text style={{ color: textColor }}>{m.body}</Text> : null}
 
@@ -825,9 +820,7 @@ function Composer(props: ComposerProps) {
       ) : null}
 
       {pending.length > 0 ? (
-        <View
-          style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.sm }}
-        >
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.sm }}>
           {pending.map((a, idx) => (
             <View
               key={`${a.path}-${idx}`}
@@ -843,24 +836,14 @@ function Composer(props: ComposerProps) {
             >
               <MaterialIcons
                 name={
-                  a.type === 'image'
-                    ? 'image'
-                    : a.type === 'audio'
-                      ? 'mic'
-                      : 'insert-drive-file'
+                  a.type === 'image' ? 'image' : a.type === 'audio' ? 'mic' : 'insert-drive-file'
                 }
                 size={16}
                 color={theme.colors.textMuted}
               />
-              <Text variant="caption">
-                {a.name ?? t(`thread.attach.${a.type}`)}
-              </Text>
+              <Text variant="caption">{a.name ?? t(`thread.attach.${a.type}`)}</Text>
               <Pressable onPress={() => removePending(idx)} hitSlop={8}>
-                <MaterialIcons
-                  name="close"
-                  size={16}
-                  color={theme.colors.danger}
-                />
+                <MaterialIcons name="close" size={16} color={theme.colors.danger} />
               </Pressable>
             </View>
           ))}
@@ -900,11 +883,7 @@ function Composer(props: ComposerProps) {
             </Text>
           </View>
           <Pressable onPress={onStopRecording} hitSlop={8}>
-            <MaterialIcons
-              name="check-circle"
-              size={30}
-              color={theme.colors.brand}
-            />
+            <MaterialIcons name="check-circle" size={30} color={theme.colors.brand} />
           </Pressable>
         </View>
       ) : (
@@ -919,11 +898,7 @@ function Composer(props: ComposerProps) {
             <MaterialIcons name="image" size={26} color={theme.colors.brand} />
           </Pressable>
           <Pressable onPress={onPickFile} hitSlop={8} disabled={uploading}>
-            <MaterialIcons
-              name="attach-file"
-              size={26}
-              color={theme.colors.brand}
-            />
+            <MaterialIcons name="attach-file" size={26} color={theme.colors.brand} />
           </Pressable>
 
           <TextInput
@@ -1067,10 +1042,7 @@ function ChatHeaderTitle({
           justifyContent: 'center',
         }}
       >
-        <Text
-          variant="caption"
-          style={{ color: theme.colors.brandStrong, fontWeight: '700' }}
-        >
+        <Text variant="caption" style={{ color: theme.colors.brandStrong, fontWeight: '700' }}>
           {initials(name)}
         </Text>
       </View>
@@ -1114,11 +1086,7 @@ function StatusPill({
       }}
     >
       {brand ? (
-        <MaterialIcons
-          name="check-circle"
-          size={13}
-          color={theme.colors.brandStrong}
-        />
+        <MaterialIcons name="check-circle" size={13} color={theme.colors.brandStrong} />
       ) : null}
       <Text
         variant="caption"
@@ -1174,11 +1142,7 @@ function ConversationStart({
       <Text variant="headingSm" style={{ textAlign: 'center' }}>
         {thread.title}
       </Text>
-      <StatusPill
-        status={thread.status}
-        label={t(`status.${thread.status}`)}
-        theme={theme}
-      />
+      <StatusPill status={thread.status} label={t(`status.${thread.status}`)} theme={theme} />
       <Text variant="caption" style={{ color: theme.colors.textMuted }}>
         {created}
       </Text>

@@ -32,7 +32,8 @@
     "questionBodyPlaceholder": "Explain your situation and what you'd like to know…",
     "anonymous": "Ask anonymously",
     "anonymousHint": "Your name won't be shown to the answerer.",
-    "visibilityPublic": "Allow this Q&A to be published (anonymised) to help others",
+    "visibilityPublic": "Publish to help others",
+    "visibilityPublicNote": "On by default. After it's answered, an anonymised text version of your Q&A is added to the public knowledge base so others with the same question benefit. Your name, contact details, and any voice messages are never shared — only Sheikh-reviewed text. Turn it off to keep this private.",
     "submit": "Send question",
     "submitting": "Sending…",
     "similarTitle": "Already answered?",
@@ -67,6 +68,8 @@
     "cancel": "Cancel",
     "loadError": "Couldn't load this conversation.",
     "recording": "Recording…",
+    "transcript": "Transcript",
+    "transcribing": "Transcribing voice…",
     "micDenied": "Microphone permission is required to record a voice note.",
     "mediaDenied": "Photo library permission is required to attach an image.",
     "attach": {
@@ -83,6 +86,7 @@
     "category": "Category (optional)",
     "madhhab": "Madhhab (optional)",
     "madhhabHint": "Leave blank if not applicable.",
+    "reviewVoiceHint": "This answer was transcribed from a voice note — please review it for accuracy before publishing.",
     "submit": "Publish",
     "submitting": "Publishing…",
     "done": "Published to the knowledge base."
@@ -130,6 +134,17 @@
     "escalated": "Escalated",
     "resolved_by_kb": "Resolved"
   },
+  "library": {
+    "title": "Knowledge library",
+    "subtitle": "Answered questions from imams and verified scholars.",
+    "searchPlaceholder": "Search answered questions…",
+    "empty": "No published answers yet.",
+    "noResults": "No answers match your search.",
+    "translatedFrom": "Translated from {{language}}",
+    "viewOriginal": "View original",
+    "viewTranslation": "View translation",
+    "machineNote": "Machine translation — refer to the original."
+  },
   "sheikh": {
     "directoryTitle": "Verified sheikhs",
     "directorySubtitle": "Platform-verified scholars available to answer your questions.",
@@ -144,6 +159,7 @@
     "approachLabel": "Approach",
     "affiliationLabel": "Affiliation",
     "languagesLabel": "Languages",
+    "allLanguages": "All languages",
     "topicsLabel": "Topics",
     "applyTitle": "Become a verified sheikh",
     "applySubtitle": "Apply to answer questions on Tarjiha. Our team reviews every application.",

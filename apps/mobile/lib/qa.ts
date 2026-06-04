@@ -69,13 +69,8 @@ export async function uploadQaAttachment(opts: {
   };
 }
 
-export async function signQaAttachment(
-  path: string,
-  expiresIn = 3600,
-): Promise<string> {
-  const { data, error } = await supabase.storage
-    .from(QA_BUCKET)
-    .createSignedUrl(path, expiresIn);
+export async function signQaAttachment(path: string, expiresIn = 3600): Promise<string> {
+  const { data, error } = await supabase.storage.from(QA_BUCKET).createSignedUrl(path, expiresIn);
   if (error) throw error;
   return data.signedUrl;
 }
@@ -87,24 +82,29 @@ export type QaReportTarget = Database['public']['Enums']['qa_report_target'];
 export type SheikhStatus = Database['public']['Enums']['sheikh_status'];
 export type AppLocale = Database['public']['Enums']['app_locale'];
 
-export type QaThreadListItem =
-  Database['public']['Functions']['qa_my_threads']['Returns'][number];
-export type QaThreadDetail =
-  Database['public']['Functions']['qa_get_thread']['Returns'][number];
-export type QaMessage =
-  Database['public']['Functions']['qa_thread_messages']['Returns'][number];
+export type QaThreadListItem = Database['public']['Functions']['qa_my_threads']['Returns'][number];
+export type QaThreadDetail = Database['public']['Functions']['qa_get_thread']['Returns'][number];
+// `transcript`/`transcript_status` are added by 20260617000001_qa_voice_transcription.
+// Declared here as an intersection so the app type-checks before `pnpm db:types`
+// regenerates types.gen.ts (the intersection stays compatible afterwards).
+export type QaMessage = Database['public']['Functions']['qa_thread_messages']['Returns'][number] & {
+  transcript?: string | null;
+  transcript_status?: 'pending' | 'done' | 'failed' | null;
+};
 export type QaMosqueInboxItem =
   Database['public']['Functions']['qa_mosque_inbox']['Returns'][number];
 export type QaSheikhInboxItem =
   Database['public']['Functions']['qa_sheikh_inbox']['Returns'][number];
 export type QaKnowledgeItem =
   Database['public']['Functions']['qa_list_knowledge']['Returns'][number];
-export type QaSearchHit =
-  Database['public']['Functions']['search_qa_knowledge']['Returns'][number];
+export type QaSearchHit = Database['public']['Functions']['search_qa_knowledge']['Returns'][number];
+export type QaLibraryItem =
+  Database['public']['Functions']['qa_list_knowledge_localized']['Returns'][number];
+export type QaLibraryHit =
+  Database['public']['Functions']['search_qa_knowledge_localized']['Returns'][number];
 export type VerifiedSheikh =
   Database['public']['Functions']['list_verified_sheikhs']['Returns'][number];
-export type SheikhProfile =
-  Database['public']['Functions']['my_sheikh_profile']['Returns'][number];
+export type SheikhProfile = Database['public']['Functions']['my_sheikh_profile']['Returns'][number];
 
 // ---- asking + messaging -----------------------------------------------------
 export async function askQuestion(input: {
@@ -149,10 +149,7 @@ export async function postMessage(input: {
   return data as string;
 }
 
-export async function setThreadStatus(
-  threadId: string,
-  status: QaStatus,
-): Promise<void> {
+export async function setThreadStatus(threadId: string, status: QaStatus): Promise<void> {
   const { error } = await supabase.rpc('qa_set_status', {
     p_thread: threadId,
     p_status: status,
@@ -160,10 +157,7 @@ export async function setThreadStatus(
   if (error) throw error;
 }
 
-export async function assignThread(
-  threadId: string,
-  toUserId: string,
-): Promise<void> {
+export async function assignThread(threadId: string, toUserId: string): Promise<void> {
   const { error } = await supabase.rpc('qa_assign', {
     p_thread: threadId,
     p_to: toUserId,
@@ -224,9 +218,7 @@ export async function markThreadRead(threadId: string): Promise<void> {
   if (error) throw error;
 }
 
-export async function listMosqueInbox(
-  mosqueId: string,
-): Promise<QaMosqueInboxItem[]> {
+export async function listMosqueInbox(mosqueId: string): Promise<QaMosqueInboxItem[]> {
   const { data, error } = await supabase.rpc('qa_mosque_inbox', {
     p_mosque: mosqueId,
   });
@@ -271,10 +263,42 @@ export async function listKnowledge(input: {
   return data ?? [];
 }
 
-export async function voteKnowledge(
-  knowledgeId: string,
-  helpful: boolean,
-): Promise<void> {
+// Localized reads for the public Library: the card comes back in the viewer's
+// locale (translation if available, else original) plus the original text and
+// flags so the UI can offer "view original" + a machine-translation note.
+export async function listKnowledgeLocalized(input: {
+  locale: AppLocale;
+  mosqueId?: string | null;
+  categoryId?: string | null;
+  limit?: number;
+}): Promise<QaLibraryItem[]> {
+  const { data, error } = await supabase.rpc('qa_list_knowledge_localized', {
+    p_mosque: input.mosqueId ?? null,
+    p_category: input.categoryId ?? null,
+    p_locale: input.locale,
+    p_limit: input.limit ?? 30,
+  });
+  if (error) throw error;
+  return data ?? [];
+}
+
+export async function searchKnowledgeLocalized(input: {
+  query: string;
+  locale: AppLocale;
+  mosqueId?: string | null;
+  limit?: number;
+}): Promise<QaLibraryHit[]> {
+  const { data, error } = await supabase.rpc('search_qa_knowledge_localized', {
+    p_q: input.query,
+    p_mosque: input.mosqueId ?? null,
+    p_locale: input.locale,
+    p_limit: input.limit ?? 15,
+  });
+  if (error) throw error;
+  return data ?? [];
+}
+
+export async function voteKnowledge(knowledgeId: string, helpful: boolean): Promise<void> {
   const { error } = await supabase.rpc('qa_feedback_vote', {
     p_knowledge: knowledgeId,
     p_helpful: helpful,
@@ -296,8 +320,7 @@ export async function reportContent(input: {
 }
 
 // ---- moderation actions -----------------------------------------------------
-export type QaReportItem =
-  Database['public']['Functions']['qa_list_reports']['Returns'][number];
+export type QaReportItem = Database['public']['Functions']['qa_list_reports']['Returns'][number];
 
 export async function setKnowledgeVisibility(
   knowledgeId: string,
@@ -409,9 +432,7 @@ export async function staffReviewSheikh(
 export type SheikhApplication =
   Database['public']['Functions']['staff_list_sheikh_applications']['Returns'][number];
 
-export async function listSheikhApplications(
-  limit = 50,
-): Promise<SheikhApplication[]> {
+export async function listSheikhApplications(limit = 50): Promise<SheikhApplication[]> {
   const { data, error } = await supabase.rpc('staff_list_sheikh_applications', {
     p_limit: limit,
   });

@@ -30,13 +30,16 @@
   "notifications": {
     "adhanBody": "الأذان — {{prayer}}",
     "iqamahBody": "الإقامة — {{prayer}}",
+    "sunriseBody": "الشروق — انتهى وقت الفجر",
+    "localTitle": "وقت الصلاة",
     "prayers": {
       "fajr": "الفجر",
       "dhuhr": "الظهر",
       "asr": "العصر",
       "maghrib": "المغرب",
       "isha": "العشاء",
-      "jumuah": "الجمعة"
+      "jumuah": "الجمعة",
+      "sunrise": "الشروق"
     }
   }
 }

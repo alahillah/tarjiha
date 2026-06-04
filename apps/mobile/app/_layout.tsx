@@ -29,6 +29,9 @@ import { ProfileProvider, useProfile } from '@/hooks/use-profile';
 import { ThemePreferenceProvider, useThemePreference } from '@/hooks/use-theme-preference';
 import { registerDeviceForUser } from '@/lib/notifications';
 import { syncPrayerNotifications } from '@/lib/schedule-sync';
+// Side-effect import registers the background geofencing task (needed before the
+// OS can deliver location events on a background relaunch).
+import { startBackgroundLocationSync } from '@/lib/geofence-sync';
 
 export const unstable_settings = {
   anchor: '(tabs)',
@@ -86,6 +89,9 @@ function AuthGate({ children }: { children: React.ReactNode }) {
     void syncPrayerNotifications(session.user.id).then((r) => {
       if (__DEV__) console.log('[schedule-sync] startup', r);
     });
+    // Resume background resync (and re-arm the leash at the current spot) only
+    // if the user has already granted background location — never prompts here.
+    void startBackgroundLocationSync();
   }, [session?.user?.id]);
 
   useEffect(() => {

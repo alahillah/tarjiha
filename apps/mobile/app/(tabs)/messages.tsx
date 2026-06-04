@@ -91,10 +91,7 @@ export default function MessagesScreen() {
           const merged = [
             ...mine.map(fromAsked),
             ...answering.map((it) => fromAnswering(it, anon)),
-          ].sort(
-            (a, b) =>
-              new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime(),
-          );
+          ].sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
           setConversations(merged);
         } catch {
           if (!cancelled) setConversations([]);
@@ -132,9 +129,7 @@ export default function MessagesScreen() {
       statusLabel={t(`status.${it.status}` as const)}
       accent={it.accent}
       unreadCount={it.unreadCount}
-      onPress={() =>
-        router.push({ pathname: '/qa/[threadId]', params: { threadId: it.id } })
-      }
+      onPress={() => router.push({ pathname: '/qa/[threadId]', params: { threadId: it.id } })}
     />
   );
 
@@ -149,14 +144,18 @@ export default function MessagesScreen() {
             <Text variant="displayMd">{t('messages.title')}</Text>
           </Stack>
 
+          <Button
+            label={t('browseAnswers')}
+            variant="secondary"
+            onPress={() => router.push('/qa/library')}
+          />
+
           {hasAnswering ? (
             <FilterBar value={filter} onChange={setFilter} t={t} theme={theme} />
           ) : null}
 
           {loading ? (
-            <View
-              style={{ paddingVertical: theme.spacing.xl, alignItems: 'center' }}
-            >
+            <View style={{ paddingVertical: theme.spacing.xl, alignItems: 'center' }}>
               <ActivityIndicator color={theme.colors.brand} />
             </View>
           ) : visible.length === 0 ? (
