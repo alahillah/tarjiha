@@ -2,10 +2,7 @@ import { supabase } from './supabase';
 
 export type I18nText = { en?: string; ar?: string; ur?: string };
 
-export type FeedPostStatus =
-  | 'pending_sheikh'
-  | 'answered_private'
-  | 'published';
+export type FeedPostStatus = 'pending_sheikh' | 'answered_private' | 'published';
 
 export type TranscriptStatus = 'pending' | 'done' | 'failed';
 
@@ -73,6 +70,12 @@ export interface SheikhProfile {
   user_id: string;
   display_name: string;
   specialization: I18nText;
+  bio: string | null;
+  credentials: string | null;
+  country: string | null;
+  contact_email: string | null;
+  contact_phone: string | null;
+  evidence_paths: string[];
   available_to_answer: boolean;
   pending_questions_count: number;
   verification_status: string;
@@ -131,9 +134,7 @@ export async function listFeedPosts(
   return (data ?? []) as unknown as FeedPostListItem[];
 }
 
-export async function getFeedPostDetail(
-  postId: string,
-): Promise<FeedPostDetail | null> {
+export async function getFeedPostDetail(postId: string): Promise<FeedPostDetail | null> {
   const { data, error } = await supabase.rpc('get_feed_post_detail', {
     p_post_id: postId,
   } as never);
@@ -187,17 +188,12 @@ export async function togglePostVisibility(postId: string, isPublic: boolean) {
 // ---------------------------------------------------------------------------
 
 export async function listAvailableSheikhs(): Promise<AvailableSheikh[]> {
-  const { data, error } = await supabase.rpc(
-    'list_available_sheikhs',
-    {} as never,
-  );
+  const { data, error } = await supabase.rpc('list_available_sheikhs', {} as never);
   if (error) throw error;
   return (data ?? []) as unknown as AvailableSheikh[];
 }
 
-export async function listSheikhQueue(
-  limit = 50,
-): Promise<SheikhQueueItem[]> {
+export async function listSheikhQueue(limit = 50): Promise<SheikhQueueItem[]> {
   const { data, error } = await supabase.rpc('list_sheikh_queue', {
     p_limit: limit,
   } as never);
@@ -219,13 +215,25 @@ export async function submitFeedAnswer(
   return data;
 }
 
-export async function applySheikh(
-  displayName: string,
-  specialization: I18nText,
-) {
+export async function applySheikh(input: {
+  displayName: string;
+  specialization: I18nText;
+  bio?: string | null;
+  credentials: string;
+  country: string;
+  contactEmail?: string | null;
+  contactPhone?: string | null;
+  evidencePaths: string[];
+}) {
   const { data, error } = await supabase.rpc('apply_sheikh', {
-    p_display_name: displayName,
-    p_specialization: specialization,
+    p_display_name: input.displayName,
+    p_specialization: input.specialization,
+    p_bio: input.bio ?? null,
+    p_credentials: input.credentials,
+    p_country: input.country,
+    p_contact_email: input.contactEmail ?? null,
+    p_contact_phone: input.contactPhone ?? null,
+    p_evidence_paths: input.evidencePaths,
   } as never);
   if (error) throw error;
   return data;
@@ -239,7 +247,9 @@ export async function updateSheikhAvailability(available: boolean) {
 }
 
 export async function getSheikhProfile(): Promise<SheikhProfile | null> {
-  const { data: { user } } = await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
   if (!user) return null;
   const { data, error } = await supabase
     .from('sheikh_profiles' as never)
@@ -250,13 +260,39 @@ export async function getSheikhProfile(): Promise<SheikhProfile | null> {
   return data as unknown as SheikhProfile | null;
 }
 
+/**
+ * Upload one proof document (image or PDF) to the private `sheikh-evidence`
+ * bucket and return its storage path. Mirrors `uploadClaimEvidence` in
+ * lib/claims.ts. A random suffix avoids collisions when several files are
+ * uploaded within the same millisecond.
+ */
+export async function uploadSheikhEvidence(
+  userId: string,
+  body: Blob | ArrayBuffer,
+  ext: string,
+  contentType: string,
+): Promise<string> {
+  const storagePath = `${userId}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+  const { error } = await supabase.storage
+    .from('sheikh-evidence')
+    .upload(storagePath, body, { contentType, upsert: false });
+  if (error) throw error;
+  return storagePath;
+}
+
+export async function signSheikhEvidence(path: string, expiresIn = 600): Promise<string> {
+  const { data, error } = await supabase.storage
+    .from('sheikh-evidence')
+    .createSignedUrl(path, expiresIn);
+  if (error) throw error;
+  return data.signedUrl;
+}
+
 // ---------------------------------------------------------------------------
 // Comments
 // ---------------------------------------------------------------------------
 
-export async function listPostComments(
-  postId: string,
-): Promise<FeedComment[]> {
+export async function listPostComments(postId: string): Promise<FeedComment[]> {
   const { data, error } = await supabase.rpc('list_post_comments', {
     p_post_id: postId,
   } as never);
@@ -321,10 +357,7 @@ export async function uploadFeedAudio(
   return path;
 }
 
-export async function signFeedAudio(
-  path: string,
-  expiresIn = 3600,
-): Promise<string> {
+export async function signFeedAudio(path: string, expiresIn = 3600): Promise<string> {
   const { data, error } = await supabase.storage
     .from('feed-audio')
     .createSignedUrl(path, expiresIn);
@@ -354,10 +387,7 @@ export function subscribeToFeedPosts(onChange: () => void) {
   };
 }
 
-export function subscribeToPostComments(
-  postId: string,
-  onChange: () => void,
-) {
+export function subscribeToPostComments(postId: string, onChange: () => void) {
   const channel = supabase
     .channel(`feed_comments:${postId}:${Math.random().toString(36).slice(2)}`)
     .on(
@@ -376,10 +406,7 @@ export function subscribeToPostComments(
   };
 }
 
-export function subscribeToFeedAnswers(
-  postId: string,
-  onChange: () => void,
-) {
+export function subscribeToFeedAnswers(postId: string, onChange: () => void) {
   const channel = supabase
     .channel(`feed_answers:${postId}:${Math.random().toString(36).slice(2)}`)
     .on(
@@ -402,10 +429,7 @@ export function subscribeToFeedAnswers(
 // Helpers
 // ---------------------------------------------------------------------------
 
-export function pickI18n(
-  text: I18nText | null | undefined,
-  locale: string,
-): string {
+export function pickI18n(text: I18nText | null | undefined, locale: string): string {
   if (!text) return '';
   const key = locale.slice(0, 2) as keyof I18nText;
   return text[key] || text.en || Object.values(text).find(Boolean) || '';

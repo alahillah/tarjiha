@@ -3,6 +3,7 @@
   "notAllowed": "آپ ترجیحہ کے اسٹاف ممبر نہیں ہیں۔",
   "tabs": {
     "claims": "دعوے",
+    "sheikhs": "علماء",
     "flags": "رپورٹس",
     "audit": "آڈٹ"
   },
@@ -24,6 +25,24 @@
       "phone": "فون کی تصدیق",
       "document": "دستاویز"
     }
+  },
+  "sheikhs": {
+    "empty": "کوئی زیرِ جائزہ شیخ درخواست نہیں۔",
+    "country": "ملک",
+    "credentials": "اسناد",
+    "email": "رابطہ ای میل",
+    "phone": "رابطہ فون",
+    "reviewerNotes": "جائزہ کنندہ کے نوٹس",
+    "approve": "منظور کریں",
+    "reject": "مسترد کریں",
+    "approved": "شیخ کی تصدیق ہو گئی",
+    "rejected": "درخواست مسترد",
+    "error": "درخواست پر فیصلہ نہ ہو سکا"
+  },
+  "evidence": {
+    "title": "ثبوت",
+    "openDocument": "دستاویز کھولیں",
+    "unavailable": "یہ فائل نہیں کھل سکی۔"
   },
   "flags": {
     "empty": "کوئی کھلی رپورٹ نہیں۔",
@@ -67,7 +86,10 @@
       "event.deleted": "تقریب حذف",
       "announcement.created": "اعلان بنایا گیا",
       "announcement.updated": "اعلان اپڈیٹ ہوا",
-      "announcement.deleted": "اعلان حذف"
+      "announcement.deleted": "اعلان حذف",
+      "sheikh.applied": "شیخ نے درخواست دی",
+      "sheikh.verified": "شیخ کی تصدیق ہوئی",
+      "sheikh.rejected": "شیخ مسترد"
     }
   }
 }

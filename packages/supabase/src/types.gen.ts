@@ -599,6 +599,7 @@ export type Database = {
           claimant_id: string
           contact_phone: string | null
           created_at: string
+          evidence_paths: string[]
           evidence_url: string | null
           id: string
           method: Database["public"]["Enums"]["claim_method"]
@@ -614,6 +615,7 @@ export type Database = {
           claimant_id: string
           contact_phone?: string | null
           created_at?: string
+          evidence_paths?: string[]
           evidence_url?: string | null
           id?: string
           method: Database["public"]["Enums"]["claim_method"]
@@ -629,6 +631,7 @@ export type Database = {
           claimant_id?: string
           contact_phone?: string | null
           created_at?: string
+          evidence_paths?: string[]
           evidence_url?: string | null
           id?: string
           method?: Database["public"]["Enums"]["claim_method"]
@@ -1077,8 +1080,14 @@ export type Database = {
       sheikh_profiles: {
         Row: {
           available_to_answer: boolean
+          bio: string | null
+          contact_email: string | null
+          contact_phone: string | null
+          country: string | null
           created_at: string
+          credentials: string | null
           display_name: string
+          evidence_paths: string[]
           pending_questions_count: number
           specialization: Json
           updated_at: string
@@ -1089,8 +1098,14 @@ export type Database = {
         }
         Insert: {
           available_to_answer?: boolean
+          bio?: string | null
+          contact_email?: string | null
+          contact_phone?: string | null
+          country?: string | null
           created_at?: string
+          credentials?: string | null
           display_name: string
+          evidence_paths?: string[]
           pending_questions_count?: number
           specialization?: Json
           updated_at?: string
@@ -1101,8 +1116,14 @@ export type Database = {
         }
         Update: {
           available_to_answer?: boolean
+          bio?: string | null
+          contact_email?: string | null
+          contact_phone?: string | null
+          country?: string | null
           created_at?: string
+          credentials?: string | null
           display_name?: string
+          evidence_paths?: string[]
           pending_questions_count?: number
           specialization?: Json
           updated_at?: string
@@ -1215,11 +1236,26 @@ export type Database = {
         }
       }
       apply_sheikh: {
-        Args: { p_display_name: string; p_specialization: Json }
+        Args: {
+          p_bio: string
+          p_contact_email: string
+          p_contact_phone: string
+          p_country: string
+          p_credentials: string
+          p_display_name: string
+          p_evidence_paths: string[]
+          p_specialization: Json
+        }
         Returns: {
           available_to_answer: boolean
+          bio: string | null
+          contact_email: string | null
+          contact_phone: string | null
+          country: string | null
           created_at: string
+          credentials: string | null
           display_name: string
+          evidence_paths: string[]
           pending_questions_count: number
           specialization: Json
           updated_at: string
@@ -1753,7 +1789,7 @@ export type Database = {
           claimant_name: string
           contact_phone: string
           created_at: string
-          evidence_url: string
+          evidence_paths: string[]
           id: string
           method: Database["public"]["Enums"]["claim_method"]
           mosque_city: string
@@ -1761,6 +1797,22 @@ export type Database = {
           mosque_id: string
           mosque_name: Json
           notes: string
+        }[]
+      }
+      staff_list_pending_sheikhs: {
+        Args: { p_limit?: number }
+        Returns: {
+          account_email: string
+          bio: string
+          contact_email: string
+          contact_phone: string
+          country: string
+          created_at: string
+          credentials: string
+          display_name: string
+          evidence_paths: string[]
+          specialization: Json
+          user_id: string
         }[]
       }
       staff_resolve_flag: {
@@ -1774,7 +1826,7 @@ export type Database = {
       submit_claim_for_review: {
         Args: {
           p_contact_phone: string
-          p_evidence_url: string
+          p_evidence_paths: string[]
           p_method: Database["public"]["Enums"]["claim_method"]
           p_mosque_id: string
           p_notes: string

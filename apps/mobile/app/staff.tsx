@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Linking, Pressable, ScrollView, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, Pressable, ScrollView, TextInput, View } from 'react-native';
 import { Stack as NavStack } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useUnistyles } from 'react-native-unistyles';
@@ -8,20 +8,26 @@ import { Button, Card, Stack, Text } from '@tarjiha/ui';
 
 import { supabase } from '@/lib/supabase';
 import { pickLocalizedName } from '@/lib/mosques';
+import { pickI18n } from '@/lib/feed';
+import { EvidenceList } from '@/components/EvidenceList';
 import {
   decideClaim,
   getClaimEvidenceSignedUrl,
+  getSheikhEvidenceSignedUrl,
   isStaff,
   listAuditEntries,
   listOpenFlags,
   listPendingClaims,
+  listPendingSheikhs,
   resolveFlag,
+  verifySheikh,
   type AuditEntry,
   type OpenFlag,
   type PendingClaim,
+  type PendingSheikh,
 } from '@/lib/staff';
 
-type Tab = 'claims' | 'flags' | 'audit';
+type Tab = 'claims' | 'sheikhs' | 'flags' | 'audit';
 
 export default function StaffScreen() {
   const { i18n, t } = useTranslation('staff');
@@ -31,14 +37,21 @@ export default function StaffScreen() {
   const [allowed, setAllowed] = useState(false);
   const [tab, setTab] = useState<Tab>('claims');
   const [claims, setClaims] = useState<PendingClaim[]>([]);
+  const [sheikhs, setSheikhs] = useState<PendingSheikh[]>([]);
   const [flags, setFlags] = useState<OpenFlag[]>([]);
   const [audit, setAudit] = useState<AuditEntry[]>([]);
   const [notesById, setNotesById] = useState<Record<string, string>>({});
   const [busyId, setBusyId] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
-    const [c, f, a] = await Promise.all([listPendingClaims(), listOpenFlags(), listAuditEntries()]);
+    const [c, s, f, a] = await Promise.all([
+      listPendingClaims(),
+      listPendingSheikhs(),
+      listOpenFlags(),
+      listAuditEntries(),
+    ]);
     setClaims(c);
+    setSheikhs(s);
     setFlags(f);
     setAudit(a);
   }, []);
@@ -91,32 +104,16 @@ export default function StaffScreen() {
     }
   };
 
-  const openEvidence = async (path: string) => {
+  const onVerify = async (sheikh: PendingSheikh, approve: boolean) => {
+    setBusyId(sheikh.user_id);
     try {
-      const { url, error } = await getClaimEvidenceSignedUrl(path);
-      if (error || !url) {
-        Alert.alert(
-          t('claims.error'),
-          error?.message ??
-            t('claims.evidenceUnavailable', {
-              defaultValue: 'Could not open evidence file.',
-            }),
-        );
-        return;
-      }
-      const canOpen = await Linking.canOpenURL(url);
-      if (!canOpen) {
-        Alert.alert(
-          t('claims.error'),
-          t('claims.evidenceUnavailable', {
-            defaultValue: 'Could not open evidence file.',
-          }),
-        );
-        return;
-      }
-      await Linking.openURL(url);
+      await verifySheikh(sheikh.user_id, approve, notesById[sheikh.user_id]);
+      Alert.alert(approve ? t('sheikhs.approved') : t('sheikhs.rejected'));
+      await refresh();
     } catch (e) {
-      Alert.alert(t('claims.error'), String((e as Error)?.message ?? e));
+      Alert.alert(t('sheikhs.error'), String((e as Error)?.message ?? e));
+    } finally {
+      setBusyId(null);
     }
   };
 
@@ -131,7 +128,7 @@ export default function StaffScreen() {
         ) : (
           <Stack gap="md">
             <View style={{ flexDirection: 'row', gap: theme.spacing.sm }}>
-              {(['claims', 'flags', 'audit'] as Tab[]).map((k) => {
+              {(['claims', 'sheikhs', 'flags', 'audit'] as Tab[]).map((k) => {
                 const active = tab === k;
                 return (
                   <Pressable
@@ -160,26 +157,33 @@ export default function StaffScreen() {
                 claims.map((c) => (
                   <Card key={c.id}>
                     <Stack gap="sm">
-                      <Text variant="headingSm">{pickLocalizedName(c.mosque_name, i18n.language)}</Text>
-                      {(c.mosque_city || c.mosque_country) ? (
+                      <Text variant="headingSm">
+                        {pickLocalizedName(c.mosque_name, i18n.language)}
+                      </Text>
+                      {c.mosque_city || c.mosque_country ? (
                         <Text variant="bodyMuted">
                           {[c.mosque_city, c.mosque_country].filter(Boolean).join(' · ')}
                         </Text>
                       ) : null}
                       <Text variant="bodyMuted">
-                        {t('claims.method')}: {t(`claims.methods.${c.method}`, { defaultValue: c.method })}
+                        {t('claims.method')}:{' '}
+                        {t(`claims.methods.${c.method}`, { defaultValue: c.method })}
                       </Text>
-                      <Text variant="bodyMuted">{c.claimant_email ?? c.claimant_name ?? c.claimant_id}</Text>
+                      <Text variant="bodyMuted">
+                        {c.claimant_email ?? c.claimant_name ?? c.claimant_id}
+                      </Text>
                       {c.contact_phone ? (
-                        <Text>{t('claims.phone')}: {c.contact_phone}</Text>
+                        <Text>
+                          {t('claims.phone')}: {c.contact_phone}
+                        </Text>
                       ) : null}
-                      {c.notes ? <Text>{t('claims.notes')}: {c.notes}</Text> : null}
-                      {c.evidence_url ? (
-                        <Button
-                          label={t('claims.openEvidence')}
-                          variant="ghost"
-                          onPress={() => openEvidence(c.evidence_url!)}
-                        />
+                      {c.notes ? (
+                        <Text>
+                          {t('claims.notes')}: {c.notes}
+                        </Text>
+                      ) : null}
+                      {c.evidence_paths?.length ? (
+                        <EvidenceList paths={c.evidence_paths} sign={getClaimEvidenceSignedUrl} />
                       ) : null}
                       <TextInput
                         value={notesById[c.id] ?? ''}
@@ -209,6 +213,74 @@ export default function StaffScreen() {
                   </Card>
                 ))
               )
+            ) : tab === 'sheikhs' ? (
+              sheikhs.length === 0 ? (
+                <Text variant="bodyMuted">{t('sheikhs.empty')}</Text>
+              ) : (
+                sheikhs.map((s) => {
+                  const spec = pickI18n(s.specialization, i18n.language);
+                  return (
+                    <Card key={s.user_id}>
+                      <Stack gap="sm">
+                        <Text variant="headingSm">{s.display_name}</Text>
+                        {spec ? <Text variant="bodyMuted">{spec}</Text> : null}
+                        {s.country ? (
+                          <Text>
+                            {t('sheikhs.country')}: {s.country}
+                          </Text>
+                        ) : null}
+                        {s.credentials ? (
+                          <Text>
+                            {t('sheikhs.credentials')}: {s.credentials}
+                          </Text>
+                        ) : null}
+                        {s.bio ? <Text variant="bodyMuted">{s.bio}</Text> : null}
+                        {s.contact_email ? (
+                          <Text>
+                            {t('sheikhs.email')}: {s.contact_email}
+                          </Text>
+                        ) : null}
+                        {s.contact_phone ? (
+                          <Text>
+                            {t('sheikhs.phone')}: {s.contact_phone}
+                          </Text>
+                        ) : null}
+                        {s.account_email ? <Text variant="caption">{s.account_email}</Text> : null}
+                        {s.evidence_paths?.length ? (
+                          <EvidenceList
+                            paths={s.evidence_paths}
+                            sign={getSheikhEvidenceSignedUrl}
+                          />
+                        ) : null}
+                        <TextInput
+                          value={notesById[s.user_id] ?? ''}
+                          onChangeText={(v) => setNotesById((m) => ({ ...m, [s.user_id]: v }))}
+                          placeholder={t('sheikhs.reviewerNotes')}
+                          placeholderTextColor={theme.colors.textMuted}
+                          style={inputStyle(theme)}
+                        />
+                        <View style={{ flexDirection: 'row', gap: theme.spacing.sm }}>
+                          <View style={{ flex: 1 }}>
+                            <Button
+                              label={t('sheikhs.approve')}
+                              onPress={() => onVerify(s, true)}
+                              disabled={busyId === s.user_id}
+                            />
+                          </View>
+                          <View style={{ flex: 1 }}>
+                            <Button
+                              label={t('sheikhs.reject')}
+                              variant="secondary"
+                              onPress={() => onVerify(s, false)}
+                              disabled={busyId === s.user_id}
+                            />
+                          </View>
+                        </View>
+                      </Stack>
+                    </Card>
+                  );
+                })
+              )
             ) : tab === 'flags' ? (
               flags.length === 0 ? (
                 <Text variant="bodyMuted">{t('flags.empty')}</Text>
@@ -216,9 +288,18 @@ export default function StaffScreen() {
                 flags.map((f) => (
                   <Card key={f.id}>
                     <Stack gap="sm">
-                      <Text variant="headingSm">{pickLocalizedName(f.mosque_name, i18n.language)}</Text>
-                      <Text>{t('flags.reason')}: {t(`flags.reasons.${f.reason}`, { defaultValue: f.reason })}</Text>
-                      {f.details ? <Text variant="bodyMuted">{t('flags.details')}: {f.details}</Text> : null}
+                      <Text variant="headingSm">
+                        {pickLocalizedName(f.mosque_name, i18n.language)}
+                      </Text>
+                      <Text>
+                        {t('flags.reason')}:{' '}
+                        {t(`flags.reasons.${f.reason}`, { defaultValue: f.reason })}
+                      </Text>
+                      {f.details ? (
+                        <Text variant="bodyMuted">
+                          {t('flags.details')}: {f.details}
+                        </Text>
+                      ) : null}
                       <TextInput
                         value={notesById[f.id] ?? ''}
                         onChangeText={(v) => setNotesById((m) => ({ ...m, [f.id]: v }))}
@@ -255,15 +336,11 @@ export default function StaffScreen() {
                         {pickLocalizedName(a.mosque_name, i18n.language)}
                       </Text>
                     ) : null}
-                    {a.actor_email ? (
-                      <Text variant="bodyMuted">{a.actor_email}</Text>
-                    ) : null}
+                    {a.actor_email ? <Text variant="bodyMuted">{a.actor_email}</Text> : null}
                     <Text variant="bodyMuted">
                       {new Date(a.created_at).toLocaleString(i18n.language)}
                     </Text>
-                    {a.details ? (
-                      <Text variant="caption">{JSON.stringify(a.details)}</Text>
-                    ) : null}
+                    {a.details ? <Text variant="caption">{JSON.stringify(a.details)}</Text> : null}
                   </Stack>
                 </Card>
               ))

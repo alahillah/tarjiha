@@ -9,7 +9,7 @@ type ClaimRow = Database['public']['Tables']['mosque_claims']['Row'];
 
 export async function getMyClaimForMosque(
   mosqueId: string,
-  userId: string
+  userId: string,
 ): Promise<ClaimRow | null> {
   const { data, error } = await supabase
     .from('mosque_claims')
@@ -26,7 +26,7 @@ export async function getMyClaimForMosque(
 export async function submitClaimWithCode(
   mosqueId: string,
   code: string,
-  radiusM = 300
+  radiusM = 300,
 ): Promise<string> {
   const { status } = await Location.requestForegroundPermissionsAsync();
   if (status !== 'granted') {
@@ -51,14 +51,14 @@ export async function submitClaimForReview(opts: {
   mosqueId: string;
   method: Exclude<ClaimMethod, 'on_site_code'>;
   contactPhone?: string | null;
-  evidenceUrl?: string | null;
+  evidencePaths?: string[];
   notes?: string | null;
 }): Promise<string> {
   const { data, error } = await supabase.rpc('submit_claim_for_review', {
     p_mosque_id: opts.mosqueId,
     p_method: opts.method,
     p_contact_phone: (opts.contactPhone ?? '') as string,
-    p_evidence_url: (opts.evidenceUrl ?? '') as string,
+    p_evidence_paths: opts.evidencePaths ?? [],
     p_notes: (opts.notes ?? '') as string,
   });
   if (error) throw error;
@@ -70,7 +70,7 @@ export async function uploadClaimEvidence(
   mosqueId: string,
   body: Blob | ArrayBuffer,
   ext: string,
-  contentType: string
+  contentType: string,
 ): Promise<string> {
   const storagePath = `${userId}/${mosqueId}/${Date.now()}.${ext}`;
   const { error } = await supabase.storage
@@ -83,7 +83,7 @@ export async function uploadClaimEvidence(
 export async function createClaimCode(
   mosqueId: string,
   code: string,
-  ttlDays = 30
+  ttlDays = 30,
 ): Promise<string> {
   const { data, error } = await supabase.rpc('create_claim_code', {
     p_mosque_id: mosqueId,

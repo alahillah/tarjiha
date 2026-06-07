@@ -336,7 +336,9 @@
       "notAllowed": "You don't have permission to generate a code for this mosque.",
       "copy": "Copy code",
       "copied": "Code copied"
-    }
+    },
+    "addPhoto": "Add photo",
+    "addDocument": "Add document"
   },
   "team": {
     "title": "Team",

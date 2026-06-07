@@ -1,6 +1,15 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Alert, Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
+import {
+  ActivityIndicator,
+  Alert,
+  Platform,
+  Pressable,
+  ScrollView,
+  TextInput,
+  View,
+} from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
+import * as DocumentPicker from 'expo-document-picker';
 import { File } from 'expo-file-system';
 import { Stack as NavStack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -8,6 +17,7 @@ import { useUnistyles } from 'react-native-unistyles';
 
 import { Button, Card, Stack, Text } from '@tarjiha/ui';
 
+import { PickedFileRow } from '@/components/PickedFileRow';
 import { supabase } from '@/lib/supabase';
 import {
   getMyClaimForMosque,
@@ -18,6 +28,7 @@ import {
 } from '@/lib/claims';
 
 type Method = ClaimMethod;
+type EvidenceFile = { uri: string; name: string; mimeType: string };
 
 export default function ClaimScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -34,7 +45,7 @@ export default function ClaimScreen() {
   const [code, setCode] = useState('');
   const [phone, setPhone] = useState('');
   const [notes, setNotes] = useState('');
-  const [evidence, setEvidence] = useState<ImagePicker.ImagePickerAsset | null>(null);
+  const [files, setFiles] = useState<EvidenceFile[]>([]);
 
   useEffect(() => {
     if (!id) return;
@@ -59,15 +70,40 @@ export default function ClaimScreen() {
     };
   }, [id]);
 
-  const pickEvidence = async () => {
+  const pickPhoto = async () => {
     const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (!perm.granted) return;
     const res = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ImagePicker.MediaTypeOptions.Images,
       quality: 0.85,
+      allowsMultipleSelection: true,
     });
     if (res.canceled) return;
-    setEvidence(res.assets[0] ?? null);
+    setFiles((prev) => [
+      ...prev,
+      ...res.assets.map((a) => ({
+        uri: a.uri,
+        name: a.fileName ?? `photo-${Date.now()}.jpg`,
+        mimeType: a.mimeType ?? 'image/jpeg',
+      })),
+    ]);
+  };
+
+  const pickDocument = async () => {
+    const res = await DocumentPicker.getDocumentAsync({
+      type: ['image/*', 'application/pdf'],
+      multiple: true,
+      copyToCacheDirectory: true,
+    });
+    if (res.canceled) return;
+    setFiles((prev) => [
+      ...prev,
+      ...res.assets.map((a) => ({
+        uri: a.uri,
+        name: a.name ?? `document-${Date.now()}`,
+        mimeType: a.mimeType ?? 'application/pdf',
+      })),
+    ]);
   };
 
   const handleSubmit = async () => {
@@ -76,7 +112,7 @@ export default function ClaimScreen() {
       Alert.alert(t('claim.codeTooShort'));
       return;
     }
-    if (method === 'document' && !evidence) {
+    if (method === 'document' && files.length === 0) {
       Alert.alert(t('claim.evidenceRequired'));
       return;
     }
@@ -89,22 +125,36 @@ export default function ClaimScreen() {
         return;
       }
 
-      let evidenceUrl: string | null = null;
-      if (method === 'document' && evidence) {
-        const ext = (evidence.fileName?.split('.').pop() ?? 'jpg').toLowerCase();
-        const mime = evidence.mimeType ?? 'image/jpeg';
-        const body =
-          Platform.OS === 'web'
-            ? await (await fetch(evidence.uri)).blob()
-            : await new File(evidence.uri).arrayBuffer();
-        evidenceUrl = await uploadClaimEvidence(userId, id, body as Blob | ArrayBuffer, ext, mime);
+      const evidencePaths: string[] = [];
+      if (method === 'document') {
+        for (const file of files) {
+          const ext = (
+            file.name.includes('.')
+              ? file.name.split('.').pop()!
+              : file.mimeType.includes('pdf')
+                ? 'pdf'
+                : 'jpg'
+          ).toLowerCase();
+          const body =
+            Platform.OS === 'web'
+              ? await (await fetch(file.uri)).blob()
+              : await new File(file.uri).arrayBuffer();
+          const path = await uploadClaimEvidence(
+            userId,
+            id,
+            body as Blob | ArrayBuffer,
+            ext,
+            file.mimeType,
+          );
+          evidencePaths.push(path);
+        }
       }
 
       await submitClaimForReview({
         mosqueId: id,
         method: method as Exclude<Method, 'on_site_code'>,
         contactPhone: method === 'phone' ? phone.trim() || null : null,
-        evidenceUrl,
+        evidencePaths,
         notes: notes.trim() || null,
       });
       Alert.alert(t('claim.successPending'));
@@ -113,7 +163,7 @@ export default function ClaimScreen() {
       const msg = (e as Error)?.message ?? String(e);
       Alert.alert(
         msg === 'location_permission_required' ? t('claim.errorLocation') : t('claim.errorGeneric'),
-        msg === 'location_permission_required' ? undefined : msg
+        msg === 'location_permission_required' ? undefined : msg,
       );
     } finally {
       setSubmitting(false);
@@ -122,11 +172,15 @@ export default function ClaimScreen() {
 
   const methods = useMemo<{ key: Method; label: string; help: string }[]>(
     () => [
-      { key: 'on_site_code', label: t('claim.methodOnSiteCode'), help: t('claim.methodOnSiteCodeHelp') },
+      {
+        key: 'on_site_code',
+        label: t('claim.methodOnSiteCode'),
+        help: t('claim.methodOnSiteCodeHelp'),
+      },
       { key: 'phone', label: t('claim.methodPhone'), help: t('claim.methodPhoneHelp') },
       { key: 'document', label: t('claim.methodDocument'), help: t('claim.methodDocumentHelp') },
     ],
-    [t]
+    [t],
   );
 
   return (
@@ -212,8 +266,25 @@ export default function ClaimScreen() {
               <Card>
                 <Stack gap="sm">
                   <Text>{t('claim.evidence')}</Text>
-                  <Button label={t('claim.pickDocument')} variant="secondary" onPress={pickEvidence} />
-                  {evidence ? <Text variant="bodyMuted">{t('claim.documentSelected')}</Text> : null}
+                  <View style={{ flexDirection: 'row', gap: theme.spacing.sm }}>
+                    <View style={{ flex: 1 }}>
+                      <Button label={t('claim.addPhoto')} variant="secondary" onPress={pickPhoto} />
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <Button
+                        label={t('claim.addDocument')}
+                        variant="secondary"
+                        onPress={pickDocument}
+                      />
+                    </View>
+                  </View>
+                  {files.map((f, i) => (
+                    <PickedFileRow
+                      key={`${f.uri}-${i}`}
+                      name={f.name}
+                      onRemove={() => setFiles((prev) => prev.filter((_, idx) => idx !== i))}
+                    />
+                  ))}
                 </Stack>
               </Card>
             ) : null}

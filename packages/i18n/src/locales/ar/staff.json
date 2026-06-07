@@ -3,6 +3,7 @@
   "notAllowed": "أنت لست عضوًا في فريق ترجيحة.",
   "tabs": {
     "claims": "المطالبات",
+    "sheikhs": "الشيوخ",
     "flags": "البلاغات",
     "audit": "السجل"
   },
@@ -24,6 +25,24 @@
       "phone": "التحقق عبر الهاتف",
       "document": "مستند"
     }
+  },
+  "sheikhs": {
+    "empty": "لا توجد طلبات شيوخ قيد المراجعة.",
+    "country": "الدولة",
+    "credentials": "المؤهلات العلمية",
+    "email": "البريد الإلكتروني للتواصل",
+    "phone": "هاتف التواصل",
+    "reviewerNotes": "ملاحظات المراجع",
+    "approve": "موافقة",
+    "reject": "رفض",
+    "approved": "تم توثيق الشيخ",
+    "rejected": "تم رفض الطلب",
+    "error": "تعذّر اتخاذ قرار بشأن الطلب"
+  },
+  "evidence": {
+    "title": "الإثبات",
+    "openDocument": "فتح المستند",
+    "unavailable": "تعذّر فتح هذا الملف."
   },
   "flags": {
     "empty": "لا توجد بلاغات مفتوحة.",
@@ -67,7 +86,10 @@
       "event.deleted": "تم حذف فعالية",
       "announcement.created": "تم إنشاء إعلان",
       "announcement.updated": "تم تحديث إعلان",
-      "announcement.deleted": "تم حذف إعلان"
+      "announcement.deleted": "تم حذف إعلان",
+      "sheikh.applied": "تقدّم شيخ بطلب",
+      "sheikh.verified": "تم توثيق الشيخ",
+      "sheikh.rejected": "تم رفض الشيخ"
     }
   }
 }

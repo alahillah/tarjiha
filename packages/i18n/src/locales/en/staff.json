@@ -3,6 +3,7 @@
   "notAllowed": "You are not a Tarjiha staff member.",
   "tabs": {
     "claims": "Claims",
+    "sheikhs": "Sheikhs",
     "flags": "Flags",
     "audit": "Audit"
   },
@@ -24,6 +25,24 @@
       "phone": "Phone verification",
       "document": "Document"
     }
+  },
+  "sheikhs": {
+    "empty": "No pending Sheikh applications.",
+    "country": "Country",
+    "credentials": "Credentials",
+    "email": "Contact email",
+    "phone": "Contact phone",
+    "reviewerNotes": "Reviewer notes",
+    "approve": "Approve",
+    "reject": "Reject",
+    "approved": "Sheikh verified",
+    "rejected": "Application rejected",
+    "error": "Could not decide application"
+  },
+  "evidence": {
+    "title": "Evidence",
+    "openDocument": "Open document",
+    "unavailable": "Could not open this file."
   },
   "flags": {
     "empty": "No open flags.",
@@ -67,7 +86,10 @@
       "event.deleted": "Event deleted",
       "announcement.created": "Announcement created",
       "announcement.updated": "Announcement updated",
-      "announcement.deleted": "Announcement deleted"
+      "announcement.deleted": "Announcement deleted",
+      "sheikh.applied": "Sheikh applied",
+      "sheikh.verified": "Sheikh verified",
+      "sheikh.rejected": "Sheikh rejected"
     }
   }
 }
