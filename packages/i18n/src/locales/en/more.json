@@ -19,6 +19,9 @@
     "language": "Language",
     "qibla": "Qibla",
     "qiblaHint": "Find the direction of prayer",
+    "myQuestions": "My questions",
+    "sheikhQueue": "Sheikh queue",
+    "applySheikh": "Apply to be a Sheikh",
     "staff": "Staff dashboard",
     "version": "Version",
     "appearance": "Appearance"

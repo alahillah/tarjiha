@@ -1,0 +1,79 @@
+{
+  "tab": "سوالات",
+  "title": "سوالات و جوابات",
+  "empty": "ابھی تک کوئی سوال نہیں۔ پہلے پوچھنے والے بنیں!",
+  "loading": "لوڈ ہو رہا ہے…",
+  "askQuestion": "سوال پوچھیں",
+  "myQuestions": "میرے سوالات",
+  "sheikhQueue": "میری قطار",
+  "categories": {
+    "all": "سب",
+    "filter": "زمرے سے فلٹر کریں"
+  },
+  "post": {
+    "title": "سوال کا عنوان",
+    "titlePlaceholder": "آپ کیا پوچھنا چاہتے ہیں؟",
+    "body": "تفصیلات",
+    "bodyPlaceholder": "مزید سیاق و سباق فراہم کریں…",
+    "category": "زمرہ",
+    "selectCategory": "زمرہ منتخب کریں",
+    "sheikh": "مخصوص شیخ سے پوچھیں",
+    "anySheikh": "کوئی بھی دستیاب شیخ",
+    "selectSheikh": "شیخ منتخب کریں",
+    "pendingCount": "{{count}} زیر التوا",
+    "privacy": "جواب نجی رکھیں",
+    "privacyHint": "صرف آپ اور شیخ جواب دیکھ سکیں گے",
+    "submit": "سوال بھیجیں",
+    "submitting": "بھیجا جا رہا ہے…",
+    "success": "سوال بھیج دیا گیا!",
+    "error": "سوال نہیں بھیجا جا سکا",
+    "language": "سوال کی زبان"
+  },
+  "status": {
+    "pending_sheikh": "جواب کا انتظار",
+    "answered_private": "جواب دیا گیا (نجی)",
+    "published": "شائع شدہ"
+  },
+  "detail": {
+    "question": "سوال",
+    "answer": "جواب",
+    "answeredBy": "{{name}} نے جواب دیا",
+    "noAnswer": "شیخ کے جواب کا انتظار…",
+    "comments": "تبصرے",
+    "commentsCount": "{{count}} تبصرے",
+    "noComments": "ابھی تک کوئی تبصرہ نہیں۔",
+    "addComment": "تبصرہ شامل کریں…",
+    "sendComment": "بھیجیں",
+    "makePublic": "عوامی بنائیں",
+    "makePrivate": "نجی بنائیں",
+    "transcribing": "آڈیو ٹیکسٹ میں تبدیل ہو رہا ہے…",
+    "playAudio": "آڈیو جواب چلائیں",
+    "askedBy": "{{name}} نے پوچھا",
+    "deleteComment": "تبصرہ حذف کریں",
+    "deleteCommentConfirm": "کیا آپ یہ تبصرہ حذف کرنا چاہتے ہیں؟"
+  },
+  "sheikh": {
+    "apply": "شیخ بننے کے لیے درخواست دیں",
+    "displayName": "ظاہری نام",
+    "specialization": "تخصص",
+    "specializationPlaceholder": "مثلاً فقہ، عقیدہ",
+    "submitApplication": "درخواست بھیجیں",
+    "applicationPending": "آپ کی درخواست زیر جائزہ ہے",
+    "applicationRejected": "آپ کی درخواست منظور نہیں ہوئی",
+    "answerQuestion": "اس سوال کا جواب دیں",
+    "typeAnswer": "اپنا جواب لکھیں…",
+    "recordAudio": "آڈیو ریکارڈ کریں",
+    "stopRecording": "ریکارڈنگ روکیں",
+    "submitAnswer": "جواب بھیجیں",
+    "submittingAnswer": "بھیجا جا رہا ہے…",
+    "availability": "جواب دینے کے لیے دستیاب",
+    "queue": "زیر التوا سوالات",
+    "queueEmpty": "کوئی زیر التوا سوال نہیں"
+  },
+  "time": {
+    "justNow": "ابھی",
+    "minAgo": "{{m}} منٹ پہلے",
+    "hAgo": "{{h}} گھنٹے پہلے",
+    "dAgo": "{{d}} دن پہلے"
+  }
+}

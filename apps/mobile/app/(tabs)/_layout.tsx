@@ -2,6 +2,7 @@ import { Tabs } from 'expo-router';
 import React from 'react';
 import { Alert } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
+import { useTranslation } from 'react-i18next';
 
 import { HapticTab } from '@/components/haptic-tab';
 import { IconSymbol } from '@/components/ui/icon-symbol';
@@ -12,6 +13,7 @@ import { useNetworkStatus } from '@/hooks/use-network-status';
 export default function TabLayout() {
   const colorScheme = useColorScheme();
   const { isOnline } = useNetworkStatus();
+  const { t } = useTranslation('feed');
 
   return (
     <Tabs
@@ -40,6 +42,25 @@ export default function TabLayout() {
               Alert.alert(
                 'No Internet Connection',
                 'Connect to the internet to discover mosques.',
+                [{ text: 'OK' }],
+              );
+            }
+          },
+        }}
+      />
+      <Tabs.Screen
+        name="feed"
+        options={{
+          title: t('tab'),
+          tabBarIcon: ({ color }) => <MaterialIcons size={28} name="forum" color={color} />,
+        }}
+        listeners={{
+          tabPress: (e) => {
+            if (!isOnline) {
+              e.preventDefault();
+              Alert.alert(
+                'No Internet Connection',
+                'Connect to the internet to view the feed.',
                 [{ text: 'OK' }],
               );
             }

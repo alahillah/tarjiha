@@ -79,7 +79,7 @@
       [
         "expo-audio",
         {
-          "microphonePermission": false
+          "microphonePermission": "Allow Tarjiha to record audio answers to questions."
         }
       ]
     ],

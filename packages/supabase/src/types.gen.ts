@@ -229,6 +229,189 @@ export type Database = {
           },
         ]
       }
+      feed_answers: {
+        Row: {
+          audio_path: string | null
+          body: string | null
+          created_at: string
+          id: string
+          post_id: string
+          sheikh_id: string
+          transcript: string | null
+          transcript_status:
+            | Database["public"]["Enums"]["transcript_status"]
+            | null
+          updated_at: string
+        }
+        Insert: {
+          audio_path?: string | null
+          body?: string | null
+          created_at?: string
+          id?: string
+          post_id: string
+          sheikh_id: string
+          transcript?: string | null
+          transcript_status?:
+            | Database["public"]["Enums"]["transcript_status"]
+            | null
+          updated_at?: string
+        }
+        Update: {
+          audio_path?: string | null
+          body?: string | null
+          created_at?: string
+          id?: string
+          post_id?: string
+          sheikh_id?: string
+          transcript?: string | null
+          transcript_status?:
+            | Database["public"]["Enums"]["transcript_status"]
+            | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "feed_answers_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: true
+            referencedRelation: "feed_posts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "feed_answers_sheikh_id_fkey"
+            columns: ["sheikh_id"]
+            isOneToOne: false
+            referencedRelation: "sheikh_profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      feed_categories: {
+        Row: {
+          created_at: string
+          id: string
+          name: Json
+          slug: string
+          sort_order: number
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: Json
+          slug: string
+          sort_order?: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: Json
+          slug?: string
+          sort_order?: number
+        }
+        Relationships: []
+      }
+      feed_comments: {
+        Row: {
+          body: string
+          created_at: string
+          id: string
+          parent_comment_id: string | null
+          post_id: string
+          user_id: string
+        }
+        Insert: {
+          body: string
+          created_at?: string
+          id?: string
+          parent_comment_id?: string | null
+          post_id: string
+          user_id: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          id?: string
+          parent_comment_id?: string | null
+          post_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "feed_comments_parent_comment_id_fkey"
+            columns: ["parent_comment_id"]
+            isOneToOne: false
+            referencedRelation: "feed_comments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "feed_comments_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "feed_posts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      feed_posts: {
+        Row: {
+          answered_at: string | null
+          assigned_sheikh_id: string | null
+          body: Json
+          category_id: string | null
+          created_at: string
+          id: string
+          is_public: boolean
+          language: Database["public"]["Enums"]["app_locale"]
+          status: Database["public"]["Enums"]["feed_post_status"]
+          title: Json
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          answered_at?: string | null
+          assigned_sheikh_id?: string | null
+          body?: Json
+          category_id?: string | null
+          created_at?: string
+          id?: string
+          is_public?: boolean
+          language?: Database["public"]["Enums"]["app_locale"]
+          status?: Database["public"]["Enums"]["feed_post_status"]
+          title: Json
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          answered_at?: string | null
+          assigned_sheikh_id?: string | null
+          body?: Json
+          category_id?: string | null
+          created_at?: string
+          id?: string
+          is_public?: boolean
+          language?: Database["public"]["Enums"]["app_locale"]
+          status?: Database["public"]["Enums"]["feed_post_status"]
+          title?: Json
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "feed_posts_assigned_sheikh_id_fkey"
+            columns: ["assigned_sheikh_id"]
+            isOneToOne: false
+            referencedRelation: "sheikh_profiles"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "feed_posts_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "feed_categories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       flags: {
         Row: {
           created_at: string
@@ -471,6 +654,8 @@ export type Database = {
         Row: {
           accepted_at: string | null
           accepted_by: string | null
+          declined_at: string | null
+          declined_by: string | null
           email: string
           expires_at: string
           id: string
@@ -483,6 +668,8 @@ export type Database = {
         Insert: {
           accepted_at?: string | null
           accepted_by?: string | null
+          declined_at?: string | null
+          declined_by?: string | null
           email: string
           expires_at?: string
           id?: string
@@ -495,6 +682,8 @@ export type Database = {
         Update: {
           accepted_at?: string | null
           accepted_by?: string | null
+          declined_at?: string | null
+          declined_by?: string | null
           email?: string
           expires_at?: string
           id?: string
@@ -691,7 +880,7 @@ export type Database = {
           id: string
           kind: Database["public"]["Enums"]["notif_kind"]
           last_error: string | null
-          mosque_id: string
+          mosque_id: string | null
           priority: string
           scheduled_at: string
           sent_at: string | null
@@ -710,7 +899,7 @@ export type Database = {
           id?: string
           kind: Database["public"]["Enums"]["notif_kind"]
           last_error?: string | null
-          mosque_id: string
+          mosque_id?: string | null
           priority?: string
           scheduled_at?: string
           sent_at?: string | null
@@ -729,7 +918,7 @@ export type Database = {
           id?: string
           kind?: Database["public"]["Enums"]["notif_kind"]
           last_error?: string | null
-          mosque_id?: string
+          mosque_id?: string | null
           priority?: string
           scheduled_at?: string
           sent_at?: string | null
@@ -885,6 +1074,53 @@ export type Database = {
           },
         ]
       }
+      sheikh_profiles: {
+        Row: {
+          available_to_answer: boolean
+          created_at: string
+          display_name: string
+          pending_questions_count: number
+          specialization: Json
+          updated_at: string
+          user_id: string
+          verification_status: Database["public"]["Enums"]["sheikh_verification_status"]
+          verified_at: string | null
+          verified_by: string | null
+        }
+        Insert: {
+          available_to_answer?: boolean
+          created_at?: string
+          display_name: string
+          pending_questions_count?: number
+          specialization?: Json
+          updated_at?: string
+          user_id: string
+          verification_status?: Database["public"]["Enums"]["sheikh_verification_status"]
+          verified_at?: string | null
+          verified_by?: string | null
+        }
+        Update: {
+          available_to_answer?: boolean
+          created_at?: string
+          display_name?: string
+          pending_questions_count?: number
+          specialization?: Json
+          updated_at?: string
+          user_id?: string
+          verification_status?: Database["public"]["Enums"]["sheikh_verification_status"]
+          verified_at?: string | null
+          verified_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sheikh_profiles_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       subscriptions: {
         Row: {
           cancel_at_period_end: boolean
@@ -949,6 +1185,16 @@ export type Database = {
         Args: { p_event: string }
         Returns: undefined
       }
+      _feed_notify_user: {
+        Args: {
+          p_body: Json
+          p_data: Json
+          p_kind: Database["public"]["Enums"]["notif_kind"]
+          p_title: Json
+          p_user: string
+        }
+        Returns: undefined
+      }
       _require_staff: { Args: never; Returns: undefined }
       accept_team_invite: {
         Args: { p_invite: string }
@@ -964,6 +1210,27 @@ export type Database = {
         SetofOptions: {
           from: "*"
           to: "mosque_admins"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      apply_sheikh: {
+        Args: { p_display_name: string; p_specialization: Json }
+        Returns: {
+          available_to_answer: boolean
+          created_at: string
+          display_name: string
+          pending_questions_count: number
+          specialization: Json
+          updated_at: string
+          user_id: string
+          verification_status: Database["public"]["Enums"]["sheikh_verification_status"]
+          verified_at: string | null
+          verified_by: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "sheikh_profiles"
           isOneToOne: true
           isSetofReturn: false
         }
@@ -1048,8 +1315,90 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      create_feed_comment: {
+        Args: {
+          p_body: string
+          p_parent_comment_id?: string
+          p_post_id: string
+        }
+        Returns: {
+          body: string
+          created_at: string
+          id: string
+          parent_comment_id: string | null
+          post_id: string
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "feed_comments"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      create_feed_post: {
+        Args: {
+          p_assigned_sheikh_id: string
+          p_body: Json
+          p_category_id: string
+          p_is_public: boolean
+          p_language: Database["public"]["Enums"]["app_locale"]
+          p_title: Json
+        }
+        Returns: {
+          answered_at: string | null
+          assigned_sheikh_id: string | null
+          body: Json
+          category_id: string | null
+          created_at: string
+          id: string
+          is_public: boolean
+          language: Database["public"]["Enums"]["app_locale"]
+          status: Database["public"]["Enums"]["feed_post_status"]
+          title: Json
+          updated_at: string
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "feed_posts"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      decline_team_invite: { Args: { p_invite: string }; Returns: undefined }
       delete_announcement: { Args: { p_id: string }; Returns: undefined }
       delete_event: { Args: { p_event: string }; Returns: undefined }
+      delete_feed_comment: {
+        Args: { p_comment_id: string }
+        Returns: undefined
+      }
+      get_feed_post_detail: {
+        Args: { p_post_id: string }
+        Returns: {
+          answer_audio_path: string
+          answer_body: string
+          answer_created_at: string
+          answer_id: string
+          answer_transcript: string
+          answer_transcript_status: Database["public"]["Enums"]["transcript_status"]
+          answered_at: string
+          assigned_sheikh_id: string
+          author_name: string
+          body: Json
+          category_id: string
+          category_name: Json
+          created_at: string
+          id: string
+          is_public: boolean
+          language: Database["public"]["Enums"]["app_locale"]
+          sheikh_name: string
+          sheikh_specialization: Json
+          status: Database["public"]["Enums"]["feed_post_status"]
+          title: Json
+          user_id: string
+        }[]
+      }
       get_mosque_detail: {
         Args: { p_id: string }
         Returns: {
@@ -1094,6 +1443,8 @@ export type Database = {
         Returns: {
           accepted_at: string | null
           accepted_by: string | null
+          declined_at: string | null
+          declined_by: string | null
           email: string
           expires_at: string
           id: string
@@ -1114,7 +1465,38 @@ export type Database = {
         Args: { p_mosque: string; p_user: string }
         Returns: boolean
       }
+      is_mosque_claim_verified: { Args: { p_mosque: string }; Returns: boolean }
+      is_pro_gated_permission: { Args: { p_perm: string }; Returns: boolean }
       is_staff: { Args: { p_user: string }; Returns: boolean }
+      list_available_sheikhs: {
+        Args: never
+        Returns: {
+          display_name: string
+          pending_questions_count: number
+          specialization: Json
+          user_id: string
+        }[]
+      }
+      list_feed_posts: {
+        Args: { p_category_id?: string; p_cursor?: string; p_limit?: number }
+        Returns: {
+          answer_preview: string
+          answered_at: string
+          assigned_sheikh_id: string
+          author_name: string
+          body: Json
+          category_id: string
+          category_name: Json
+          comment_count: number
+          created_at: string
+          id: string
+          language: Database["public"]["Enums"]["app_locale"]
+          sheikh_name: string
+          status: Database["public"]["Enums"]["feed_post_status"]
+          title: Json
+          user_id: string
+        }[]
+      }
       list_mosque_announcements: {
         Args: { p_include_expired?: boolean; p_mosque: string }
         Returns: {
@@ -1159,6 +1541,8 @@ export type Database = {
         Returns: {
           accepted_at: string | null
           accepted_by: string | null
+          declined_at: string | null
+          declined_by: string | null
           email: string
           expires_at: string
           id: string
@@ -1186,6 +1570,26 @@ export type Database = {
           user_id: string
         }[]
       }
+      list_my_feed_posts: {
+        Args: {
+          p_limit?: number
+          p_status?: Database["public"]["Enums"]["feed_post_status"]
+        }
+        Returns: {
+          answer_preview: string
+          answered_at: string
+          assigned_sheikh_id: string
+          category_name: Json
+          comment_count: number
+          created_at: string
+          id: string
+          is_public: boolean
+          language: Database["public"]["Enums"]["app_locale"]
+          sheikh_name: string
+          status: Database["public"]["Enums"]["feed_post_status"]
+          title: Json
+        }[]
+      }
       list_my_team_invites: {
         Args: never
         Returns: {
@@ -1195,6 +1599,31 @@ export type Database = {
           mosque_id: string
           mosque_name: string
           role: Database["public"]["Enums"]["mosque_role"]
+        }[]
+      }
+      list_post_comments: {
+        Args: { p_post_id: string }
+        Returns: {
+          author_name: string
+          body: string
+          created_at: string
+          id: string
+          parent_comment_id: string
+          user_id: string
+        }[]
+      }
+      list_sheikh_queue: {
+        Args: { p_limit?: number }
+        Returns: {
+          assigned_sheikh_id: string
+          author_name: string
+          body: Json
+          category_name: Json
+          created_at: string
+          id: string
+          language: Database["public"]["Enums"]["app_locale"]
+          title: Json
+          user_id: string
         }[]
       }
       mosque_admin_overview: {
@@ -1262,7 +1691,6 @@ export type Database = {
         Returns: undefined
       }
       revoke_team_invite: { Args: { p_invite: string }; Returns: undefined }
-      decline_team_invite: { Args: { p_invite: string }; Returns: undefined }
       role_permissions: {
         Args: { p_role: Database["public"]["Enums"]["mosque_role"] }
         Returns: string[]
@@ -1339,6 +1767,10 @@ export type Database = {
         Args: { p_archive?: boolean; p_flag_id: string; p_notes?: string }
         Returns: undefined
       }
+      staff_verify_sheikh: {
+        Args: { p_approve: boolean; p_notes?: string; p_user_id: string }
+        Returns: undefined
+      }
       submit_claim_for_review: {
         Args: {
           p_contact_phone: string
@@ -1358,6 +1790,51 @@ export type Database = {
           p_user_lng: number
         }
         Returns: string
+      }
+      submit_feed_answer: {
+        Args: { p_audio_path: string; p_body: string; p_post_id: string }
+        Returns: {
+          audio_path: string | null
+          body: string | null
+          created_at: string
+          id: string
+          post_id: string
+          sheikh_id: string
+          transcript: string | null
+          transcript_status:
+            | Database["public"]["Enums"]["transcript_status"]
+            | null
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "feed_answers"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      toggle_post_visibility: {
+        Args: { p_is_public: boolean; p_post_id: string }
+        Returns: {
+          answered_at: string | null
+          assigned_sheikh_id: string | null
+          body: Json
+          category_id: string | null
+          created_at: string
+          id: string
+          is_public: boolean
+          language: Database["public"]["Enums"]["app_locale"]
+          status: Database["public"]["Enums"]["feed_post_status"]
+          title: Json
+          updated_at: string
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "feed_posts"
+          isOneToOne: true
+          isSetofReturn: false
+        }
       }
       update_announcement: {
         Args: {
@@ -1438,6 +1915,10 @@ export type Database = {
         }
         Returns: undefined
       }
+      update_sheikh_availability: {
+        Args: { p_available: boolean }
+        Returns: undefined
+      }
       update_team_role: {
         Args: {
           p_mosque: string
@@ -1481,6 +1962,7 @@ export type Database = {
       claim_status: "unclaimed" | "pending" | "verified" | "rejected"
       device_platform: "ios" | "android" | "web"
       event_rsvp_status: "going" | "maybe" | "declined"
+      feed_post_status: "pending_sheikh" | "answered_private" | "published"
       flag_reason:
         | "duplicate"
         | "incorrect_info"
@@ -1495,12 +1977,20 @@ export type Database = {
         | "moderator"
         | "muezzin"
         | "content_editor"
+        | "imam"
       mosque_status: "draft" | "active" | "flagged" | "archived"
       notif_audience: "all_members" | "admins" | "role" | "user"
-      notif_kind: "announcement" | "event" | "iqamah_change" | "system"
-      notif_status: "pending" | "sent" | "partial" | "failed"
+      notif_kind:
+        | "announcement"
+        | "event"
+        | "iqamah_change"
+        | "system"
+        | "feed_answer"
+        | "feed_question"
+      notif_status: "pending" | "sent" | "partial" | "failed" | "skipped"
       plan_tier: "free" | "pro" | "custom"
       prayer_name: "fajr" | "dhuhr" | "asr" | "maghrib" | "isha" | "jumuah"
+      sheikh_verification_status: "pending" | "verified" | "rejected"
       subscription_status:
         | "trialing"
         | "active"
@@ -1510,6 +2000,7 @@ export type Database = {
         | "incomplete"
         | "incomplete_expired"
         | "paused"
+      transcript_status: "pending" | "done" | "failed"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -1657,6 +2148,7 @@ export const Constants = {
       claim_status: ["unclaimed", "pending", "verified", "rejected"],
       device_platform: ["ios", "android", "web"],
       event_rsvp_status: ["going", "maybe", "declined"],
+      feed_post_status: ["pending_sheikh", "answered_private", "published"],
       flag_reason: [
         "duplicate",
         "incorrect_info",
@@ -1666,13 +2158,28 @@ export const Constants = {
       ],
       flag_status: ["open", "reviewing", "resolved", "dismissed"],
       iqamah_mode: ["offset", "fixed"],
-      mosque_role: ["owner", "admin", "moderator", "muezzin", "content_editor"],
+      mosque_role: [
+        "owner",
+        "admin",
+        "moderator",
+        "muezzin",
+        "content_editor",
+        "imam",
+      ],
       mosque_status: ["draft", "active", "flagged", "archived"],
       notif_audience: ["all_members", "admins", "role", "user"],
-      notif_kind: ["announcement", "event", "iqamah_change", "system"],
-      notif_status: ["pending", "sent", "partial", "failed"],
+      notif_kind: [
+        "announcement",
+        "event",
+        "iqamah_change",
+        "system",
+        "feed_answer",
+        "feed_question",
+      ],
+      notif_status: ["pending", "sent", "partial", "failed", "skipped"],
       plan_tier: ["free", "pro", "custom"],
       prayer_name: ["fajr", "dhuhr", "asr", "maghrib", "isha", "jumuah"],
+      sheikh_verification_status: ["pending", "verified", "rejected"],
       subscription_status: [
         "trialing",
         "active",
@@ -1683,6 +2190,7 @@ export const Constants = {
         "incomplete_expired",
         "paused",
       ],
+      transcript_status: ["pending", "done", "failed"],
     },
   },
 } as const

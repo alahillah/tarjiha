@@ -15,7 +15,7 @@ const MAX_ATTEMPTS = 5;
 
 type Audience = 'all_members' | 'admins' | 'role' | 'user';
 type Locale = 'en' | 'ar' | 'ur';
-type Kind = 'announcement' | 'event' | 'iqamah_change' | 'system';
+type Kind = 'announcement' | 'event' | 'iqamah_change' | 'system' | 'feed_answer' | 'feed_question';
 
 type QueueRow = {
   id: string;

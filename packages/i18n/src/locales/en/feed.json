@@ -1,0 +1,79 @@
+{
+  "tab": "Feed",
+  "title": "Questions & Answers",
+  "empty": "No questions yet. Be the first to ask!",
+  "loading": "Loading…",
+  "askQuestion": "Ask a question",
+  "myQuestions": "My questions",
+  "sheikhQueue": "My queue",
+  "categories": {
+    "all": "All",
+    "filter": "Filter by category"
+  },
+  "post": {
+    "title": "Question title",
+    "titlePlaceholder": "What would you like to ask?",
+    "body": "Details",
+    "bodyPlaceholder": "Provide more context…",
+    "category": "Category",
+    "selectCategory": "Select a category",
+    "sheikh": "Ask a specific Sheikh",
+    "anySheikh": "Any available Sheikh",
+    "selectSheikh": "Select Sheikh",
+    "pendingCount": "{{count}} pending",
+    "privacy": "Keep answer private",
+    "privacyHint": "Only you and the Sheikh will see the answer",
+    "submit": "Submit question",
+    "submitting": "Submitting…",
+    "success": "Question submitted!",
+    "error": "Could not submit question",
+    "language": "Question language"
+  },
+  "status": {
+    "pending_sheikh": "Awaiting answer",
+    "answered_private": "Answered (private)",
+    "published": "Published"
+  },
+  "detail": {
+    "question": "Question",
+    "answer": "Answer",
+    "answeredBy": "Answered by {{name}}",
+    "noAnswer": "Awaiting Sheikh's answer…",
+    "comments": "Comments",
+    "commentsCount": "{{count}} comments",
+    "noComments": "No comments yet.",
+    "addComment": "Add a comment…",
+    "sendComment": "Send",
+    "makePublic": "Make public",
+    "makePrivate": "Make private",
+    "transcribing": "Transcribing audio…",
+    "playAudio": "Play audio answer",
+    "askedBy": "Asked by {{name}}",
+    "deleteComment": "Delete comment",
+    "deleteCommentConfirm": "Delete this comment?"
+  },
+  "sheikh": {
+    "apply": "Apply to be a Sheikh",
+    "displayName": "Display name",
+    "specialization": "Specialization",
+    "specializationPlaceholder": "e.g. Fiqh, Aqeedah",
+    "submitApplication": "Submit application",
+    "applicationPending": "Your application is under review",
+    "applicationRejected": "Your application was not approved",
+    "answerQuestion": "Answer this question",
+    "typeAnswer": "Type your answer…",
+    "recordAudio": "Record audio",
+    "stopRecording": "Stop recording",
+    "submitAnswer": "Submit answer",
+    "submittingAnswer": "Submitting…",
+    "availability": "Available to answer",
+    "queue": "Pending questions",
+    "queueEmpty": "No pending questions"
+  },
+  "time": {
+    "justNow": "just now",
+    "minAgo": "{{m}}m ago",
+    "hAgo": "{{h}}h ago",
+    "dAgo": "{{d}}d ago"
+  }
+}

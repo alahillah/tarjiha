@@ -16,6 +16,7 @@ import { useThemePreference } from '@/hooks/use-theme-preference';
 import { supabase } from '@/lib/supabase';
 import { isStaff } from '@/lib/staff';
 import { listMyTeamInvites } from '@/lib/permissions';
+import { useSheikhProfile } from '@/hooks/use-feed';
 
 const LANG_LABELS: Record<string, string> = {
   en: 'English',
@@ -32,6 +33,7 @@ export default function MoreScreen() {
   const { profile } = useProfile();
   const { mosques } = useMyMosques();
   const { preference: themePref } = useThemePreference();
+  const { isSheikh } = useSheikhProfile();
 
   const [staff, setStaff] = useState(false);
   const [inviteCount, setInviteCount] = useState(0);
@@ -144,11 +146,29 @@ export default function MoreScreen() {
 
         <MenuSection title={t('sections.tools')}>
           <MenuRow
+            icon="question-answer"
+            label={t('rows.myQuestions')}
+            onPress={() => router.push('/feed/my-posts')}
+            isFirst
+          />
+          {isSheikh ? (
+            <MenuRow
+              icon="inbox"
+              label={t('rows.sheikhQueue')}
+              onPress={() => router.push('/feed/sheikh-queue')}
+            />
+          ) : (
+            <MenuRow
+              icon="school"
+              label={t('rows.applySheikh')}
+              onPress={() => router.push('/sheikh/apply')}
+            />
+          )}
+          <MenuRow
             icon="explore"
             label={t('rows.qibla')}
             hint={t('rows.qiblaHint')}
             onPress={() => router.push('/qibla')}
-            isFirst
             isLast={!staff}
           />
           {staff ? (

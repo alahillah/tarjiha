@@ -42,6 +42,8 @@ const NETWORK_REQUIRED_ROOTS = new Set([
   'invites',
   'profile',
   'staff',
+  'feed',
+  'sheikh',
 ]);
 
 function routeRequiresNetwork(segments: string[]) {
@@ -107,6 +109,15 @@ function AuthGate({ children }: { children: React.ReactNode }) {
       const data = response.notification.request.content.data as Record<string, unknown>;
       const kind = data?.kind as string | undefined;
       const mosqueId = data?.mosqueId as string | undefined;
+      const postId = data?.postId as string | undefined;
+      if (kind === 'feed_answer' && postId) {
+        router.push(`/feed/${postId}`);
+        return;
+      }
+      if (kind === 'feed_question') {
+        router.push('/feed/sheikh-queue');
+        return;
+      }
       if (!mosqueId) return;
       if (kind === 'announcement') {
         router.push(`/mosque/${mosqueId}/announcements`);
@@ -207,6 +218,11 @@ function ThemedRoot() {
           <Stack.Screen name="mosque/[id]/iqamah" options={{ headerShown: true, title: 'Manage Iqamah' }} />
           <Stack.Screen name="mosque/[id]/overrides" options={{ headerShown: true, title: 'Special day overrides' }} />
           <Stack.Screen name="mosque/flag" options={{ headerShown: true, presentation: 'modal', title: 'Report mosque' }} />
+          <Stack.Screen name="feed/ask" options={{ headerShown: true, presentation: 'modal', title: 'Ask a question' }} />
+          <Stack.Screen name="feed/[postId]" options={{ headerShown: true, title: 'Question' }} />
+          <Stack.Screen name="feed/my-posts" options={{ headerShown: true, title: 'My questions' }} />
+          <Stack.Screen name="feed/sheikh-queue" options={{ headerShown: true, title: 'Sheikh queue' }} />
+          <Stack.Screen name="sheikh/apply" options={{ headerShown: true, presentation: 'modal', title: 'Apply to be a Sheikh' }} />
         </Stack>
       </AuthGate>
       <StatusBar style="auto" />

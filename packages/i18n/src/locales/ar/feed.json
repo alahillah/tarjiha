@@ -1,0 +1,79 @@
+{
+  "tab": "الأسئلة",
+  "title": "أسئلة وأجوبة",
+  "empty": "لا توجد أسئلة بعد. كن أول من يسأل!",
+  "loading": "جارٍ التحميل…",
+  "askQuestion": "اطرح سؤالاً",
+  "myQuestions": "أسئلتي",
+  "sheikhQueue": "قائمة الانتظار",
+  "categories": {
+    "all": "الكل",
+    "filter": "تصفية حسب التصنيف"
+  },
+  "post": {
+    "title": "عنوان السؤال",
+    "titlePlaceholder": "ماذا تريد أن تسأل؟",
+    "body": "التفاصيل",
+    "bodyPlaceholder": "قدّم مزيداً من السياق…",
+    "category": "التصنيف",
+    "selectCategory": "اختر تصنيفاً",
+    "sheikh": "اسأل شيخاً محدداً",
+    "anySheikh": "أي شيخ متاح",
+    "selectSheikh": "اختر الشيخ",
+    "pendingCount": "{{count}} بالانتظار",
+    "privacy": "اجعل الإجابة خاصة",
+    "privacyHint": "ستظهر الإجابة لك وللشيخ فقط",
+    "submit": "أرسل السؤال",
+    "submitting": "جارٍ الإرسال…",
+    "success": "تم إرسال السؤال!",
+    "error": "تعذر إرسال السؤال",
+    "language": "لغة السؤال"
+  },
+  "status": {
+    "pending_sheikh": "بانتظار الإجابة",
+    "answered_private": "تمت الإجابة (خاص)",
+    "published": "منشور"
+  },
+  "detail": {
+    "question": "السؤال",
+    "answer": "الإجابة",
+    "answeredBy": "أجاب {{name}}",
+    "noAnswer": "بانتظار إجابة الشيخ…",
+    "comments": "التعليقات",
+    "commentsCount": "{{count}} تعليقات",
+    "noComments": "لا توجد تعليقات بعد.",
+    "addComment": "أضف تعليقاً…",
+    "sendComment": "إرسال",
+    "makePublic": "جعله عاماً",
+    "makePrivate": "جعله خاصاً",
+    "transcribing": "جارٍ تحويل الصوت إلى نص…",
+    "playAudio": "تشغيل الإجابة الصوتية",
+    "askedBy": "سأل {{name}}",
+    "deleteComment": "حذف التعليق",
+    "deleteCommentConfirm": "هل تريد حذف هذا التعليق؟"
+  },
+  "sheikh": {
+    "apply": "تقدم لتكون شيخاً",
+    "displayName": "الاسم المعروض",
+    "specialization": "التخصص",
+    "specializationPlaceholder": "مثال: الفقه، العقيدة",
+    "submitApplication": "إرسال الطلب",
+    "applicationPending": "طلبك قيد المراجعة",
+    "applicationRejected": "لم تتم الموافقة على طلبك",
+    "answerQuestion": "أجب على هذا السؤال",
+    "typeAnswer": "اكتب إجابتك…",
+    "recordAudio": "تسجيل صوتي",
+    "stopRecording": "إيقاف التسجيل",
+    "submitAnswer": "إرسال الإجابة",
+    "submittingAnswer": "جارٍ الإرسال…",
+    "availability": "متاح للإجابة",
+    "queue": "الأسئلة المعلقة",
+    "queueEmpty": "لا توجد أسئلة معلقة"
+  },
+  "time": {
+    "justNow": "الآن",
+    "minAgo": "منذ {{m}} دقيقة",
+    "hAgo": "منذ {{h}} ساعة",
+    "dAgo": "منذ {{d}} يوم"
+  }
+}
