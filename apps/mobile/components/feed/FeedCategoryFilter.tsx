@@ -22,40 +22,43 @@ export function FeedCategoryFilter({ categories, selected, onSelect }: Props) {
   ];
 
   return (
-    <ScrollView
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      contentContainerStyle={{ paddingHorizontal: 16, gap: 8, paddingVertical: 8 }}
-    >
-      {chips.map((chip) => {
-        const active = chip.id === selected;
-        return (
-          <Pressable
-            key={chip.id ?? 'all'}
-            onPress={() => onSelect(chip.id)}
-            accessibilityRole="radio"
-            accessibilityState={{ selected: active }}
-            style={{
-              paddingHorizontal: 14,
-              paddingVertical: 8,
-              borderRadius: 20,
-              backgroundColor: active ? theme.colors.brand : theme.colors.surface,
-              borderWidth: 1,
-              borderColor: active ? theme.colors.brand : theme.colors.border,
-            }}
-          >
-            <Text
-              variant="caption"
+    <View style={{ paddingBottom: 4 }}>
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={{ paddingHorizontal: 16, gap: 8, alignItems: 'center' }}
+      >
+        {chips.map((chip) => {
+          const active = chip.id === selected;
+          return (
+            <Pressable
+              key={chip.id ?? 'all'}
+              onPress={() => onSelect(chip.id)}
+              accessibilityRole="radio"
+              accessibilityState={{ selected: active }}
               style={{
-                color: active ? '#fff' : theme.colors.text,
-                fontWeight: active ? '600' : '400',
+                paddingHorizontal: 16,
+                paddingVertical: 8,
+                borderRadius: 20,
+                backgroundColor: active ? theme.colors.brand : 'transparent',
+                borderWidth: 1,
+                borderColor: active ? theme.colors.brand : theme.colors.border,
               }}
             >
-              {chip.label}
-            </Text>
-          </Pressable>
-        );
-      })}
-    </ScrollView>
+              <Text
+                variant="caption"
+                style={{
+                  color: active ? '#fff' : theme.colors.text,
+                  fontWeight: active ? '600' : '400',
+                  fontSize: 13,
+                }}
+              >
+                {chip.label}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </ScrollView>
+    </View>
   );
 }

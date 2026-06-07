@@ -38,14 +38,17 @@ export default function FeedScreen() {
           alignItems: 'center',
         }}
       >
-        <Text variant="displayMd">{t('title')}</Text>
+        <Text variant="displayMd" style={{ flex: 1, marginRight: 12 }}>{t('title')}</Text>
         <Pressable
           onPress={() => router.push('/feed/ask')}
           accessibilityRole="button"
           style={{
-            padding: 8,
+            width: 40,
+            height: 40,
             borderRadius: 20,
             backgroundColor: theme.colors.brand,
+            alignItems: 'center',
+            justifyContent: 'center',
           }}
         >
           <MaterialIcons name="add" size={22} color="#fff" />
@@ -59,10 +62,11 @@ export default function FeedScreen() {
       />
 
       <FlatList
+        style={{ flex: 1 }}
         data={posts}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => <FeedPostCard post={item} />}
-        contentContainerStyle={{ paddingHorizontal: 16, gap: 10, paddingBottom: 32 }}
+        contentContainerStyle={{ paddingHorizontal: 16, gap: 10, paddingBottom: 32, flexGrow: 1 }}
         refreshing={isLoading}
         onRefresh={refresh}
         onEndReached={loadMore}
