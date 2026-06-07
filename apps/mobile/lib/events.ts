@@ -85,7 +85,12 @@ export async function rsvpEvent(eventId: string, status: EventRsvpStatus) {
 
 export function subscribeToEvents(mosqueId: string, onChange: () => void) {
   const channel = supabase
-    .channel(`events:${mosqueId}`)
+    // Use a unique channel name per subscription instance so a remount/re-subscribe
+    // (e.g. returning to Home after creating a mosque) never calls .on() on an
+    // already-subscribed channel — Supabase throws "cannot add postgres_changes
+    // callbacks ... after subscribe()" there, which is an unhandled JS exception
+    // that hard-crashes the app under the New Architecture. Mirrors subscribeToAnnouncements.
+    .channel(`events:${mosqueId}:${Math.random().toString(36).slice(2)}`)
     .on(
       'postgres_changes',
       {

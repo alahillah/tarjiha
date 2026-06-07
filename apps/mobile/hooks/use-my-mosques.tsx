@@ -64,7 +64,9 @@ export function useMyMosques(): UseMyMosques {
     let channel: ReturnType<typeof supabase.channel> | null = null;
     try {
       channel = supabase
-        .channel(`mosque_members:${user.id}`)
+        // Unique per-instance name so a re-subscribe never calls .on() on an
+        // already-subscribed channel (Supabase throws there). See events.ts.
+        .channel(`mosque_members:${user.id}:${Math.random().toString(36).slice(2)}`)
         .on(
           'postgres_changes',
           { event: '*', schema: 'public', table: 'mosque_members', filter: `user_id=eq.${user.id}` },
