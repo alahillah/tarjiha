@@ -1,11 +1,29 @@
 {
   "tab": "الأسئلة",
   "title": "أسئلة وأجوبة",
+  "subtitle": "اسأل عالماً موثّقاً",
   "empty": "لا توجد أسئلة بعد. كن أول من يسأل!",
+  "emptyTitle": "لا توجد أسئلة بعد",
+  "emptySubtitle": "كن أول من يسأل عالماً — قد يفيد سؤالك غيرك أيضاً.",
+  "emptyMineTitle": "لم تطرح سؤالاً بعد",
+  "emptyMineSubtitle": "ستظهر هنا أسئلتك وإجابات العلماء عليها.",
   "loading": "جارٍ التحميل…",
   "askQuestion": "اطرح سؤالاً",
   "myQuestions": "أسئلتي",
   "sheikhQueue": "قائمة الانتظار",
+  "segments": {
+    "all": "الكل",
+    "mine": "أسئلتي"
+  },
+  "banner": {
+    "sheikhQueue": "{{count}} بانتظار إجابتك"
+  },
+  "card": {
+    "comment": "تعليق",
+    "voiceAnswer": "إجابة صوتية",
+    "share": "مشاركة",
+    "shareSubject": "سؤال على ترجيحة"
+  },
   "categories": {
     "all": "الكل",
     "filter": "تصفية حسب التصنيف"
@@ -49,6 +67,8 @@
     "transcribing": "جارٍ تحويل الصوت إلى نص…",
     "playAudio": "تشغيل الإجابة الصوتية",
     "askedBy": "سأل {{name}}",
+    "verifiedScholar": "عالم موثّق",
+    "transcript": "النص",
     "deleteComment": "حذف التعليق",
     "deleteCommentConfirm": "هل تريد حذف هذا التعليق؟"
   },
@@ -79,13 +99,17 @@
     "applicationRejected": "لم تتم الموافقة على طلبك",
     "answerQuestion": "أجب على هذا السؤال",
     "typeAnswer": "اكتب إجابتك…",
-    "recordAudio": "تسجيل صوتي",
+    "recordAudio": "تسجيل إجابة صوتية",
     "stopRecording": "إيقاف التسجيل",
+    "voiceAttached": "تم إرفاق إجابة صوتية",
+    "removeVoice": "إزالة الإجابة الصوتية",
     "submitAnswer": "إرسال الإجابة",
     "submittingAnswer": "جارٍ الإرسال…",
     "availability": "متاح للإجابة",
-    "queue": "الأسئلة المعلقة",
-    "queueEmpty": "لا توجد أسئلة معلقة"
+    "pool": "متاح",
+    "queue": "قائمة الأسئلة",
+    "queueEmpty": "لقد أجبت على كل الأسئلة",
+    "queueEmptyHint": "ستظهر هنا الأسئلة الجديدة المسندة إليك."
   },
   "time": {
     "justNow": "الآن",

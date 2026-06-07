@@ -1,46 +1,28 @@
-import { useCallback, useState } from 'react';
-import { Alert, FlatList, I18nManager, Pressable, TextInput, View } from 'react-native';
+import { useCallback } from 'react';
+import { Alert, Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useUnistyles } from 'react-native-unistyles';
 import { MaterialIcons } from '@expo/vector-icons';
 
 import { Stack, Text } from '@tarjiha/ui';
 
+import { Avatar } from '@/components/ui/Avatar';
 import { useAuth } from '@/hooks/use-auth';
-import {
-  createFeedComment,
-  deleteFeedComment,
-  timeAgo,
-  type FeedComment,
-} from '@/lib/feed';
+import { deleteFeedComment, timeAgo, type FeedComment } from '@/lib/feed';
 
 interface Props {
-  postId: string;
   comments: FeedComment[];
   onRefresh: () => void;
 }
 
-export function FeedCommentList({ postId, comments, onRefresh }: Props) {
+/**
+ * Renders the comment thread (top-level + one level of replies). The compose
+ * input lives in the screen's sticky footer (see CommentComposer), keeping the
+ * list scrollable and the input always reachable above the keyboard.
+ */
+export function FeedCommentList({ comments, onRefresh }: Props) {
   const { t } = useTranslation('feed');
-  const { theme } = useUnistyles();
   const { user } = useAuth();
-  const [text, setText] = useState('');
-  const [sending, setSending] = useState(false);
-
-  const send = useCallback(async () => {
-    const body = text.trim();
-    if (!body || sending) return;
-    setSending(true);
-    try {
-      await createFeedComment(postId, body);
-      setText('');
-      onRefresh();
-    } catch {
-      Alert.alert('Error', 'Could not post comment');
-    } finally {
-      setSending(false);
-    }
-  }, [text, sending, postId, onRefresh]);
 
   const handleDelete = useCallback(
     (commentId: string) => {
@@ -64,77 +46,41 @@ export function FeedCommentList({ postId, comments, onRefresh }: Props) {
   );
 
   const topLevel = comments.filter((c) => !c.parent_comment_id);
-  const replies = (parentId: string) =>
-    comments.filter((c) => c.parent_comment_id === parentId);
+  const repliesOf = (parentId: string) => comments.filter((c) => c.parent_comment_id === parentId);
 
   return (
     <Stack gap="md">
-      <Text variant="headingSm">{t('detail.comments')}</Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+        <Text variant="headingSm">{t('detail.comments')}</Text>
+        {comments.length > 0 ? (
+          <Text variant="caption" color="textMuted">
+            {comments.length}
+          </Text>
+        ) : null}
+      </View>
 
       {topLevel.length === 0 ? (
         <Text variant="bodyMuted">{t('detail.noComments')}</Text>
       ) : (
         topLevel.map((comment) => (
-          <View key={comment.id}>
+          <View key={comment.id} style={{ gap: 4 }}>
             <CommentRow
               comment={comment}
               isOwn={comment.user_id === user?.id}
               onDelete={handleDelete}
-              theme={theme}
-              t={t}
             />
-            {replies(comment.id).map((reply) => (
-              <View key={reply.id} style={{ marginStart: 24 }}>
+            {repliesOf(comment.id).map((reply) => (
+              <View key={reply.id} style={{ marginStart: 28 }}>
                 <CommentRow
                   comment={reply}
                   isOwn={reply.user_id === user?.id}
                   onDelete={handleDelete}
-                  theme={theme}
-                  t={t}
                 />
               </View>
             ))}
           </View>
         ))
       )}
-
-      <View
-        style={{
-          flexDirection: 'row',
-          alignItems: 'center',
-          gap: 8,
-          backgroundColor: theme.colors.surface,
-          borderRadius: 12,
-          borderWidth: 1,
-          borderColor: theme.colors.border,
-          paddingHorizontal: 12,
-          paddingVertical: 6,
-        }}
-      >
-        <TextInput
-          value={text}
-          onChangeText={setText}
-          placeholder={t('detail.addComment')}
-          placeholderTextColor={theme.colors.textMuted}
-          style={{
-            flex: 1,
-            color: theme.colors.text,
-            fontSize: 14,
-            paddingVertical: 8,
-            textAlign: I18nManager.isRTL ? 'right' : 'left',
-          }}
-          multiline
-          maxLength={1000}
-        />
-        <Pressable onPress={send} disabled={!text.trim() || sending} accessibilityRole="button">
-          <MaterialIcons
-            name="send"
-            size={22}
-            color={text.trim() ? theme.colors.brand : theme.colors.textMuted}
-            style={{ transform: [{ scaleX: I18nManager.isRTL ? -1 : 1 }] }}
-          />
-        </Pressable>
-      </View>
     </Stack>
   );
 }
@@ -143,35 +89,41 @@ function CommentRow({
   comment,
   isOwn,
   onDelete,
-  theme,
-  t,
 }: {
   comment: FeedComment;
   isOwn: boolean;
   onDelete: (id: string) => void;
-  theme: any;
-  t: any;
 }) {
+  const { t } = useTranslation('feed');
+  const { theme } = useUnistyles();
   const ago = timeAgo(comment.created_at);
 
   return (
-    <View style={{ paddingVertical: 8 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-        <Text variant="caption" style={{ fontWeight: '600' }}>
-          {comment.author_name}
+    <View style={{ flexDirection: 'row', gap: 10, paddingVertical: 6 }}>
+      <Avatar name={comment.author_name} size={32} />
+      <View style={{ flex: 1 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+          <Text variant="label" numberOfLines={1} style={{ flexShrink: 1 }}>
+            {comment.author_name}
+          </Text>
+          <Text variant="caption" color="textMuted" style={{ fontSize: 11 }}>
+            {t(ago.key, ago.vars)}
+          </Text>
+          {isOwn ? (
+            <Pressable
+              onPress={() => onDelete(comment.id)}
+              hitSlop={8}
+              accessibilityRole="button"
+              accessibilityLabel={t('detail.deleteComment')}
+            >
+              <MaterialIcons name="delete-outline" size={15} color={theme.colors.textMuted} />
+            </Pressable>
+          ) : null}
+        </View>
+        <Text variant="body" style={{ marginTop: 2, fontSize: 14, lineHeight: 20 }}>
+          {comment.body}
         </Text>
-        <Text variant="caption" color="textMuted" style={{ fontSize: 11 }}>
-          {t(ago.key, ago.vars)}
-        </Text>
-        {isOwn ? (
-          <Pressable onPress={() => onDelete(comment.id)} hitSlop={8} accessibilityRole="button">
-            <MaterialIcons name="delete-outline" size={14} color={theme.colors.textMuted} />
-          </Pressable>
-        ) : null}
       </View>
-      <Text variant="body" style={{ marginTop: 2, fontSize: 13 }}>
-        {comment.body}
-      </Text>
     </View>
   );
 }

@@ -1,4 +1,4 @@
-import { Pressable, ScrollView, View } from 'react-native';
+import { Pressable, ScrollView } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useUnistyles } from 'react-native-unistyles';
 
@@ -12,6 +12,11 @@ interface Props {
   onSelect: (categoryId: string | null) => void;
 }
 
+/**
+ * Horizontal category rail. Active chip is a solid brand pill; inactive chips
+ * are quiet surface pills with a hairline border, so the selection reads at a
+ * glance without shouting.
+ */
 export function FeedCategoryFilter({ categories, selected, onSelect }: Props) {
   const { t, i18n } = useTranslation('feed');
   const { theme } = useUnistyles();
@@ -22,43 +27,42 @@ export function FeedCategoryFilter({ categories, selected, onSelect }: Props) {
   ];
 
   return (
-    <View style={{ paddingBottom: 4 }}>
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={{ paddingHorizontal: 16, gap: 8, alignItems: 'center' }}
-      >
-        {chips.map((chip) => {
-          const active = chip.id === selected;
-          return (
-            <Pressable
-              key={chip.id ?? 'all'}
-              onPress={() => onSelect(chip.id)}
-              accessibilityRole="radio"
-              accessibilityState={{ selected: active }}
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      contentContainerStyle={{ paddingHorizontal: 16, gap: 8, paddingVertical: 4 }}
+    >
+      {chips.map((chip) => {
+        const active = chip.id === selected;
+        return (
+          <Pressable
+            key={chip.id ?? 'all'}
+            onPress={() => onSelect(chip.id)}
+            accessibilityRole="radio"
+            accessibilityState={{ selected: active }}
+            style={({ pressed }) => ({
+              paddingHorizontal: 16,
+              paddingVertical: 8,
+              borderRadius: theme.radii.pill,
+              backgroundColor: active ? theme.colors.brand : theme.colors.surface,
+              borderWidth: 1,
+              borderColor: active ? theme.colors.brand : theme.colors.border,
+              opacity: pressed ? 0.85 : 1,
+            })}
+          >
+            <Text
+              variant="caption"
               style={{
-                paddingHorizontal: 16,
-                paddingVertical: 8,
-                borderRadius: 20,
-                backgroundColor: active ? theme.colors.brand : 'transparent',
-                borderWidth: 1,
-                borderColor: active ? theme.colors.brand : theme.colors.border,
+                color: active ? theme.colors.textOnBrand : theme.colors.text,
+                fontWeight: active ? '700' : '500',
+                fontSize: 13,
               }}
             >
-              <Text
-                variant="caption"
-                style={{
-                  color: active ? '#fff' : theme.colors.text,
-                  fontWeight: active ? '600' : '400',
-                  fontSize: 13,
-                }}
-              >
-                {chip.label}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </ScrollView>
-    </View>
+              {chip.label}
+            </Text>
+          </Pressable>
+        );
+      })}
+    </ScrollView>
   );
 }

@@ -1,38 +1,42 @@
-import { useCallback, useState } from 'react';
-import { Alert, ScrollView, TextInput, View } from 'react-native';
-import { useLocalSearchParams } from 'expo-router';
+import { useCallback } from 'react';
+import {
+  Alert,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  Share,
+  View,
+} from 'react-native';
+import { Stack, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useHeaderHeight } from '@react-navigation/elements';
 import { useTranslation } from 'react-i18next';
 import { useUnistyles } from 'react-native-unistyles';
+import { MaterialIcons } from '@expo/vector-icons';
 
-import { Box, Button, Stack, Text } from '@tarjiha/ui';
+import { Button, Stack as VStack, Text } from '@tarjiha/ui';
 
 import { useAuth } from '@/hooks/use-auth';
 import { useFeedPostDetail, useSheikhProfile } from '@/hooks/use-feed';
+import { Avatar } from '@/components/ui/Avatar';
+import { Skeleton } from '@/components/ui/Skeleton';
 import { FeedAnswerView } from '@/components/feed/FeedAnswerView';
 import { FeedCommentList } from '@/components/feed/FeedCommentList';
-import { AudioRecorder } from '@/components/feed/AudioRecorder';
+import { CommentComposer } from '@/components/feed/CommentComposer';
+import { SheikhAnswerComposer } from '@/components/feed/SheikhAnswerComposer';
 import { PostStatusBadge } from '@/components/feed/PostStatusBadge';
-import {
-  pickI18n,
-  timeAgo,
-  submitFeedAnswer,
-  togglePostVisibility,
-  uploadFeedAudio,
-} from '@/lib/feed';
+import { pickI18n, timeAgo, togglePostVisibility } from '@/lib/feed';
 
 export default function PostDetailScreen() {
   const { postId } = useLocalSearchParams<{ postId: string }>();
   const { t, i18n } = useTranslation('feed');
   const { theme } = useUnistyles();
   const insets = useSafeAreaInsets();
+  const headerHeight = useHeaderHeight();
   const { user } = useAuth();
   const { post, comments, isLoading, refresh } = useFeedPostDetail(postId);
   const { isSheikh } = useSheikhProfile();
-
-  const [answerText, setAnswerText] = useState('');
-  const [audioUri, setAudioUri] = useState<string | null>(null);
-  const [submittingAnswer, setSubmittingAnswer] = useState(false);
 
   const isAuthor = post?.user_id === user?.id;
   const isAssignedSheikh = post?.assigned_sheikh_id === user?.id;
@@ -42,24 +46,16 @@ export default function PostDetailScreen() {
   const hasAnswer = !!post?.answer_id;
   const showComments = post?.status === 'published' && post.is_public;
 
-  const handleSubmitAnswer = useCallback(async () => {
-    if (!post || (!answerText.trim() && !audioUri)) return;
-    setSubmittingAnswer(true);
+  const title = post ? pickI18n(post.title, i18n.language) : '';
+
+  const onShare = useCallback(async () => {
+    if (!title) return;
     try {
-      let audioPath: string | null = null;
-      if (audioUri && user) {
-        audioPath = await uploadFeedAudio(user.id, post.id, audioUri);
-      }
-      await submitFeedAnswer(post.id, answerText.trim() || null, audioPath);
-      setAnswerText('');
-      setAudioUri(null);
-      refresh();
-    } catch (err) {
-      Alert.alert('Error', err instanceof Error ? err.message : String(err));
-    } finally {
-      setSubmittingAnswer(false);
+      await Share.share({ message: title, title: t('card.shareSubject') });
+    } catch {
+      /* dismissed */
     }
-  }, [post, answerText, audioUri, user, refresh]);
+  }, [title, t]);
 
   const handleToggleVisibility = useCallback(async () => {
     if (!post) return;
@@ -67,125 +63,150 @@ export default function PostDetailScreen() {
       await togglePostVisibility(post.id, !post.is_public);
       refresh();
     } catch (err) {
-      Alert.alert('Error', err instanceof Error ? err.message : String(err));
+      Alert.alert(t('post.error'), err instanceof Error ? err.message : String(err));
     }
-  }, [post, refresh]);
+  }, [post, refresh, t]);
 
   if (isLoading || !post) {
     return (
-      <View style={{ flex: 1, backgroundColor: theme.colors.background, justifyContent: 'center', alignItems: 'center' }}>
-        <Text variant="bodyMuted">{t('loading')}</Text>
+      <View style={{ flex: 1, backgroundColor: theme.colors.background, padding: 24, gap: 16 }}>
+        <Skeleton width={120} height={22} radius={12} />
+        <Skeleton width="90%" height={26} />
+        <Skeleton width="60%" height={26} />
+        <Skeleton width="100%" height={80} radius={12} />
+        <Skeleton width="100%" height={140} radius={16} />
       </View>
     );
   }
 
-  const title = pickI18n(post.title, i18n.language);
   const body = pickI18n(post.body, i18n.language);
   const category = pickI18n(post.category_name, i18n.language);
   const ago = timeAgo(post.created_at);
 
   return (
-    <ScrollView
+    <KeyboardAvoidingView
       style={{ flex: 1, backgroundColor: theme.colors.background }}
-      contentContainerStyle={{ paddingBottom: insets.bottom + 32 }}
-      keyboardShouldPersistTaps="handled"
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      keyboardVerticalOffset={headerHeight}
     >
-      <Box paddingX="xl" paddingY="lg" gap="lg">
-        {/* Question header */}
-        <Stack gap="sm">
+      <Stack.Screen
+        options={{
+          title: t('detail.question'),
+          headerRight: () => (
+            <Pressable onPress={onShare} hitSlop={12} accessibilityRole="button" accessibilityLabel={t('card.share')}>
+              <MaterialIcons name="share" size={22} color={theme.colors.text} />
+            </Pressable>
+          ),
+        }}
+      />
+
+      <ScrollView
+        style={{ flex: 1 }}
+        contentContainerStyle={{
+          padding: 20,
+          gap: 20,
+          paddingBottom: showComments ? 24 : insets.bottom + 32,
+        }}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+      >
+        {/* Question */}
+        <VStack gap="md">
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             {category ? (
-              <View style={{ paddingHorizontal: 8, paddingVertical: 2, borderRadius: 6, backgroundColor: theme.colors.brandSoft }}>
-                <Text variant="caption" color="brand" style={{ fontSize: 11 }}>{category}</Text>
+              <View
+                style={{
+                  paddingHorizontal: 10,
+                  paddingVertical: 4,
+                  borderRadius: theme.radii.pill,
+                  backgroundColor: theme.colors.brandSoft,
+                }}
+              >
+                <Text variant="caption" color="brand" style={{ fontSize: 11, fontWeight: '700' }}>
+                  {category}
+                </Text>
               </View>
             ) : null}
-            <PostStatusBadge status={post.status} />
+            <PostStatusBadge status={post.status} size="sm" />
           </View>
 
-          <Text variant="displayMd">{title}</Text>
+          <Text variant="headingLg">{title}</Text>
 
-          {body ? <Text variant="body">{body}</Text> : null}
+          {body ? (
+            <Text variant="body" style={{ lineHeight: 24 }}>
+              {body}
+            </Text>
+          ) : null}
 
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <Avatar name={post.author_name} size={28} />
             <Text variant="caption" color="textMuted">
-              {t('detail.askedBy', { name: post.author_name })}
-            </Text>
-            <Text variant="caption" color="textMuted">
-              {t(ago.key, ago.vars)}
+              {t('detail.askedBy', { name: post.author_name })} · {t(ago.key, ago.vars)}
             </Text>
           </View>
 
-          {/* Visibility toggle for author */}
           {isAuthor && hasAnswer ? (
             <Button
               label={post.is_public ? t('detail.makePrivate') : t('detail.makePublic')}
               onPress={handleToggleVisibility}
               variant="secondary"
+              size="sm"
+              leftIcon={
+                <MaterialIcons
+                  name={post.is_public ? 'lock-outline' : 'public'}
+                  size={16}
+                  color={theme.colors.text}
+                />
+              }
             />
           ) : null}
-        </Stack>
+        </VStack>
 
-        {/* Answer section */}
+        {/* Answer */}
         {hasAnswer ? (
-          <Stack gap="sm">
+          <VStack gap="sm">
             <Text variant="headingSm">{t('detail.answer')}</Text>
             <FeedAnswerView post={post} />
-          </Stack>
-        ) : canAnswer ? (
-          /* Sheikh answer form */
-          <Stack gap="md">
-            <Text variant="headingSm">{t('sheikh.answerQuestion')}</Text>
+          </VStack>
+        ) : canAnswer && user ? (
+          <SheikhAnswerComposer postId={post.id} userId={user.id} onSubmitted={refresh} />
+        ) : (
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: 10,
+              padding: 16,
+              borderRadius: theme.radii.lg,
+              backgroundColor: theme.colors.surfaceMuted,
+            }}
+          >
+            <MaterialIcons name="hourglass-empty" size={20} color={theme.colors.textMuted} />
+            <Text variant="bodyMuted" style={{ flex: 1 }}>
+              {t('detail.noAnswer')}
+            </Text>
+          </View>
+        )}
 
-            <TextInput
-              value={answerText}
-              onChangeText={setAnswerText}
-              placeholder={t('sheikh.typeAnswer')}
-              placeholderTextColor={theme.colors.textMuted}
-              multiline
-              maxLength={5000}
-              style={{
-                backgroundColor: theme.colors.surface,
-                borderColor: theme.colors.border,
-                borderWidth: 1,
-                borderRadius: 12,
-                color: theme.colors.text,
-                padding: 14,
-                fontSize: 15,
-                minHeight: 120,
-                textAlignVertical: 'top',
-              }}
-            />
+        {/* Comments */}
+        {showComments ? <FeedCommentList comments={comments} onRefresh={refresh} /> : null}
+      </ScrollView>
 
-            <AudioRecorder onRecorded={setAudioUri} />
-
-            {audioUri ? (
-              <Text variant="caption" color="brand" style={{ fontWeight: '600' }}>
-                Audio recorded
-              </Text>
-            ) : null}
-
-            <Button
-              label={submittingAnswer ? t('sheikh.submittingAnswer') : t('sheikh.submitAnswer')}
-              onPress={handleSubmitAnswer}
-              disabled={submittingAnswer || (!answerText.trim() && !audioUri)}
-            />
-          </Stack>
-        ) : !hasAnswer ? (
-          <Stack gap="sm">
-            <Text variant="headingSm">{t('detail.answer')}</Text>
-            <Text variant="bodyMuted">{t('detail.noAnswer')}</Text>
-          </Stack>
-        ) : null}
-
-        {/* Comments section */}
-        {showComments ? (
-          <FeedCommentList
-            postId={post.id}
-            comments={comments}
-            onRefresh={refresh}
-          />
-        ) : null}
-      </Box>
-    </ScrollView>
+      {/* Sticky comment composer */}
+      {showComments ? (
+        <View
+          style={{
+            paddingHorizontal: 16,
+            paddingTop: 10,
+            paddingBottom: insets.bottom + 10,
+            borderTopWidth: 1,
+            borderTopColor: theme.colors.border,
+            backgroundColor: theme.colors.background,
+          }}
+        >
+          <CommentComposer postId={post.id} onSent={refresh} />
+        </View>
+      ) : null}
+    </KeyboardAvoidingView>
   );
 }

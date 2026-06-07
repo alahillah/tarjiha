@@ -1,11 +1,29 @@
 {
   "tab": "سوالات",
   "title": "سوالات و جوابات",
+  "subtitle": "تصدیق شدہ عالم سے پوچھیں",
   "empty": "ابھی تک کوئی سوال نہیں۔ پہلے پوچھنے والے بنیں!",
+  "emptyTitle": "ابھی تک کوئی سوال نہیں",
+  "emptySubtitle": "کسی عالم سے پوچھنے والے پہلے بنیں — آپ کا سوال دوسروں کے لیے بھی مفید ہو سکتا ہے۔",
+  "emptyMineTitle": "آپ نے ابھی تک نہیں پوچھا",
+  "emptyMineSubtitle": "آپ کے سوالات اور علماء کے جوابات یہاں ظاہر ہوں گے۔",
   "loading": "لوڈ ہو رہا ہے…",
   "askQuestion": "سوال پوچھیں",
   "myQuestions": "میرے سوالات",
   "sheikhQueue": "میری قطار",
+  "segments": {
+    "all": "سب",
+    "mine": "میرے سوالات"
+  },
+  "banner": {
+    "sheikhQueue": "{{count}} آپ کے جواب کے منتظر"
+  },
+  "card": {
+    "comment": "تبصرہ",
+    "voiceAnswer": "صوتی جواب",
+    "share": "شیئر",
+    "shareSubject": "ترجیحہ پر ایک سوال"
+  },
   "categories": {
     "all": "سب",
     "filter": "زمرے سے فلٹر کریں"
@@ -49,6 +67,8 @@
     "transcribing": "آڈیو ٹیکسٹ میں تبدیل ہو رہا ہے…",
     "playAudio": "آڈیو جواب چلائیں",
     "askedBy": "{{name}} نے پوچھا",
+    "verifiedScholar": "تصدیق شدہ عالم",
+    "transcript": "نقل",
     "deleteComment": "تبصرہ حذف کریں",
     "deleteCommentConfirm": "کیا آپ یہ تبصرہ حذف کرنا چاہتے ہیں؟"
   },
@@ -79,13 +99,17 @@
     "applicationRejected": "آپ کی درخواست منظور نہیں ہوئی",
     "answerQuestion": "اس سوال کا جواب دیں",
     "typeAnswer": "اپنا جواب لکھیں…",
-    "recordAudio": "آڈیو ریکارڈ کریں",
+    "recordAudio": "صوتی جواب ریکارڈ کریں",
     "stopRecording": "ریکارڈنگ روکیں",
+    "voiceAttached": "صوتی جواب منسلک ہے",
+    "removeVoice": "صوتی جواب ہٹائیں",
     "submitAnswer": "جواب بھیجیں",
     "submittingAnswer": "بھیجا جا رہا ہے…",
     "availability": "جواب دینے کے لیے دستیاب",
-    "queue": "زیر التوا سوالات",
-    "queueEmpty": "کوئی زیر التوا سوال نہیں"
+    "pool": "کھلا",
+    "queue": "سوالات کی قطار",
+    "queueEmpty": "آپ نے تمام سوالات کے جواب دے دیے",
+    "queueEmptyHint": "آپ کو تفویض کردہ نئے سوالات یہاں ظاہر ہوں گے۔"
   },
   "time": {
     "justNow": "ابھی",

@@ -1,11 +1,29 @@
 {
   "tab": "Feed",
   "title": "Questions & Answers",
+  "subtitle": "Ask a verified scholar",
   "empty": "No questions yet. Be the first to ask!",
+  "emptyTitle": "No questions yet",
+  "emptySubtitle": "Be the first to ask a scholar — your question may help others too.",
+  "emptyMineTitle": "You haven't asked yet",
+  "emptyMineSubtitle": "Your questions and the scholars' answers will appear here.",
   "loading": "Loading…",
   "askQuestion": "Ask a question",
   "myQuestions": "My questions",
   "sheikhQueue": "My queue",
+  "segments": {
+    "all": "All",
+    "mine": "My questions"
+  },
+  "banner": {
+    "sheikhQueue": "{{count}} awaiting your answer"
+  },
+  "card": {
+    "comment": "Comment",
+    "voiceAnswer": "Voice answer",
+    "share": "Share",
+    "shareSubject": "A question on Tarjiha"
+  },
   "categories": {
     "all": "All",
     "filter": "Filter by category"
@@ -49,6 +67,8 @@
     "transcribing": "Transcribing audio…",
     "playAudio": "Play audio answer",
     "askedBy": "Asked by {{name}}",
+    "verifiedScholar": "Verified scholar",
+    "transcript": "Transcript",
     "deleteComment": "Delete comment",
     "deleteCommentConfirm": "Delete this comment?"
   },
@@ -79,13 +99,17 @@
     "applicationRejected": "Your application was not approved",
     "answerQuestion": "Answer this question",
     "typeAnswer": "Type your answer…",
-    "recordAudio": "Record audio",
+    "recordAudio": "Record voice answer",
     "stopRecording": "Stop recording",
+    "voiceAttached": "Voice answer attached",
+    "removeVoice": "Remove voice answer",
     "submitAnswer": "Submit answer",
     "submittingAnswer": "Submitting…",
     "availability": "Available to answer",
-    "queue": "Pending questions",
-    "queueEmpty": "No pending questions"
+    "pool": "Open",
+    "queue": "Scholar queue",
+    "queueEmpty": "You're all caught up",
+    "queueEmptyHint": "New questions assigned to you will appear here."
   },
   "time": {
     "justNow": "just now",

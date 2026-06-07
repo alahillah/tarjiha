@@ -1,14 +1,10 @@
-import { useCallback, useRef, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Animated, Pressable } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useUnistyles } from 'react-native-unistyles';
 import { MaterialIcons } from '@expo/vector-icons';
-import {
-  AudioModule,
-  RecordingPresets,
-  useAudioRecorder,
-  type AudioRecorder as ExpoAudioRecorder,
-} from 'expo-audio';
+import { AudioModule, RecordingPresets, useAudioRecorder } from 'expo-audio';
+import * as Haptics from 'expo-haptics';
 
 import { Text } from '@tarjiha/ui';
 
@@ -16,6 +12,11 @@ interface Props {
   onRecorded: (uri: string) => void;
 }
 
+/**
+ * Voice-note recorder for scholar answers. While recording it shows a pulsing
+ * red dot and a live timer; tapping again stops and hands the file URI back to
+ * the parent composer.
+ */
 export function AudioRecorder({ onRecorded }: Props) {
   const { t } = useTranslation('feed');
   const { theme } = useUnistyles();
@@ -23,18 +24,36 @@ export function AudioRecorder({ onRecorded }: Props) {
   const [recording, setRecording] = useState(false);
   const [duration, setDuration] = useState(0);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const pulse = useRef(new Animated.Value(1)).current;
+
+  useEffect(() => {
+    if (!recording) return;
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(pulse, { toValue: 0.3, duration: 600, useNativeDriver: true }),
+        Animated.timing(pulse, { toValue: 1, duration: 600, useNativeDriver: true }),
+      ]),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [recording, pulse]);
+
+  useEffect(
+    () => () => {
+      if (timerRef.current) clearInterval(timerRef.current);
+    },
+    [],
+  );
 
   const start = useCallback(async () => {
     const status = await AudioModule.requestRecordingPermissionsAsync();
     if (!status.granted) return;
-
-    recorder.prepareToRecordAsync();
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
+    await recorder.prepareToRecordAsync();
     recorder.record();
     setRecording(true);
     setDuration(0);
-    timerRef.current = setInterval(() => {
-      setDuration((d) => d + 1);
-    }, 1000);
+    timerRef.current = setInterval(() => setDuration((d) => d + 1), 1000);
   }, [recorder]);
 
   const stop = useCallback(async () => {
@@ -43,10 +62,9 @@ export function AudioRecorder({ onRecorded }: Props) {
       timerRef.current = null;
     }
     setRecording(false);
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
     await recorder.stop();
-    if (recorder.uri) {
-      onRecorded(recorder.uri);
-    }
+    if (recorder.uri) onRecorded(recorder.uri);
   }, [recorder, onRecorded]);
 
   const formatDuration = (s: number) => {
@@ -56,40 +74,44 @@ export function AudioRecorder({ onRecorded }: Props) {
   };
 
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-      <Pressable
-        onPress={recording ? stop : start}
-        accessibilityRole="button"
+    <Pressable
+      onPress={recording ? stop : start}
+      accessibilityRole="button"
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 10,
+        paddingVertical: 12,
+        paddingHorizontal: 16,
+        borderRadius: theme.radii.md,
+        backgroundColor: recording ? `${theme.colors.danger}1A` : theme.colors.brandSoft,
+        alignSelf: 'flex-start',
+      }}
+    >
+      {recording ? (
+        <Animated.View
+          style={{
+            width: 12,
+            height: 12,
+            borderRadius: 6,
+            backgroundColor: theme.colors.danger,
+            opacity: pulse,
+          }}
+        />
+      ) : (
+        <MaterialIcons name="mic" size={20} color={theme.colors.brand} />
+      )}
+      <Text
+        variant="caption"
         style={{
-          flexDirection: 'row',
-          alignItems: 'center',
-          gap: 8,
-          paddingVertical: 10,
-          paddingHorizontal: 14,
-          borderRadius: 8,
-          backgroundColor: recording ? '#FEE2E2' : theme.colors.brandSoft,
+          fontWeight: '700',
+          color: recording ? theme.colors.danger : theme.colors.brand,
         }}
       >
-        <MaterialIcons
-          name={recording ? 'stop' : 'mic'}
-          size={20}
-          color={recording ? '#DC2626' : theme.colors.brand}
-        />
-        <Text
-          variant="caption"
-          style={{
-            fontWeight: '600',
-            color: recording ? '#DC2626' : theme.colors.brand,
-          }}
-        >
-          {recording ? t('sheikh.stopRecording') : t('sheikh.recordAudio')}
-        </Text>
-      </Pressable>
-      {recording ? (
-        <Text variant="caption" color="textMuted">
-          {formatDuration(duration)}
-        </Text>
-      ) : null}
-    </View>
+        {recording
+          ? `${t('sheikh.stopRecording')}  ·  ${formatDuration(duration)}`
+          : t('sheikh.recordAudio')}
+      </Text>
+    </Pressable>
   );
 }
