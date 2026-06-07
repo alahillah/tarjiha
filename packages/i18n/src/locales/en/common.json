@@ -30,16 +30,13 @@
   "notifications": {
     "adhanBody": "Adhan — {{prayer}}",
     "iqamahBody": "Iqamah — {{prayer}}",
-    "sunriseBody": "Sunrise — Fajr time has ended",
-    "localTitle": "Prayer time",
     "prayers": {
       "fajr": "Fajr",
       "dhuhr": "Dhuhr",
       "asr": "Asr",
       "maghrib": "Maghrib",
       "isha": "Isha",
-      "jumuah": "Jumu'ah",
-      "sunrise": "Sunrise"
+      "jumuah": "Jumu'ah"
     }
   }
 }

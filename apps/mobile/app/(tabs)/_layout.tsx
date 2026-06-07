@@ -8,12 +8,10 @@ import { IconSymbol } from '@/components/ui/icon-symbol';
 import { Colors } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useNetworkStatus } from '@/hooks/use-network-status';
-import { useUnreadMessages } from '@/hooks/use-unread-messages';
 
 export default function TabLayout() {
   const colorScheme = useColorScheme();
   const { isOnline } = useNetworkStatus();
-  const unread = useUnreadMessages();
 
   return (
     <Tabs
@@ -46,14 +44,6 @@ export default function TabLayout() {
               );
             }
           },
-        }}
-      />
-      <Tabs.Screen
-        name="messages"
-        options={{
-          title: 'Messages',
-          tabBarIcon: ({ color }) => <MaterialIcons size={28} name="forum" color={color} />,
-          tabBarBadge: unread > 0 ? (unread > 99 ? '99+' : unread) : undefined,
         }}
       />
       <Tabs.Screen

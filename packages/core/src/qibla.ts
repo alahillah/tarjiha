@@ -19,20 +19,15 @@ export function qiblaBearing(lat: number, lng: number): number {
   return (deg(θ) + 360) % 360;
 }
 
-// Great-circle (haversine) distance between two points in kilometres.
-export function haversineKm(lat1: number, lng1: number, lat2: number, lng2: number): number {
-  const R = 6371;
-  const dLat = rad(lat2 - lat1);
-  const dLng = rad(lng2 - lng1);
-  const a =
-    Math.sin(dLat / 2) ** 2 +
-    Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(dLng / 2) ** 2;
-  return 2 * R * Math.asin(Math.sqrt(a));
-}
-
 // Haversine distance to the Kaaba in kilometres.
 export function distanceToKaabaKm(lat: number, lng: number): number {
-  return haversineKm(lat, lng, KAABA_LAT, KAABA_LNG);
+  const R = 6371;
+  const dLat = rad(KAABA_LAT - lat);
+  const dLng = rad(KAABA_LNG - lng);
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(rad(lat)) * Math.cos(rad(KAABA_LAT)) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(a));
 }
 
 export type HijriDate = { day: number; month: number; year: number; monthName: string };

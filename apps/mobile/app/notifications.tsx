@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Alert, Platform, ScrollView, Switch, View } from 'react-native';
+import { Alert, ScrollView, Switch, View } from 'react-native';
 import { Stack as NavStack } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useUnistyles } from 'react-native-unistyles';
@@ -9,11 +9,6 @@ import { Box, Button, Card, Stack, Text } from '@tarjiha/ui';
 import { useProfile } from '@/hooks/use-profile';
 import { registerDeviceForUser } from '@/lib/notifications';
 import { DEFAULT_NOTIF_PREFS, type NotifPrefs } from '@/lib/onboarding-state';
-import {
-  isBackgroundLocationSyncActive,
-  startBackgroundLocationSync,
-  stopBackgroundLocationSync,
-} from '@/lib/geofence-sync';
 
 type PrayerKey = keyof NotifPrefs['perPrayer'];
 const PRAYERS: PrayerKey[] = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha', 'jumuah'];
@@ -35,33 +30,11 @@ export default function NotificationsScreen() {
   const [prefs, setPrefs] = useState<NotifPrefs>(DEFAULT_NOTIF_PREFS);
   const [saving, setSaving] = useState(false);
   const [dirty, setDirty] = useState(false);
-  const [travel, setTravel] = useState(false);
-  const [travelBusy, setTravelBusy] = useState(false);
 
   useEffect(() => {
     setPrefs(readPrefs(profile?.notif_prefs));
     setDirty(false);
   }, [profile?.notif_prefs]);
-
-  useEffect(() => {
-    void isBackgroundLocationSyncActive().then(setTravel);
-  }, []);
-
-  const onToggleTravel = useCallback(async (next: boolean) => {
-    setTravelBusy(true);
-    try {
-      if (next) {
-        const ok = await startBackgroundLocationSync({ request: true });
-        setTravel(ok);
-        if (!ok) Alert.alert(t('notifications.travel'), t('notifications.travelDenied'));
-      } else {
-        await stopBackgroundLocationSync();
-        setTravel(false);
-      }
-    } finally {
-      setTravelBusy(false);
-    }
-  }, [t]);
 
   const update = (next: NotifPrefs) => {
     setPrefs(next);
@@ -73,7 +46,7 @@ export default function NotificationsScreen() {
     try {
       await updateProfile({ notif_prefs: prefs });
       const wantsNotifs =
-        prefs.adhan || prefs.iqamah || prefs.sunrise || Object.values(prefs.perPrayer).some(Boolean);
+        prefs.adhan || prefs.iqamah || Object.values(prefs.perPrayer).some(Boolean);
       if (wantsNotifs && profile?.id) {
         await registerDeviceForUser(profile.id, { requestIfNeeded: true });
       }
@@ -109,13 +82,6 @@ export default function NotificationsScreen() {
               onChange={(v) => update({ ...prefs, iqamah: v })}
               track={switchTrack}
             />
-            <ToggleRow
-              label={t('notifications.sunrise')}
-              value={prefs.sunrise}
-              onChange={(v) => update({ ...prefs, sunrise: v })}
-              track={switchTrack}
-            />
-            <Text variant="bodyMuted">{t('notifications.sunriseHint')}</Text>
           </Stack>
         </Card>
 
@@ -135,23 +101,6 @@ export default function NotificationsScreen() {
             ))}
           </Stack>
         </Card>
-
-        {Platform.OS !== 'web' && (
-          <Card>
-            <Stack gap="md">
-              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-                <Text variant="body">{t('notifications.travel')}</Text>
-                <Switch
-                  value={travel}
-                  onValueChange={(v) => void onToggleTravel(v)}
-                  disabled={travelBusy}
-                  trackColor={switchTrack}
-                />
-              </View>
-              <Text variant="bodyMuted">{t('notifications.travelHint')}</Text>
-            </Stack>
-          </Card>
-        )}
 
         <Button onPress={onSave} loading={saving} disabled={!dirty || saving} label={t('notifications.save')} />
       </Box>

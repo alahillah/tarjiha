@@ -30,16 +30,13 @@
   "notifications": {
     "adhanBody": "اذان — {{prayer}}",
     "iqamahBody": "اقامت — {{prayer}}",
-    "sunriseBody": "طلوع آفتاب — فجر کا وقت ختم ہوگیا",
-    "localTitle": "نماز کا وقت",
     "prayers": {
       "fajr": "فجر",
       "dhuhr": "ظہر",
       "asr": "عصر",
       "maghrib": "مغرب",
       "isha": "عشاء",
-      "jumuah": "جمعہ",
-      "sunrise": "طلوع آفتاب"
+      "jumuah": "جمعہ"
     }
   }
 }

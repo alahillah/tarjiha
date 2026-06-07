@@ -46,11 +46,6 @@
     "master": "Master switches",
     "adhan": "Adhan notifications",
     "iqamah": "Iqamah notifications",
-    "sunrise": "Sunrise reminder",
-    "sunriseHint": "Notify at sunrise — the end of Fajr time. Off by default.",
-    "travel": "Update as I travel",
-    "travelHint": "Use your location in the background so prayer times follow you between cities. Uses more battery.",
-    "travelDenied": "Location permission is needed. Enable it in your device Settings.",
     "perPrayer": "Per-prayer",
     "prayer": {
       "fajr": "Fajr",

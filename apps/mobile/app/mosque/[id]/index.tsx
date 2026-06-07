@@ -220,12 +220,6 @@ export default function MosqueDetailScreen() {
               <Button label={t('announcements.title')} variant="secondary" />
             </Link>
             <Link
-              href={{ pathname: '/mosque/[id]/questions', params: { id: mosque.id } }}
-              asChild
-            >
-              <Button label={t('qa:title')} variant="secondary" />
-            </Link>
-            <Link
               href={{ pathname: '/mosque/flag', params: { mosqueId: mosque.id } }}
               asChild
             >

@@ -13,7 +13,6 @@
 -- staff review.
 -- ============================================================================
 
-drop policy if exists "claim_evidence_storage_select_staff" on storage.objects;
 create policy "claim_evidence_storage_select_staff"
   on storage.objects for select to authenticated
   using (
