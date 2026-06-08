@@ -30,6 +30,8 @@
   "notifications": {
     "adhanBody": "اذان — {{prayer}}",
     "iqamahBody": "اقامت — {{prayer}}",
+    "sunriseBody": "طلوعِ آفتاب (اشراق)",
+    "deviceTitle": "نماز کا وقت",
     "prayers": {
       "fajr": "فجر",
       "dhuhr": "ظہر",

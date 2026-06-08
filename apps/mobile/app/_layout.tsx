@@ -29,6 +29,7 @@ import { ProfileProvider, useProfile } from '@/hooks/use-profile';
 import { ThemePreferenceProvider, useThemePreference } from '@/hooks/use-theme-preference';
 import { registerDeviceForUser } from '@/lib/notifications';
 import { syncPrayerNotifications } from '@/lib/schedule-sync';
+import { clearGeofencing, ensureBackgroundLocationPermission } from '@/lib/geofencing';
 
 export const unstable_settings = {
   anchor: '(tabs)',
@@ -83,12 +84,23 @@ function AuthGate({ children }: { children: React.ReactNode }) {
   }, [inNoNetworkScreen, isOnline, isResolved, router, segments]);
 
   useEffect(() => {
-    if (!session?.user?.id) return;
-    void registerDeviceForUser(session.user.id);
-    void syncPrayerNotifications(session.user.id).then((r) => {
+    const uid = session?.user?.id;
+    if (!uid) return;
+    void registerDeviceForUser(uid);
+    void (async () => {
+      // Escalate to background ("Always") location so the proximity gate keeps
+      // working with the app closed, then sync (which registers geofences) once
+      // we know whether it was granted.
+      await ensureBackgroundLocationPermission().catch(() => false);
+      const r = await syncPrayerNotifications(uid);
       if (__DEV__) console.log('[schedule-sync] startup', r);
-    });
+    })();
   }, [session?.user?.id]);
+
+  // Stop background monitoring and forget the user on sign-out.
+  useEffect(() => {
+    if (!authLoading && !session) void clearGeofencing();
+  }, [authLoading, session]);
 
   useEffect(() => {
     const userId = session?.user?.id;

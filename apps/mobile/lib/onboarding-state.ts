@@ -8,6 +8,8 @@ import type { Database } from '@tarjiha/supabase';
 export type NotifPrefs = {
   adhan: boolean;
   iqamah: boolean;
+  /** Sunrise (Shurūq) — marks the end of Fajr time. Not a prayer; no iqamah. */
+  sunrise: boolean;
   perPrayer: {
     fajr: boolean;
     dhuhr: boolean;
@@ -25,6 +27,7 @@ export type AsrSchool = Database['public']['Enums']['asr_school'];
 export const DEFAULT_NOTIF_PREFS: NotifPrefs = {
   adhan: true,
   iqamah: true,
+  sunrise: true,
   perPrayer: { fajr: true, dhuhr: true, asr: true, maghrib: true, isha: true, jumuah: true },
   sound: 'adhan',
 };

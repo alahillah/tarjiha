@@ -30,6 +30,8 @@
   "notifications": {
     "adhanBody": "Adhan — {{prayer}}",
     "iqamahBody": "Iqamah — {{prayer}}",
+    "sunriseBody": "Sunrise (Shurūq)",
+    "deviceTitle": "Prayer time",
     "prayers": {
       "fajr": "Fajr",
       "dhuhr": "Dhuhr",

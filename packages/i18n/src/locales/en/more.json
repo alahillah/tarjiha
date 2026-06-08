@@ -49,7 +49,9 @@
     "master": "Master switches",
     "adhan": "Adhan notifications",
     "iqamah": "Iqamah notifications",
+    "sunrise": "Sunrise (Shurūq) notifications",
     "perPrayer": "Per-prayer",
+    "locationNote": "Notifications follow your location, even when the app is closed: a joined mosque only notifies you while you're nearby, and when you're away from all your mosques, prayer times come from your current location. Requires background location (\"Always\") permission.",
     "prayer": {
       "fajr": "Fajr",
       "dhuhr": "Dhuhr",

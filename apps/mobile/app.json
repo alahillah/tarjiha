@@ -14,7 +14,8 @@
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
         "UIBackgroundModes": [
-          "audio"
+          "audio",
+          "location"
         ]
       }
     },
@@ -29,7 +30,8 @@
       "predictiveBackGestureEnabled": false,
       "permissions": [
         "android.permission.ACCESS_COARSE_LOCATION",
-        "android.permission.ACCESS_FINE_LOCATION"
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.ACCESS_BACKGROUND_LOCATION"
       ]
     },
     "web": {
@@ -69,7 +71,10 @@
       [
         "expo-location",
         {
-          "locationAlwaysAndWhenInUsePermission": "Allow Tarjiha to use your location to find nearby mosques and set accurate prayer times."
+          "locationWhenInUsePermission": "Allow Tarjiha to use your location to find nearby mosques and set accurate prayer times.",
+          "locationAlwaysAndWhenInUsePermission": "Allow Tarjiha to use your location in the background so prayer reminders follow you — notifying you for a mosque only while you're nearby, and using your current location when you're away.",
+          "isIosBackgroundLocationEnabled": true,
+          "isAndroidBackgroundLocationEnabled": true
         }
       ],
       [

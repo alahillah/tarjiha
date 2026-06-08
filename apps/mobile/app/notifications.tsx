@@ -46,7 +46,7 @@ export default function NotificationsScreen() {
     try {
       await updateProfile({ notif_prefs: prefs });
       const wantsNotifs =
-        prefs.adhan || prefs.iqamah || Object.values(prefs.perPrayer).some(Boolean);
+        prefs.adhan || prefs.iqamah || prefs.sunrise || Object.values(prefs.perPrayer).some(Boolean);
       if (wantsNotifs && profile?.id) {
         await registerDeviceForUser(profile.id, { requestIfNeeded: true });
       }
@@ -82,6 +82,12 @@ export default function NotificationsScreen() {
               onChange={(v) => update({ ...prefs, iqamah: v })}
               track={switchTrack}
             />
+            <ToggleRow
+              label={t('notifications.sunrise')}
+              value={prefs.sunrise}
+              onChange={(v) => update({ ...prefs, sunrise: v })}
+              track={switchTrack}
+            />
           </Stack>
         </Card>
 
@@ -101,6 +107,8 @@ export default function NotificationsScreen() {
             ))}
           </Stack>
         </Card>
+
+        <Text variant="caption" color="textMuted">{t('notifications.locationNote')}</Text>
 
         <Button onPress={onSave} loading={saving} disabled={!dirty || saving} label={t('notifications.save')} />
       </Box>

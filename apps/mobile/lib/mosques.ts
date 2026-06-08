@@ -186,6 +186,8 @@ export const PRAYER_KEYS: readonly PrayerKey[] = [
 export type NotifPrefs = {
   adhan?: boolean;
   iqamah?: boolean;
+  /** Sunrise (Shurūq) reminder. Undefined inherits the profile-level default. */
+  sunrise?: boolean;
   perPrayer?: Partial<Record<PrayerKey, boolean>>;
   sound?: 'adhan' | 'beep' | 'silent';
 };

@@ -11,6 +11,15 @@ export type DeviceLocation = {
   fetchedAt: number;
 };
 
+/**
+ * Reads the last-known device location from cache without touching GPS or
+ * permissions. Lets non-React callers (e.g. the notification scheduler) reuse
+ * the same fix the UI persisted, instead of re-prompting in the background.
+ */
+export async function readCachedDeviceLocation(): Promise<DeviceLocation | null> {
+  return readCache();
+}
+
 export type LocationStatus =
   | 'idle'
   | 'requesting'
