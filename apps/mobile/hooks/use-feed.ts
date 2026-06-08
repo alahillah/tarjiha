@@ -9,7 +9,7 @@ import {
   listSheikhQueue,
   listAvailableSheikhs,
   listFeedCategories,
-  listPostComments,
+  listPostThread,
   getSheikhProfile,
   subscribeToFeedPosts,
   subscribeToPostComments,
@@ -20,7 +20,7 @@ import {
   type SheikhQueueItem,
   type AvailableSheikh,
   type FeedCategory,
-  type FeedComment,
+  type ThreadNode,
   type SheikhProfile,
   type FeedPostStatus,
 } from '@/lib/feed';
@@ -55,10 +55,16 @@ export function useFeedPosts(categoryId?: string | null) {
     void load();
   }, [load]);
 
-  useFocusEffect(useCallback(() => { void load(); }, [load]));
+  useFocusEffect(
+    useCallback(() => {
+      void load();
+    }, [load]),
+  );
 
   useEffect(() => {
-    return subscribeToFeedPosts(() => { void load(); });
+    return subscribeToFeedPosts(() => {
+      void load();
+    });
   }, [load]);
 
   const loadMore = useCallback(async () => {
@@ -86,38 +92,48 @@ export function useFeedPosts(categoryId?: string | null) {
 
 export function useFeedPostDetail(postId: string) {
   const [post, setPost] = useState<FeedPostDetail | null>(null);
-  const [comments, setComments] = useState<FeedComment[]>([]);
+  const [thread, setThread] = useState<ThreadNode[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
   const load = useCallback(async () => {
     setIsLoading(true);
     try {
-      const [detail, cmts] = await Promise.all([
-        getFeedPostDetail(postId),
-        listPostComments(postId),
-      ]);
+      const [detail, tree] = await Promise.all([getFeedPostDetail(postId), listPostThread(postId)]);
       setPost(detail);
-      setComments(cmts);
+      setThread(tree);
     } catch {
       setPost(null);
-      setComments([]);
+      setThread([]);
     } finally {
       setIsLoading(false);
     }
   }, [postId]);
 
-  useEffect(() => { void load(); }, [load]);
-  useFocusEffect(useCallback(() => { void load(); }, [load]));
+  useEffect(() => {
+    void load();
+  }, [load]);
+  useFocusEffect(
+    useCallback(() => {
+      void load();
+    }, [load]),
+  );
 
   useEffect(() => {
     const unsub1 = subscribeToPostComments(postId, () => {
-      void listPostComments(postId).then(setComments).catch(() => {});
+      void listPostThread(postId)
+        .then(setThread)
+        .catch(() => {});
     });
-    const unsub2 = subscribeToFeedAnswers(postId, () => { void load(); });
-    return () => { unsub1(); unsub2(); };
+    const unsub2 = subscribeToFeedAnswers(postId, () => {
+      void load();
+    });
+    return () => {
+      unsub1();
+      unsub2();
+    };
   }, [postId, load]);
 
-  return { post, comments, isLoading, refresh: load };
+  return { post, thread, isLoading, refresh: load };
 }
 
 // ---------------------------------------------------------------------------
@@ -130,7 +146,11 @@ export function useMyFeedPosts(status?: FeedPostStatus | null) {
   const [isLoading, setIsLoading] = useState(true);
 
   const load = useCallback(async () => {
-    if (!user) { setPosts([]); setIsLoading(false); return; }
+    if (!user) {
+      setPosts([]);
+      setIsLoading(false);
+      return;
+    }
     setIsLoading(true);
     try {
       const data = await listMyFeedPosts(status);
@@ -142,8 +162,14 @@ export function useMyFeedPosts(status?: FeedPostStatus | null) {
     }
   }, [user, status]);
 
-  useEffect(() => { void load(); }, [load]);
-  useFocusEffect(useCallback(() => { void load(); }, [load]));
+  useEffect(() => {
+    void load();
+  }, [load]);
+  useFocusEffect(
+    useCallback(() => {
+      void load();
+    }, [load]),
+  );
 
   return { posts, isLoading, refresh: load };
 }
@@ -158,7 +184,11 @@ export function useSheikhQueue() {
   const [isLoading, setIsLoading] = useState(true);
 
   const load = useCallback(async () => {
-    if (!user) { setPosts([]); setIsLoading(false); return; }
+    if (!user) {
+      setPosts([]);
+      setIsLoading(false);
+      return;
+    }
     setIsLoading(true);
     try {
       const data = await listSheikhQueue();
@@ -170,8 +200,14 @@ export function useSheikhQueue() {
     }
   }, [user]);
 
-  useEffect(() => { void load(); }, [load]);
-  useFocusEffect(useCallback(() => { void load(); }, [load]));
+  useEffect(() => {
+    void load();
+  }, [load]);
+  useFocusEffect(
+    useCallback(() => {
+      void load();
+    }, [load]),
+  );
 
   return { posts, isLoading, refresh: load };
 }
@@ -196,7 +232,9 @@ export function useAvailableSheikhs() {
         if (!cancelled) setIsLoading(false);
       }
     })();
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   return { sheikhs, isLoading };
@@ -222,7 +260,9 @@ export function useFeedCategories() {
         if (!cancelled) setIsLoading(false);
       }
     })();
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   return { categories, isLoading };
@@ -238,7 +278,11 @@ export function useSheikhProfile() {
   const [isLoading, setIsLoading] = useState(true);
 
   const load = useCallback(async () => {
-    if (!user) { setProfile(null); setIsLoading(false); return; }
+    if (!user) {
+      setProfile(null);
+      setIsLoading(false);
+      return;
+    }
     setIsLoading(true);
     try {
       const data = await getSheikhProfile();
@@ -250,7 +294,9 @@ export function useSheikhProfile() {
     }
   }, [user]);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    void load();
+  }, [load]);
 
   const isSheikh = profile?.verification_status === 'verified';
 

@@ -5,6 +5,7 @@
     "claims": "دعوے",
     "sheikhs": "علماء",
     "flags": "رپورٹس",
+    "reports": "مواد",
     "audit": "آڈٹ"
   },
   "claims": {
@@ -59,6 +60,29 @@
       "inappropriate": "نامناسب",
       "closed_permanently": "مستقل طور پر بند",
       "other": "دیگر"
+    }
+  },
+  "reports": {
+    "empty": "کوئی کھلی رپورٹ نہیں۔",
+    "by": "بذریعہ",
+    "view": "فیڈ میں دیکھیں",
+    "reviewerNotes": "جائزہ لینے والے کے نوٹس",
+    "remove": "ہٹا دیں",
+    "dismiss": "نظر انداز کریں",
+    "removed": "مواد ہٹا دیا گیا",
+    "dismissed": "رپورٹ نظر انداز کر دی گئی",
+    "error": "مواد کی نگرانی نہیں ہو سکی",
+    "types": {
+      "post": "سوال",
+      "answer": "جواب",
+      "comment": "تبصرہ"
+    },
+    "reasons": {
+      "spam": "اسپام یا گمراہ کن",
+      "offensive": "توہین آمیز یا بدسلوکی",
+      "misinformation": "غلط معلومات",
+      "off_topic": "موضوع سے ہٹ کر",
+      "other": "کچھ اور"
     }
   },
   "audit": {

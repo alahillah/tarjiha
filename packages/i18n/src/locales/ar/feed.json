@@ -45,7 +45,8 @@
     "submitting": "جارٍ الإرسال…",
     "success": "تم إرسال السؤال!",
     "error": "تعذر إرسال السؤال",
-    "language": "لغة السؤال"
+    "language": "لغة السؤال",
+    "media": "صور وفيديوهات"
   },
   "status": {
     "pending_sheikh": "بانتظار الإجابة",
@@ -70,7 +71,50 @@
     "verifiedScholar": "عالم موثّق",
     "transcript": "النص",
     "deleteComment": "حذف التعليق",
-    "deleteCommentConfirm": "هل تريد حذف هذا التعليق؟"
+    "deleteCommentConfirm": "هل تريد حذف هذا التعليق؟",
+    "reply": "رد",
+    "replyTo": "الرد على {{name}}…",
+    "viewReplies": "عرض الردود ({{count}})",
+    "hideReplies": "إخفاء الردود",
+    "scholarAnswer": "إجابة العالم",
+    "scholarChip": "عالم",
+    "removedByModerator": "[تمت إزالته بواسطة مشرف]",
+    "deletedByAuthor": "[محذوف]"
+  },
+  "media": {
+    "add": "إضافة وسائط",
+    "remove": "إزالة",
+    "permissionTitle": "الإذن مطلوب",
+    "permissionBody": "اسمح بالوصول إلى مكتبة الصور لإرفاق صور أو فيديوهات.",
+    "tooLargeTitle": "الملف كبير جداً",
+    "imageTooLarge": "يجب أن تكون الصور أقل من 10 ميغابايت.",
+    "videoTooLong": "يجب ألا تتجاوز مدة الفيديو 60 ثانية.",
+    "videoTooLarge": "يجب أن تكون الفيديوهات أقل من 50 ميغابايت."
+  },
+  "report": {
+    "action": "إبلاغ",
+    "title": "الإبلاغ عن محتوى",
+    "subtitle": "لماذا تبلّغ عن هذا؟",
+    "sentTitle": "تم الإبلاغ",
+    "sent": "شكراً لك — سيراجع فريقنا هذا المحتوى.",
+    "reasons": {
+      "spam": "محتوى مزعج أو مضلّل",
+      "offensive": "مسيء أو مهين",
+      "misinformation": "معلومات غير صحيحة",
+      "off_topic": "خارج الموضوع",
+      "other": "شيء آخر"
+    }
+  },
+  "search": {
+    "title": "بحث",
+    "placeholder": "ابحث في الأسئلة والإجابات والردود…",
+    "hint": "ابحث عن أي سؤال أو إجابة عالم أو رد — حتى داخل سلسلة المحادثة.",
+    "noResults": "لا توجد نتائج مطابقة.",
+    "surfaces": {
+      "question": "سؤال",
+      "answer": "إجابة العالم",
+      "reply": "رد"
+    }
   },
   "sheikh": {
     "apply": "تقدم لتكون شيخاً",

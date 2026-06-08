@@ -11,6 +11,7 @@ import { Card, Text } from '@tarjiha/ui';
 import { Avatar } from '@/components/ui/Avatar';
 import { pickI18n, timeAgo, type FeedPostListItem } from '@/lib/feed';
 import { PostStatusBadge } from './PostStatusBadge';
+import { MediaThumb } from './MediaThumb';
 
 export function FeedPostCard({ post }: { post: FeedPostListItem }) {
   const { t, i18n } = useTranslation('feed');
@@ -22,6 +23,8 @@ export function FeedPostCard({ post }: { post: FeedPostListItem }) {
   const category = pickI18n(post.category_name, i18n.language);
   const ago = timeAgo(post.created_at);
   const isAnswered = post.status !== 'pending_sheikh';
+  // Lead with the question's own media; otherwise preview the scholar answer's.
+  const media = post.post_media ?? post.answer_media;
 
   const open = useCallback(() => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
@@ -84,6 +87,17 @@ export function FeedPostCard({ post }: { post: FeedPostListItem }) {
             </Text>
           ) : null}
         </View>
+
+        {/* Media preview (question media preferred, else the answer's) */}
+        {media ? (
+          <View style={{ marginTop: 12 }}>
+            <MediaThumb
+              attachment={media}
+              onPress={open}
+              style={{ width: '100%', aspectRatio: 16 / 9 }}
+            />
+          </View>
+        ) : null}
 
         {/* Answer highlight or awaiting-status */}
         <View style={{ marginTop: 12 }}>

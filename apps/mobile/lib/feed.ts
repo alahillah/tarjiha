@@ -8,6 +8,73 @@ export type TranscriptStatus = 'pending' | 'done' | 'failed';
 
 export type AppLocale = 'en' | 'ar' | 'ur';
 
+export type FeedAttachmentKind = 'image' | 'video';
+
+/** A stored image/video, as returned embedded in thread/detail RPC payloads. */
+export interface FeedAttachment {
+  id: string;
+  kind: FeedAttachmentKind;
+  storage_path: string;
+  mime: string | null;
+  width: number | null;
+  height: number | null;
+  duration_ms: number | null;
+  poster_path: string | null;
+}
+
+/** First-attachment preview surfaced on Home feed cards. */
+export interface FeedMediaPreview {
+  kind: FeedAttachmentKind;
+  storage_path: string;
+  poster_path: string | null;
+}
+
+/** Client → server attachment metadata (after upload to the feed-media bucket). */
+export interface FeedAttachmentInput {
+  kind: FeedAttachmentKind;
+  path: string;
+  mime?: string;
+  width?: number;
+  height?: number;
+  duration_ms?: number;
+  poster_path?: string;
+  size_bytes?: number;
+}
+
+/** A single node in the reply tree (from list_post_thread, pre-ordered). */
+export interface ThreadNode {
+  id: string;
+  parent_comment_id: string | null;
+  depth: number;
+  user_id: string | null;
+  author_name: string | null;
+  author_is_sheikh: boolean;
+  body: string | null;
+  is_deleted: boolean;
+  removed_reason: string | null;
+  created_at: string;
+  reply_count: number;
+  attachments: FeedAttachment[];
+}
+
+export type FeedContentType = 'post' | 'answer' | 'comment';
+
+export type FeedReportReason = 'spam' | 'offensive' | 'misinformation' | 'off_topic' | 'other';
+
+/** A row in the staff moderation queue (from staff_list_feed_reports). */
+export interface StaffFeedReport {
+  id: string;
+  content_type: FeedContentType;
+  content_id: string;
+  post_id: string | null;
+  reason: FeedReportReason;
+  details: string | null;
+  content_excerpt: string;
+  content_author_name: string | null;
+  reporter_name: string | null;
+  created_at: string;
+}
+
 export interface FeedPostListItem {
   id: string;
   user_id: string;
@@ -21,6 +88,8 @@ export interface FeedPostListItem {
   sheikh_name: string;
   answer_preview: string | null;
   comment_count: number;
+  post_media: FeedMediaPreview | null;
+  answer_media: FeedMediaPreview | null;
   language: AppLocale;
   created_at: string;
   answered_at: string | null;
@@ -48,6 +117,9 @@ export interface FeedPostDetail {
   answer_transcript: string | null;
   answer_transcript_status: TranscriptStatus | null;
   answer_created_at: string | null;
+  answer_is_deleted: boolean;
+  post_attachments: FeedAttachment[];
+  answer_attachments: FeedAttachment[];
 }
 
 export interface FeedCategory {
@@ -99,6 +171,8 @@ export interface MyFeedPost {
   sheikh_name: string;
   answer_preview: string | null;
   comment_count: number;
+  post_media: FeedMediaPreview | null;
+  answer_media: FeedMediaPreview | null;
   language: AppLocale;
   created_at: string;
   answered_at: string | null;
@@ -162,6 +236,7 @@ export async function createFeedPost(input: {
   assignedSheikhId?: string | null;
   isPublic?: boolean;
   language?: AppLocale;
+  attachments?: FeedAttachmentInput[];
 }) {
   const { data, error } = await supabase.rpc('create_feed_post', {
     p_title: input.title,
@@ -170,6 +245,7 @@ export async function createFeedPost(input: {
     p_assigned_sheikh_id: input.assignedSheikhId ?? null,
     p_is_public: input.isPublic ?? true,
     p_language: input.language ?? 'en',
+    p_attachments: input.attachments ?? [],
   } as never);
   if (error) throw error;
   return data;
@@ -205,11 +281,13 @@ export async function submitFeedAnswer(
   postId: string,
   body?: string | null,
   audioPath?: string | null,
+  attachments: FeedAttachmentInput[] = [],
 ) {
   const { data, error } = await supabase.rpc('submit_feed_answer', {
     p_post_id: postId,
     p_body: body ?? null,
     p_audio_path: audioPath ?? null,
+    p_attachments: attachments,
   } as never);
   if (error) throw error;
   return data;
@@ -300,15 +378,96 @@ export async function listPostComments(postId: string): Promise<FeedComment[]> {
   return (data ?? []) as unknown as FeedComment[];
 }
 
+/**
+ * The full reply tree for a post, pre-ordered for rendering (scholar-first,
+ * then newest-first within each sibling group). Deleted nodes come back as
+ * tombstones (null body/author) but still carry depth + children.
+ */
+export async function listPostThread(postId: string): Promise<ThreadNode[]> {
+  const { data, error } = await supabase.rpc('list_post_thread', {
+    p_post_id: postId,
+  } as never);
+  if (error) throw error;
+  return (data ?? []) as unknown as ThreadNode[];
+}
+
+// ---------------------------------------------------------------------------
+// Reports + staff moderation
+// ---------------------------------------------------------------------------
+
+export async function reportFeedContent(
+  contentType: FeedContentType,
+  contentId: string,
+  reason: FeedReportReason,
+  details?: string | null,
+) {
+  const { error } = await supabase.rpc('report_feed_content', {
+    p_content_type: contentType,
+    p_content_id: contentId,
+    p_reason: reason,
+    p_details: details ?? null,
+  } as never);
+  if (error) throw error;
+}
+
+export async function staffListFeedReports(limit = 50): Promise<StaffFeedReport[]> {
+  const { data, error } = await supabase.rpc('staff_list_feed_reports', {
+    p_limit: limit,
+  } as never);
+  if (error) throw error;
+  return (data ?? []) as unknown as StaffFeedReport[];
+}
+
+export async function staffModerateFeedContent(
+  contentType: FeedContentType,
+  contentId: string,
+  action: 'remove' | 'restore' | 'dismiss',
+  notes?: string | null,
+) {
+  const { error } = await supabase.rpc('staff_moderate_feed_content', {
+    p_content_type: contentType,
+    p_content_id: contentId,
+    p_action: action,
+    p_notes: notes ?? null,
+  } as never);
+  if (error) throw error;
+}
+
+// ---------------------------------------------------------------------------
+// Search (full-text + fuzzy across questions, answers, replies)
+// ---------------------------------------------------------------------------
+
+export interface FeedSearchResult {
+  post_id: string;
+  surface: 'question' | 'answer' | 'reply';
+  node_id: string | null;
+  title: I18nText;
+  snippet: string | null;
+  author_name: string | null;
+  rank: number;
+  created_at: string;
+}
+
+export async function searchFeed(query: string, limit = 30): Promise<FeedSearchResult[]> {
+  const { data, error } = await supabase.rpc('search_feed', {
+    p_query: query,
+    p_limit: limit,
+  } as never);
+  if (error) throw error;
+  return (data ?? []) as unknown as FeedSearchResult[];
+}
+
 export async function createFeedComment(
   postId: string,
-  body: string,
+  body: string | null,
   parentCommentId?: string | null,
+  attachments: FeedAttachmentInput[] = [],
 ) {
   const { data, error } = await supabase.rpc('create_feed_comment', {
     p_post_id: postId,
-    p_body: body,
+    p_body: body ?? null,
     p_parent_comment_id: parentCommentId ?? null,
+    p_attachments: attachments,
   } as never);
   if (error) throw error;
   return data;
@@ -363,6 +522,39 @@ export async function signFeedAudio(path: string, expiresIn = 3600): Promise<str
     .createSignedUrl(path, expiresIn);
   if (error) throw error;
   return data.signedUrl;
+}
+
+// ---------------------------------------------------------------------------
+// Media (images + videos) — public `feed-media` bucket (CDN, no signing)
+// ---------------------------------------------------------------------------
+
+/** Resolve a feed-media storage path to its public (CDN) URL. */
+export function getPublicMediaUrl(path: string): string {
+  return supabase.storage.from('feed-media').getPublicUrl(path).data.publicUrl;
+}
+
+/**
+ * Upload one image or video to the public `feed-media` bucket and return its
+ * storage path + public URL. Mirrors `uploadFeedAudio`; a random suffix avoids
+ * collisions. Video posters are uploaded with kind `image`.
+ */
+export async function uploadFeedMedia(
+  userId: string,
+  uri: string,
+  kind: FeedAttachmentKind,
+  mime: string,
+): Promise<{ path: string; publicUrl: string }> {
+  const ext = mime.split('/')[1]?.split(';')[0] || (kind === 'video' ? 'mp4' : 'jpg');
+  const path = `${userId}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+
+  const response = await fetch(uri);
+  const blob = await response.blob();
+
+  const { error } = await supabase.storage
+    .from('feed-media')
+    .upload(path, blob, { contentType: mime, upsert: false });
+  if (error) throw error;
+  return { path, publicUrl: getPublicMediaUrl(path) };
 }
 
 // ---------------------------------------------------------------------------

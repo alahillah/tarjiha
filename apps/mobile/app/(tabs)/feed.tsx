@@ -9,7 +9,12 @@ import * as Haptics from 'expo-haptics';
 
 import { Text } from '@tarjiha/ui';
 
-import { useFeedPosts, useFeedCategories, useMyFeedPosts, useSheikhProfile } from '@/hooks/use-feed';
+import {
+  useFeedPosts,
+  useFeedCategories,
+  useMyFeedPosts,
+  useSheikhProfile,
+} from '@/hooks/use-feed';
 import { FeedPostCard } from '@/components/feed/FeedPostCard';
 import { MyPostCard } from '@/components/feed/MyPostCard';
 import { FeedCategoryFilter } from '@/components/feed/FeedCategoryFilter';
@@ -40,6 +45,10 @@ export default function FeedScreen() {
     router.push('/feed/ask');
   }, [router]);
 
+  const goSearch = useCallback(() => {
+    router.push('/feed/search');
+  }, [router]);
+
   const selectSegment = useCallback((next: Segment) => {
     Haptics.selectionAsync().catch(() => {});
     setSegment(next);
@@ -63,7 +72,10 @@ export default function FeedScreen() {
           })}
         >
           <MaterialIcons name="inbox" size={22} color={theme.colors.textOnBrand} />
-          <Text variant="body" style={{ flex: 1, color: theme.colors.textOnBrand, fontWeight: '700' }}>
+          <Text
+            variant="body"
+            style={{ flex: 1, color: theme.colors.textOnBrand, fontWeight: '700' }}
+          >
             {t('banner.sheikhQueue', { count: pendingForSheikh })}
           </Text>
           <MaterialIcons name="chevron-right" size={22} color={theme.colors.textOnBrand} />
@@ -71,7 +83,11 @@ export default function FeedScreen() {
       ) : null}
 
       {isAll ? (
-        <FeedCategoryFilter categories={categories} selected={categoryId} onSelect={setCategoryId} />
+        <FeedCategoryFilter
+          categories={categories}
+          selected={categoryId}
+          onSelect={setCategoryId}
+        />
       ) : null}
     </View>
   );
@@ -96,6 +112,22 @@ export default function FeedScreen() {
             {t('subtitle')}
           </Text>
         </View>
+        <Pressable
+          onPress={goSearch}
+          accessibilityRole="button"
+          accessibilityLabel={t('search.title')}
+          style={({ pressed }) => ({
+            width: 44,
+            height: 44,
+            borderRadius: 22,
+            backgroundColor: theme.colors.surfaceMuted,
+            alignItems: 'center',
+            justifyContent: 'center',
+            opacity: pressed ? 0.9 : 1,
+          })}
+        >
+          <MaterialIcons name="search" size={24} color={theme.colors.text} />
+        </Pressable>
         <Pressable
           onPress={goAsk}
           accessibilityRole="button"
@@ -178,7 +210,12 @@ export default function FeedScreen() {
           keyExtractor={(item) => item.id}
           renderItem={({ item }) => <FeedPostCard post={item} />}
           ListHeaderComponent={listHeader}
-          contentContainerStyle={{ paddingHorizontal: 16, gap: 10, paddingBottom: insets.bottom + 32, flexGrow: 1 }}
+          contentContainerStyle={{
+            paddingHorizontal: 16,
+            gap: 10,
+            paddingBottom: insets.bottom + 32,
+            flexGrow: 1,
+          }}
           refreshing={allLoading && posts.length > 0}
           onRefresh={refreshAll}
           onEndReached={loadMore}
@@ -205,7 +242,12 @@ export default function FeedScreen() {
           keyExtractor={(item) => item.id}
           renderItem={({ item }) => <MyPostCard post={item} />}
           ListHeaderComponent={listHeader}
-          contentContainerStyle={{ paddingHorizontal: 16, gap: 10, paddingBottom: insets.bottom + 32, flexGrow: 1 }}
+          contentContainerStyle={{
+            paddingHorizontal: 16,
+            gap: 10,
+            paddingBottom: insets.bottom + 32,
+            flexGrow: 1,
+          }}
           refreshing={mineLoading && myPosts.length > 0}
           onRefresh={refreshMine}
           showsVerticalScrollIndicator={false}

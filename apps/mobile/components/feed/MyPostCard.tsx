@@ -105,9 +105,7 @@ export function MyPostCard({ post }: { post: MyFeedPost }) {
         )}
 
         {post.comment_count > 0 ? (
-          <View
-            style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 12 }}
-          >
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 12 }}>
             <MaterialIcons name="chat-bubble-outline" size={15} color={theme.colors.textMuted} />
             <Text variant="caption" color="textMuted" style={{ fontWeight: '600' }}>
               {post.comment_count}

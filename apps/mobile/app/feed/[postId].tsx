@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
   Alert,
   KeyboardAvoidingView,
@@ -22,21 +22,43 @@ import { useFeedPostDetail, useSheikhProfile } from '@/hooks/use-feed';
 import { Avatar } from '@/components/ui/Avatar';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { FeedAnswerView } from '@/components/feed/FeedAnswerView';
-import { FeedCommentList } from '@/components/feed/FeedCommentList';
+import { ThreadTree } from '@/components/feed/ThreadTree';
+import { AttachmentGrid } from '@/components/feed/AttachmentGrid';
+import { MediaViewer } from '@/components/feed/MediaViewer';
+import { ReportSheet } from '@/components/feed/ReportSheet';
 import { CommentComposer } from '@/components/feed/CommentComposer';
 import { SheikhAnswerComposer } from '@/components/feed/SheikhAnswerComposer';
 import { PostStatusBadge } from '@/components/feed/PostStatusBadge';
-import { pickI18n, timeAgo, togglePostVisibility } from '@/lib/feed';
+import {
+  pickI18n,
+  timeAgo,
+  togglePostVisibility,
+  type FeedAttachment,
+  type FeedContentType,
+} from '@/lib/feed';
 
 export default function PostDetailScreen() {
-  const { postId } = useLocalSearchParams<{ postId: string }>();
+  const { postId, anchor } = useLocalSearchParams<{ postId: string; anchor?: string }>();
   const { t, i18n } = useTranslation('feed');
   const { theme } = useUnistyles();
   const insets = useSafeAreaInsets();
   const headerHeight = useHeaderHeight();
   const { user } = useAuth();
-  const { post, comments, isLoading, refresh } = useFeedPostDetail(postId);
+  const { post, thread, isLoading, refresh } = useFeedPostDetail(postId);
   const { isSheikh } = useSheikhProfile();
+
+  // Discussion is collapsed by default so the scholar's answer stays the focus.
+  // A search deep-link (anchor) or posting a top-level reply expands it.
+  const [discussionExpanded, setDiscussionExpanded] = useState(false);
+  const [replyingTo, setReplyingTo] = useState<string | null>(null);
+  const [viewerMedia, setViewerMedia] = useState<FeedAttachment | null>(null);
+  const [reportTarget, setReportTarget] = useState<{ type: FeedContentType; id: string } | null>(
+    null,
+  );
+
+  useEffect(() => {
+    if (anchor) setDiscussionExpanded(true);
+  }, [anchor]);
 
   const isAuthor = post?.user_id === user?.id;
   const isAssignedSheikh = post?.assigned_sheikh_id === user?.id;
@@ -93,7 +115,12 @@ export default function PostDetailScreen() {
         options={{
           title: t('detail.question'),
           headerRight: () => (
-            <Pressable onPress={onShare} hitSlop={12} accessibilityRole="button" accessibilityLabel={t('card.share')}>
+            <Pressable
+              onPress={onShare}
+              hitSlop={12}
+              accessibilityRole="button"
+              accessibilityLabel={t('card.share')}
+            >
               <MaterialIcons name="share" size={22} color={theme.colors.text} />
             </Pressable>
           ),
@@ -138,6 +165,10 @@ export default function PostDetailScreen() {
             </Text>
           ) : null}
 
+          {post.post_attachments?.length ? (
+            <AttachmentGrid attachments={post.post_attachments} onOpen={setViewerMedia} />
+          ) : null}
+
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             <Avatar name={post.author_name} size={28} />
             <Text variant="caption" color="textMuted">
@@ -166,7 +197,13 @@ export default function PostDetailScreen() {
         {hasAnswer ? (
           <VStack gap="sm">
             <Text variant="headingSm">{t('detail.answer')}</Text>
-            <FeedAnswerView post={post} />
+            <FeedAnswerView
+              post={post}
+              onOpenMedia={setViewerMedia}
+              onReport={() => {
+                if (post.answer_id) setReportTarget({ type: 'answer', id: post.answer_id });
+              }}
+            />
           </VStack>
         ) : canAnswer && user ? (
           <SheikhAnswerComposer postId={post.id} userId={user.id} onSubmitted={refresh} />
@@ -188,8 +225,21 @@ export default function PostDetailScreen() {
           </View>
         )}
 
-        {/* Comments */}
-        {showComments ? <FeedCommentList comments={comments} onRefresh={refresh} /> : null}
+        {/* Discussion tree */}
+        {showComments ? (
+          <ThreadTree
+            postId={post.id}
+            thread={thread}
+            currentUserId={user?.id}
+            expanded={discussionExpanded}
+            onExpandedChange={setDiscussionExpanded}
+            replyingTo={replyingTo}
+            onReplyingToChange={setReplyingTo}
+            onChanged={refresh}
+            onReport={(n) => setReportTarget({ type: 'comment', id: n.id })}
+            onOpenMedia={setViewerMedia}
+          />
+        ) : null}
       </ScrollView>
 
       {/* Sticky comment composer */}
@@ -204,9 +254,22 @@ export default function PostDetailScreen() {
             backgroundColor: theme.colors.background,
           }}
         >
-          <CommentComposer postId={post.id} onSent={refresh} />
+          <CommentComposer
+            postId={post.id}
+            onSent={() => {
+              setDiscussionExpanded(true);
+              refresh();
+            }}
+          />
         </View>
       ) : null}
+
+      <MediaViewer attachment={viewerMedia} onClose={() => setViewerMedia(null)} />
+      <ReportSheet
+        target={reportTarget}
+        onClose={() => setReportTarget(null)}
+        onReported={() => Alert.alert(t('report.sentTitle'), t('report.sent'))}
+      />
     </KeyboardAvoidingView>
   );
 }

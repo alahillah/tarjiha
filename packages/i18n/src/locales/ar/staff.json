@@ -5,6 +5,7 @@
     "claims": "المطالبات",
     "sheikhs": "الشيوخ",
     "flags": "البلاغات",
+    "reports": "المحتوى",
     "audit": "السجل"
   },
   "claims": {
@@ -59,6 +60,29 @@
       "inappropriate": "غير لائق",
       "closed_permanently": "مغلق نهائيًا",
       "other": "أخرى"
+    }
+  },
+  "reports": {
+    "empty": "لا توجد بلاغات مفتوحة.",
+    "by": "بواسطة",
+    "view": "عرض في الموجز",
+    "reviewerNotes": "ملاحظات المراجع",
+    "remove": "إزالة",
+    "dismiss": "تجاهل",
+    "removed": "تمت إزالة المحتوى",
+    "dismissed": "تم تجاهل البلاغ",
+    "error": "تعذّرت إدارة المحتوى",
+    "types": {
+      "post": "سؤال",
+      "answer": "إجابة",
+      "comment": "رد"
+    },
+    "reasons": {
+      "spam": "محتوى مزعج أو مضلّل",
+      "offensive": "مسيء أو مهين",
+      "misinformation": "معلومات غير صحيحة",
+      "off_topic": "خارج الموضوع",
+      "other": "شيء آخر"
     }
   },
   "audit": {

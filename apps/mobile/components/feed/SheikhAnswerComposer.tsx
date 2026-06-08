@@ -7,8 +7,9 @@ import * as Haptics from 'expo-haptics';
 
 import { Button, Text } from '@tarjiha/ui';
 
-import { submitFeedAnswer, uploadFeedAudio } from '@/lib/feed';
+import { submitFeedAnswer, uploadFeedAudio, type FeedAttachmentInput } from '@/lib/feed';
 import { AudioRecorder } from './AudioRecorder';
+import { MediaPickerRow } from './MediaPickerRow';
 
 interface Props {
   postId: string;
@@ -26,9 +27,20 @@ export function SheikhAnswerComposer({ postId, userId, onSubmitted }: Props) {
   const { theme } = useUnistyles();
   const [answerText, setAnswerText] = useState('');
   const [audioUri, setAudioUri] = useState<string | null>(null);
+  const [attachments, setAttachments] = useState<FeedAttachmentInput[]>([]);
+  const [mediaUploading, setMediaUploading] = useState(false);
+  const [mediaKey, setMediaKey] = useState(0);
   const [submitting, setSubmitting] = useState(false);
 
-  const canSubmit = (answerText.trim().length > 0 || !!audioUri) && !submitting;
+  const handleMedia = useCallback((atts: FeedAttachmentInput[], up: boolean) => {
+    setAttachments(atts);
+    setMediaUploading(up);
+  }, []);
+
+  const canSubmit =
+    (answerText.trim().length > 0 || !!audioUri || attachments.length > 0) &&
+    !submitting &&
+    !mediaUploading;
 
   const submit = useCallback(async () => {
     if (!canSubmit) return;
@@ -36,17 +48,19 @@ export function SheikhAnswerComposer({ postId, userId, onSubmitted }: Props) {
     try {
       let audioPath: string | null = null;
       if (audioUri) audioPath = await uploadFeedAudio(userId, postId, audioUri);
-      await submitFeedAnswer(postId, answerText.trim() || null, audioPath);
+      await submitFeedAnswer(postId, answerText.trim() || null, audioPath, attachments);
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
       setAnswerText('');
       setAudioUri(null);
+      setAttachments([]);
+      setMediaKey((k) => k + 1);
       onSubmitted();
     } catch (err) {
       Alert.alert(t('post.error'), err instanceof Error ? err.message : String(err));
     } finally {
       setSubmitting(false);
     }
-  }, [canSubmit, audioUri, userId, postId, answerText, onSubmitted, t]);
+  }, [canSubmit, audioUri, attachments, userId, postId, answerText, onSubmitted, t]);
 
   return (
     <View
@@ -114,6 +128,8 @@ export function SheikhAnswerComposer({ postId, userId, onSubmitted }: Props) {
       ) : (
         <AudioRecorder onRecorded={setAudioUri} />
       )}
+
+      <MediaPickerRow key={mediaKey} userId={userId} onChange={handleMedia} />
 
       <Button
         label={submitting ? t('sheikh.submittingAnswer') : t('sheikh.submitAnswer')}

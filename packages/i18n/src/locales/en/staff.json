@@ -5,6 +5,7 @@
     "claims": "Claims",
     "sheikhs": "Sheikhs",
     "flags": "Flags",
+    "reports": "Content",
     "audit": "Audit"
   },
   "claims": {
@@ -59,6 +60,29 @@
       "inappropriate": "Inappropriate",
       "closed_permanently": "Permanently closed",
       "other": "Other"
+    }
+  },
+  "reports": {
+    "empty": "No open reports.",
+    "by": "By",
+    "view": "View in feed",
+    "reviewerNotes": "Reviewer notes",
+    "remove": "Remove",
+    "dismiss": "Dismiss",
+    "removed": "Content removed",
+    "dismissed": "Report dismissed",
+    "error": "Could not moderate content",
+    "types": {
+      "post": "Question",
+      "answer": "Answer",
+      "comment": "Reply"
+    },
+    "reasons": {
+      "spam": "Spam or misleading",
+      "offensive": "Offensive or abusive",
+      "misinformation": "Incorrect information",
+      "off_topic": "Off-topic",
+      "other": "Something else"
     }
   },
   "audit": {

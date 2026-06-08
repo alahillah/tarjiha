@@ -19,9 +19,17 @@ import * as Haptics from 'expo-haptics';
 
 import { Button, Stack as VStack, Text } from '@tarjiha/ui';
 
+import { useAuth } from '@/hooks/use-auth';
 import { useAvailableSheikhs, useFeedCategories } from '@/hooks/use-feed';
 import { SheikhSelector } from '@/components/feed/SheikhSelector';
-import { createFeedPost, pickI18n, type AvailableSheikh, type AppLocale } from '@/lib/feed';
+import { MediaPickerRow } from '@/components/feed/MediaPickerRow';
+import {
+  createFeedPost,
+  pickI18n,
+  type AvailableSheikh,
+  type AppLocale,
+  type FeedAttachmentInput,
+} from '@/lib/feed';
 
 const LANG_LABELS: Record<string, string> = {
   en: 'English',
@@ -38,17 +46,27 @@ export default function AskScreen() {
 
   const { sheikhs } = useAvailableSheikhs();
   const { categories } = useFeedCategories();
+  const { user } = useAuth();
 
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
   const [categoryId, setCategoryId] = useState<string | null>(null);
-  const [selectedSheikh, setSelectedSheikh] = useState<AvailableSheikh | null | undefined>(undefined);
+  const [selectedSheikh, setSelectedSheikh] = useState<AvailableSheikh | null | undefined>(
+    undefined,
+  );
   const [isPublic, setIsPublic] = useState(true);
   const [language, setLanguage] = useState<AppLocale>(
     (i18n.language?.slice(0, 2) as AppLocale) || 'en',
   );
   const [showSheikhPicker, setShowSheikhPicker] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [attachments, setAttachments] = useState<FeedAttachmentInput[]>([]);
+  const [mediaUploading, setMediaUploading] = useState(false);
+
+  const handleMedia = useCallback((atts: FeedAttachmentInput[], up: boolean) => {
+    setAttachments(atts);
+    setMediaUploading(up);
+  }, []);
 
   const inputStyle = {
     backgroundColor: theme.colors.surface,
@@ -74,6 +92,7 @@ export default function AskScreen() {
         assignedSheikhId: selectedSheikh?.user_id ?? null,
         isPublic,
         language,
+        attachments,
       });
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
       Alert.alert(t('post.success'));
@@ -83,7 +102,7 @@ export default function AskScreen() {
     } finally {
       setSubmitting(false);
     }
-  }, [title, body, categoryId, selectedSheikh, isPublic, language, t, router]);
+  }, [title, body, categoryId, selectedSheikh, isPublic, language, attachments, t, router]);
 
   return (
     <KeyboardAvoidingView
@@ -123,6 +142,13 @@ export default function AskScreen() {
             maxLength={2000}
           />
         </Field>
+
+        {/* Media (optional) */}
+        {user ? (
+          <Field label={t('post.media')}>
+            <MediaPickerRow userId={user.id} onChange={handleMedia} />
+          </Field>
+        ) : null}
 
         {/* Category */}
         <Field label={t('post.category')}>
@@ -236,7 +262,7 @@ export default function AskScreen() {
         <Button
           label={submitting ? t('post.submitting') : t('post.submit')}
           onPress={submit}
-          disabled={submitting || !title.trim()}
+          disabled={submitting || !title.trim() || mediaUploading}
           loading={submitting}
           fullWidth
         />
@@ -261,15 +287,7 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
   );
 }
 
-function Chip({
-  label,
-  active,
-  onPress,
-}: {
-  label: string;
-  active: boolean;
-  onPress: () => void;
-}) {
+function Chip({ label, active, onPress }: { label: string; active: boolean; onPress: () => void }) {
   const { theme } = useUnistyles();
   return (
     <Pressable
@@ -289,9 +307,7 @@ function Chip({
         opacity: pressed ? 0.85 : 1,
       })}
     >
-      {active ? (
-        <MaterialIcons name="check" size={15} color={theme.colors.textOnBrand} />
-      ) : null}
+      {active ? <MaterialIcons name="check" size={15} color={theme.colors.textOnBrand} /> : null}
       <Text
         variant="caption"
         style={{

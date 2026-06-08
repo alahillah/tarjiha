@@ -45,7 +45,8 @@
     "submitting": "Submitting…",
     "success": "Question submitted!",
     "error": "Could not submit question",
-    "language": "Question language"
+    "language": "Question language",
+    "media": "Photos & videos"
   },
   "status": {
     "pending_sheikh": "Awaiting answer",
@@ -70,7 +71,50 @@
     "verifiedScholar": "Verified scholar",
     "transcript": "Transcript",
     "deleteComment": "Delete comment",
-    "deleteCommentConfirm": "Delete this comment?"
+    "deleteCommentConfirm": "Delete this comment?",
+    "reply": "Reply",
+    "replyTo": "Reply to {{name}}…",
+    "viewReplies": "View {{count}} replies",
+    "hideReplies": "Hide replies",
+    "scholarAnswer": "Scholar's answer",
+    "scholarChip": "Scholar",
+    "removedByModerator": "[Removed by a moderator]",
+    "deletedByAuthor": "[Deleted]"
+  },
+  "media": {
+    "add": "Add media",
+    "remove": "Remove",
+    "permissionTitle": "Permission needed",
+    "permissionBody": "Allow photo library access to attach images or videos.",
+    "tooLargeTitle": "File too large",
+    "imageTooLarge": "Images must be under 10 MB.",
+    "videoTooLong": "Videos must be 60 seconds or shorter.",
+    "videoTooLarge": "Videos must be under 50 MB."
+  },
+  "report": {
+    "action": "Report",
+    "title": "Report content",
+    "subtitle": "Why are you reporting this?",
+    "sentTitle": "Reported",
+    "sent": "Thank you — our team will review this.",
+    "reasons": {
+      "spam": "Spam or misleading",
+      "offensive": "Offensive or abusive",
+      "misinformation": "Incorrect information",
+      "off_topic": "Off-topic",
+      "other": "Something else"
+    }
+  },
+  "search": {
+    "title": "Search",
+    "placeholder": "Search questions, answers, replies…",
+    "hint": "Find any question, scholar answer, or reply — even deep in a thread.",
+    "noResults": "No matches found.",
+    "surfaces": {
+      "question": "Question",
+      "answer": "Scholar answer",
+      "reply": "Reply"
+    }
   },
   "sheikh": {
     "apply": "Apply to be a Sheikh",

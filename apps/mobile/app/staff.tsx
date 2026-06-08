@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, ScrollView, TextInput, View } from 'react-native';
-import { Stack as NavStack } from 'expo-router';
+import { Stack as NavStack, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useUnistyles } from 'react-native-unistyles';
 
@@ -8,7 +8,12 @@ import { Button, Card, Stack, Text } from '@tarjiha/ui';
 
 import { supabase } from '@/lib/supabase';
 import { pickLocalizedName } from '@/lib/mosques';
-import { pickI18n } from '@/lib/feed';
+import {
+  pickI18n,
+  staffListFeedReports,
+  staffModerateFeedContent,
+  type StaffFeedReport,
+} from '@/lib/feed';
 import { EvidenceList } from '@/components/EvidenceList';
 import {
   decideClaim,
@@ -27,11 +32,12 @@ import {
   type PendingSheikh,
 } from '@/lib/staff';
 
-type Tab = 'claims' | 'sheikhs' | 'flags' | 'audit';
+type Tab = 'claims' | 'sheikhs' | 'flags' | 'reports' | 'audit';
 
 export default function StaffScreen() {
   const { i18n, t } = useTranslation('staff');
   const { theme } = useUnistyles();
+  const router = useRouter();
 
   const [loading, setLoading] = useState(true);
   const [allowed, setAllowed] = useState(false);
@@ -39,20 +45,23 @@ export default function StaffScreen() {
   const [claims, setClaims] = useState<PendingClaim[]>([]);
   const [sheikhs, setSheikhs] = useState<PendingSheikh[]>([]);
   const [flags, setFlags] = useState<OpenFlag[]>([]);
+  const [reports, setReports] = useState<StaffFeedReport[]>([]);
   const [audit, setAudit] = useState<AuditEntry[]>([]);
   const [notesById, setNotesById] = useState<Record<string, string>>({});
   const [busyId, setBusyId] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
-    const [c, s, f, a] = await Promise.all([
+    const [c, s, f, r, a] = await Promise.all([
       listPendingClaims(),
       listPendingSheikhs(),
       listOpenFlags(),
+      staffListFeedReports(),
       listAuditEntries(),
     ]);
     setClaims(c);
     setSheikhs(s);
     setFlags(f);
+    setReports(r);
     setAudit(a);
   }, []);
 
@@ -117,6 +126,24 @@ export default function StaffScreen() {
     }
   };
 
+  const onModerate = async (report: StaffFeedReport, action: 'remove' | 'dismiss') => {
+    setBusyId(report.id);
+    try {
+      await staffModerateFeedContent(
+        report.content_type,
+        report.content_id,
+        action,
+        notesById[report.id],
+      );
+      Alert.alert(action === 'remove' ? t('reports.removed') : t('reports.dismissed'));
+      await refresh();
+    } catch (e) {
+      Alert.alert(t('reports.error'), String((e as Error)?.message ?? e));
+    } finally {
+      setBusyId(null);
+    }
+  };
+
   return (
     <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
       <NavStack.Screen options={{ title: t('title'), headerShown: true }} />
@@ -128,7 +155,7 @@ export default function StaffScreen() {
         ) : (
           <Stack gap="md">
             <View style={{ flexDirection: 'row', gap: theme.spacing.sm }}>
-              {(['claims', 'sheikhs', 'flags', 'audit'] as Tab[]).map((k) => {
+              {(['claims', 'sheikhs', 'flags', 'reports', 'audit'] as Tab[]).map((k) => {
                 const active = tab === k;
                 return (
                   <Pressable
@@ -318,6 +345,64 @@ export default function StaffScreen() {
                         onPress={() => onResolve(f, true)}
                         disabled={busyId === f.id}
                       />
+                    </Stack>
+                  </Card>
+                ))
+              )
+            ) : tab === 'reports' ? (
+              reports.length === 0 ? (
+                <Text variant="bodyMuted">{t('reports.empty')}</Text>
+              ) : (
+                reports.map((r) => (
+                  <Card key={r.id}>
+                    <Stack gap="sm">
+                      <Text variant="caption" color="textMuted">
+                        {t(`reports.types.${r.content_type}`)} ·{' '}
+                        {t(`reports.reasons.${r.reason}`, { defaultValue: r.reason })}
+                      </Text>
+                      {r.content_excerpt ? <Text variant="body">“{r.content_excerpt}”</Text> : null}
+                      {r.content_author_name ? (
+                        <Text variant="bodyMuted">
+                          {t('reports.by')}: {r.content_author_name}
+                        </Text>
+                      ) : null}
+                      {r.details ? <Text variant="caption">{r.details}</Text> : null}
+                      {r.post_id ? (
+                        <Button
+                          label={t('reports.view')}
+                          variant="secondary"
+                          onPress={() =>
+                            router.push({
+                              pathname: '/feed/[postId]',
+                              params: { postId: r.post_id as string, anchor: r.content_id },
+                            })
+                          }
+                        />
+                      ) : null}
+                      <TextInput
+                        value={notesById[r.id] ?? ''}
+                        onChangeText={(v) => setNotesById((m) => ({ ...m, [r.id]: v }))}
+                        placeholder={t('reports.reviewerNotes')}
+                        placeholderTextColor={theme.colors.textMuted}
+                        style={inputStyle(theme)}
+                      />
+                      <View style={{ flexDirection: 'row', gap: theme.spacing.sm }}>
+                        <View style={{ flex: 1 }}>
+                          <Button
+                            label={t('reports.remove')}
+                            onPress={() => onModerate(r, 'remove')}
+                            disabled={busyId === r.id}
+                          />
+                        </View>
+                        <View style={{ flex: 1 }}>
+                          <Button
+                            label={t('reports.dismiss')}
+                            variant="secondary"
+                            onPress={() => onModerate(r, 'dismiss')}
+                            disabled={busyId === r.id}
+                          />
+                        </View>
+                      </View>
                     </Stack>
                   </Card>
                 ))

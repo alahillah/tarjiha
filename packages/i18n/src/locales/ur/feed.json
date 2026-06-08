@@ -45,7 +45,8 @@
     "submitting": "بھیجا جا رہا ہے…",
     "success": "سوال بھیج دیا گیا!",
     "error": "سوال نہیں بھیجا جا سکا",
-    "language": "سوال کی زبان"
+    "language": "سوال کی زبان",
+    "media": "تصاویر اور ویڈیوز"
   },
   "status": {
     "pending_sheikh": "جواب کا انتظار",
@@ -70,7 +71,50 @@
     "verifiedScholar": "تصدیق شدہ عالم",
     "transcript": "نقل",
     "deleteComment": "تبصرہ حذف کریں",
-    "deleteCommentConfirm": "کیا آپ یہ تبصرہ حذف کرنا چاہتے ہیں؟"
+    "deleteCommentConfirm": "کیا آپ یہ تبصرہ حذف کرنا چاہتے ہیں؟",
+    "reply": "جواب دیں",
+    "replyTo": "{{name}} کو جواب دیں…",
+    "viewReplies": "{{count}} جوابات دیکھیں",
+    "hideReplies": "جوابات چھپائیں",
+    "scholarAnswer": "عالم کا جواب",
+    "scholarChip": "عالم",
+    "removedByModerator": "[منتظم کی جانب سے ہٹا دیا گیا]",
+    "deletedByAuthor": "[حذف شدہ]"
+  },
+  "media": {
+    "add": "میڈیا شامل کریں",
+    "remove": "ہٹا دیں",
+    "permissionTitle": "اجازت درکار ہے",
+    "permissionBody": "تصاویر یا ویڈیوز منسلک کرنے کے لیے فوٹو لائبریری تک رسائی کی اجازت دیں۔",
+    "tooLargeTitle": "فائل بہت بڑی ہے",
+    "imageTooLarge": "تصاویر 10 MB سے کم ہونی چاہئیں۔",
+    "videoTooLong": "ویڈیوز 60 سیکنڈ یا اس سے کم ہونی چاہئیں۔",
+    "videoTooLarge": "ویڈیوز 50 MB سے کم ہونی چاہئیں۔"
+  },
+  "report": {
+    "action": "رپورٹ کریں",
+    "title": "مواد کی رپورٹ کریں",
+    "subtitle": "آپ اس کی رپورٹ کیوں کر رہے ہیں؟",
+    "sentTitle": "رپورٹ ہو گئی",
+    "sent": "شکریہ — ہماری ٹیم اس کا جائزہ لے گی۔",
+    "reasons": {
+      "spam": "اسپام یا گمراہ کن",
+      "offensive": "توہین آمیز یا بدسلوکی",
+      "misinformation": "غلط معلومات",
+      "off_topic": "موضوع سے ہٹ کر",
+      "other": "کچھ اور"
+    }
+  },
+  "search": {
+    "title": "تلاش",
+    "placeholder": "سوالات، جوابات، تبصرے تلاش کریں…",
+    "hint": "کوئی بھی سوال، عالم کا جواب، یا تبصرہ تلاش کریں — چاہے وہ تھریڈ میں گہرائی میں ہو۔",
+    "noResults": "کوئی نتیجہ نہیں ملا۔",
+    "surfaces": {
+      "question": "سوال",
+      "answer": "عالم کا جواب",
+      "reply": "تبصرہ"
+    }
   },
   "sheikh": {
     "apply": "شیخ بننے کے لیے درخواست دیں",

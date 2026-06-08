@@ -19,10 +19,17 @@ export function SheikhSelector({ visible, sheikhs, onSelect, onClose }: Props) {
   const { theme } = useUnistyles();
 
   return (
-    <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
+    <Modal
+      visible={visible}
+      animationType="slide"
+      presentationStyle="pageSheet"
+      onRequestClose={onClose}
+    >
       <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
         <Box paddingX="xl" paddingY="lg" gap="md">
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+          <View
+            style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}
+          >
             <Text variant="headingMd">{t('post.selectSheikh')}</Text>
             <Pressable onPress={onClose} accessibilityRole="button" hitSlop={12}>
               <MaterialIcons name="close" size={24} color={theme.colors.text} />
@@ -38,7 +45,10 @@ export function SheikhSelector({ visible, sheikhs, onSelect, onClose }: Props) {
             if (item === null) {
               return (
                 <Pressable
-                  onPress={() => { onSelect(null); onClose(); }}
+                  onPress={() => {
+                    onSelect(null);
+                    onClose();
+                  }}
                   accessibilityRole="button"
                   style={({ pressed }) => ({
                     padding: 16,
@@ -63,7 +73,10 @@ export function SheikhSelector({ visible, sheikhs, onSelect, onClose }: Props) {
             const spec = pickI18n(item.specialization, i18n.language);
             return (
               <Pressable
-                onPress={() => { onSelect(item); onClose(); }}
+                onPress={() => {
+                  onSelect(item);
+                  onClose();
+                }}
                 accessibilityRole="button"
                 style={({ pressed }) => ({
                   padding: 16,
@@ -78,7 +91,9 @@ export function SheikhSelector({ visible, sheikhs, onSelect, onClose }: Props) {
                     {item.display_name}
                   </Text>
                   {spec ? (
-                    <Text variant="caption" color="textMuted">{spec}</Text>
+                    <Text variant="caption" color="textMuted">
+                      {spec}
+                    </Text>
                   ) : null}
                   <Text variant="caption" color="brand">
                     {t('post.pendingCount', { count: item.pending_questions_count })}
