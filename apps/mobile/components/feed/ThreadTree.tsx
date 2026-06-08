@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { Alert, Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useUnistyles } from 'react-native-unistyles';
@@ -26,6 +26,12 @@ interface Props {
   onChanged: () => void;
   onReport: (node: TNode) => void;
   onOpenMedia?: (attachment: FeedAttachment) => void;
+  /** Comment id to deep-link to — its row reports its offset via onAnchorLayout. */
+  anchorId?: string | null;
+  /** Comment id to flash-highlight (search result / notification target). */
+  highlightId?: string | null;
+  /** Reports the anchored row's Y offset (within this tree) for scroll-to. */
+  onAnchorLayout?: (y: number) => void;
 }
 
 /**
@@ -69,11 +75,18 @@ export function ThreadTree({
   onChanged,
   onReport,
   onOpenMedia,
+  anchorId,
+  highlightId,
+  onAnchorLayout,
 }: Props) {
   const { t } = useTranslation('feed');
   const { theme } = useUnistyles();
 
   const { rows, communityCount } = useMemo(() => buildRows(thread, expanded), [thread, expanded]);
+
+  // The single top-level composer. Opens on tap (like the inline reply box) so
+  // only one input is ever visible — no always-on sticky footer field.
+  const [composingTop, setComposingTop] = useState(false);
 
   const handleDelete = useCallback(
     (node: TNode) => {
@@ -107,14 +120,61 @@ export function ThreadTree({
         ) : null}
       </View>
 
+      {composingTop ? (
+        <View style={{ marginVertical: 6 }}>
+          <CommentComposer
+            postId={postId}
+            autoFocus
+            onSent={() => {
+              setComposingTop(false);
+              onExpandedChange(true);
+              onChanged();
+            }}
+            onCancel={() => setComposingTop(false)}
+          />
+        </View>
+      ) : (
+        <Pressable
+          onPress={() => setComposingTop(true)}
+          accessibilityRole="button"
+          accessibilityLabel={t('detail.addComment')}
+          style={({ pressed }) => ({
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 8,
+            backgroundColor: theme.colors.surface,
+            borderRadius: theme.radii.lg,
+            borderWidth: 1,
+            borderColor: theme.colors.border,
+            paddingHorizontal: 16,
+            paddingVertical: 12,
+            marginVertical: 6,
+            opacity: pressed ? 0.7 : 1,
+          })}
+        >
+          <MaterialIcons name="add-comment" size={18} color={theme.colors.textMuted} />
+          <Text variant="bodyMuted" style={{ flex: 1 }}>
+            {t('detail.addComment')}
+          </Text>
+        </Pressable>
+      )}
+
       {thread.length === 0 ? <Text variant="bodyMuted">{t('detail.noComments')}</Text> : null}
 
       {rows.map((node) => (
-        <View key={node.id}>
+        <View
+          key={node.id}
+          onLayout={
+            anchorId === node.id && onAnchorLayout
+              ? (e) => onAnchorLayout(e.nativeEvent.layout.y)
+              : undefined
+          }
+        >
           <ThreadNode
             node={node}
             indent={Math.min(node.depth, INDENT_CAP) * INDENT_STEP}
             isOwn={!!currentUserId && node.user_id === currentUserId}
+            isHighlighted={node.id === highlightId}
             onReply={(n) => onReplyingToChange(n.id)}
             onDelete={handleDelete}
             onReport={onReport}

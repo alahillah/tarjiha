@@ -110,6 +110,14 @@ function AuthGate({ children }: { children: React.ReactNode }) {
       const kind = data?.kind as string | undefined;
       const mosqueId = data?.mosqueId as string | undefined;
       const postId = data?.postId as string | undefined;
+      const anchor = data?.anchor as string | undefined;
+      if ((kind === 'feed_comment' || kind === 'feed_reply') && postId) {
+        router.push({
+          pathname: '/feed/[postId]',
+          params: anchor ? { postId, anchor } : { postId },
+        });
+        return;
+      }
       if (kind === 'feed_answer' && postId) {
         router.push(`/feed/${postId}`);
         return;

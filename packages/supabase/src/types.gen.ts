@@ -2322,6 +2322,8 @@ export type Database = {
         | "system"
         | "feed_answer"
         | "feed_question"
+        | "feed_comment"
+        | "feed_reply"
       notif_status: "pending" | "sent" | "partial" | "failed" | "skipped"
       plan_tier: "free" | "pro" | "custom"
       prayer_name: "fajr" | "dhuhr" | "asr" | "maghrib" | "isha" | "jumuah"
@@ -2520,6 +2522,8 @@ export const Constants = {
         "system",
         "feed_answer",
         "feed_question",
+        "feed_comment",
+        "feed_reply",
       ],
       notif_status: ["pending", "sent", "partial", "failed", "skipped"],
       plan_tier: ["free", "pro", "custom"],

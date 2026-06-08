@@ -1,4 +1,20 @@
+import { Platform } from 'react-native';
+import { File } from 'expo-file-system';
+
 import { supabase } from './supabase';
+
+/**
+ * Read a local file URI into an upload-ready body. On native, React Native's
+ * `fetch(uri).blob()` returns a 0-byte body for `file://` URIs (the blob body
+ * never makes it into the storage upload), so we read the bytes into an
+ * ArrayBuffer via expo-file-system. Web keeps the blob path. Mirrors the
+ * evidence upload in app/sheikh/apply.tsx.
+ */
+async function readUploadBody(uri: string): Promise<Blob | ArrayBuffer> {
+  return Platform.OS === 'web'
+    ? await (await fetch(uri)).blob()
+    : await new File(uri).arrayBuffer();
+}
 
 export type I18nText = { en?: string; ar?: string; ur?: string };
 
@@ -506,12 +522,11 @@ export async function uploadFeedAudio(
   const ext = mime.includes('m4a') ? 'm4a' : mime.includes('mp3') ? 'mp3' : 'webm';
   const path = `${userId}/${postId}/answer.${ext}`;
 
-  const response = await fetch(uri);
-  const blob = await response.blob();
+  const body = await readUploadBody(uri);
 
   const { error } = await supabase.storage
     .from('feed-audio')
-    .upload(path, blob, { contentType: mime, upsert: true });
+    .upload(path, body, { contentType: mime, upsert: true });
   if (error) throw error;
   return path;
 }
@@ -547,12 +562,11 @@ export async function uploadFeedMedia(
   const ext = mime.split('/')[1]?.split(';')[0] || (kind === 'video' ? 'mp4' : 'jpg');
   const path = `${userId}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
 
-  const response = await fetch(uri);
-  const blob = await response.blob();
+  const body = await readUploadBody(uri);
 
   const { error } = await supabase.storage
     .from('feed-media')
-    .upload(path, blob, { contentType: mime, upsert: false });
+    .upload(path, body, { contentType: mime, upsert: false });
   if (error) throw error;
   return { path, publicUrl: getPublicMediaUrl(path) };
 }

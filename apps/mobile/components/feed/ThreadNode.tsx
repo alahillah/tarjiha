@@ -14,6 +14,8 @@ interface Props {
   /** Left inset in px (already capped by the tree). */
   indent: number;
   isOwn: boolean;
+  /** Briefly tinted when reached via a search result / notification deep-link. */
+  isHighlighted?: boolean;
   onReply: (node: TNode) => void;
   onDelete: (node: TNode) => void;
   onReport: (node: TNode) => void;
@@ -30,6 +32,7 @@ export function ThreadNode({
   node,
   indent,
   isOwn,
+  isHighlighted,
   onReply,
   onDelete,
   onReport,
@@ -62,7 +65,13 @@ export function ThreadNode({
   const ago = timeAgo(node.created_at);
 
   return (
-    <View style={{ marginStart: indent }}>
+    <View
+      style={{
+        marginStart: indent,
+        borderRadius: isHighlighted ? theme.radii.md : undefined,
+        backgroundColor: isHighlighted ? theme.colors.brandSoft : undefined,
+      }}
+    >
       <View
         style={{
           flexDirection: 'row',

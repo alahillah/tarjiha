@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Alert,
   KeyboardAvoidingView,
+  type LayoutChangeEvent,
   Platform,
   Pressable,
   ScrollView,
@@ -26,7 +27,6 @@ import { ThreadTree } from '@/components/feed/ThreadTree';
 import { AttachmentGrid } from '@/components/feed/AttachmentGrid';
 import { MediaViewer } from '@/components/feed/MediaViewer';
 import { ReportSheet } from '@/components/feed/ReportSheet';
-import { CommentComposer } from '@/components/feed/CommentComposer';
 import { SheikhAnswerComposer } from '@/components/feed/SheikhAnswerComposer';
 import { PostStatusBadge } from '@/components/feed/PostStatusBadge';
 import {
@@ -56,8 +56,48 @@ export default function PostDetailScreen() {
     null,
   );
 
+  // Deep-link (search result / notification tap): scroll to the anchored comment
+  // and flash a highlight. We add the tree's offset within the scroll content to
+  // the anchored row's offset within the tree, then scroll once both are known.
+  const [highlightId, setHighlightId] = useState<string | null>(null);
+  const scrollRef = useRef<ScrollView>(null);
+  const treeOffsetRef = useRef(0);
+  const treeLaidOutRef = useRef(false);
+  const anchorRowYRef = useRef<number | null>(null);
+  const didScrollRef = useRef(false);
+
+  const tryScrollToAnchor = useCallback(() => {
+    if (didScrollRef.current || !treeLaidOutRef.current || anchorRowYRef.current == null) return;
+    didScrollRef.current = true;
+    const y = Math.max(0, treeOffsetRef.current + anchorRowYRef.current - 90);
+    requestAnimationFrame(() => scrollRef.current?.scrollTo({ y, animated: true }));
+  }, []);
+
+  const onTreeLayout = useCallback(
+    (e: LayoutChangeEvent) => {
+      treeOffsetRef.current = e.nativeEvent.layout.y;
+      treeLaidOutRef.current = true;
+      tryScrollToAnchor();
+    },
+    [tryScrollToAnchor],
+  );
+
+  const onAnchorRowLayout = useCallback(
+    (y: number) => {
+      anchorRowYRef.current = y;
+      tryScrollToAnchor();
+    },
+    [tryScrollToAnchor],
+  );
+
   useEffect(() => {
-    if (anchor) setDiscussionExpanded(true);
+    if (!anchor) return;
+    setDiscussionExpanded(true);
+    setHighlightId(anchor);
+    didScrollRef.current = false;
+    anchorRowYRef.current = null;
+    const handle = setTimeout(() => setHighlightId(null), 2800);
+    return () => clearTimeout(handle);
   }, [anchor]);
 
   const isAuthor = post?.user_id === user?.id;
@@ -128,11 +168,12 @@ export default function PostDetailScreen() {
       />
 
       <ScrollView
+        ref={scrollRef}
         style={{ flex: 1 }}
         contentContainerStyle={{
           padding: 20,
           gap: 20,
-          paddingBottom: showComments ? 24 : insets.bottom + 32,
+          paddingBottom: insets.bottom + 32,
         }}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
@@ -227,42 +268,25 @@ export default function PostDetailScreen() {
 
         {/* Discussion tree */}
         {showComments ? (
-          <ThreadTree
-            postId={post.id}
-            thread={thread}
-            currentUserId={user?.id}
-            expanded={discussionExpanded}
-            onExpandedChange={setDiscussionExpanded}
-            replyingTo={replyingTo}
-            onReplyingToChange={setReplyingTo}
-            onChanged={refresh}
-            onReport={(n) => setReportTarget({ type: 'comment', id: n.id })}
-            onOpenMedia={setViewerMedia}
-          />
+          <View onLayout={onTreeLayout}>
+            <ThreadTree
+              postId={post.id}
+              thread={thread}
+              currentUserId={user?.id}
+              expanded={discussionExpanded}
+              onExpandedChange={setDiscussionExpanded}
+              replyingTo={replyingTo}
+              onReplyingToChange={setReplyingTo}
+              onChanged={refresh}
+              onReport={(n) => setReportTarget({ type: 'comment', id: n.id })}
+              onOpenMedia={setViewerMedia}
+              anchorId={anchor ?? null}
+              highlightId={highlightId}
+              onAnchorLayout={onAnchorRowLayout}
+            />
+          </View>
         ) : null}
       </ScrollView>
-
-      {/* Sticky comment composer */}
-      {showComments ? (
-        <View
-          style={{
-            paddingHorizontal: 16,
-            paddingTop: 10,
-            paddingBottom: insets.bottom + 10,
-            borderTopWidth: 1,
-            borderTopColor: theme.colors.border,
-            backgroundColor: theme.colors.background,
-          }}
-        >
-          <CommentComposer
-            postId={post.id}
-            onSent={() => {
-              setDiscussionExpanded(true);
-              refresh();
-            }}
-          />
-        </View>
-      ) : null}
 
       <MediaViewer attachment={viewerMedia} onClose={() => setViewerMedia(null)} />
       <ReportSheet
