@@ -5,16 +5,18 @@ const groups = [
   {
     title: "Product",
     links: [
-      { href: "/#features", label: "Features" },
+      { href: "/features", label: "All features" },
       { href: "/pricing", label: "Pricing" },
-      { href: "/download", label: "Get the app" },
+      { href: "/download", label: "Download the app" },
       { href: "/portal", label: "Manage billing" },
     ],
   },
   {
-    title: "Company",
+    title: "Learn",
     links: [
-      { href: "/about", label: "About" },
+      { href: "/mosque-management-system", label: "Mosque management system guide" },
+      { href: "/#faq", label: "FAQ" },
+      { href: "/about", label: "About Tarjiha" },
       { href: "/contact", label: "Contact" },
     ],
   },
@@ -35,8 +37,12 @@ export function SiteFooter() {
         <div>
           <Logo />
           <p className="mt-4 max-w-xs text-sm text-neutral-600 dark:text-neutral-400">
-            One platform for masjids to share timings, run events and stay
-            connected with their community.
+            Tarjiha is the mosque management system and masjid app in one —
+            accurate prayer &amp; iqamah times, scholar-answered Q&amp;A, and
+            the tools committees use to run the mosque.
+          </p>
+          <p className="mt-4 text-xs text-neutral-500">
+            Available for iOS and Android.
           </p>
         </div>
         {groups.map((g) => (

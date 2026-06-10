@@ -2,12 +2,18 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { ArrowRightIcon, CheckIcon } from "@/components/icons";
 import { PLANS, type PlanTier } from "@/lib/plans";
+import { breadcrumbJsonLd, faqJsonLd, JsonLd } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "Pricing — Mosque Management System Plans",
   description:
-    "Simple, transparent pricing for masjids of every size. The Community mosque app is free forever; Masjid Pro adds events, announcements, team roles, insights and branding from $19/month.",
+    "Simple, transparent pricing for masjids of every size. The Community mosque app is free forever; Masjid Pro adds committee roles, events, announcements, insights and branding for $19/month or $190/year per mosque.",
   alternates: { canonical: "/pricing" },
+  openGraph: {
+    title: "Tarjiha Pricing — Free Community Plan & Masjid Pro",
+    description:
+      "Free forever for worshippers and mosques. Masjid Pro unlocks the full committee toolkit from $19/month.",
+  },
 };
 
 const marketing: Record<PlanTier, { displayName: string; period?: string; href: string }> = {
@@ -17,34 +23,50 @@ const marketing: Record<PlanTier, { displayName: string; period?: string; href: 
 };
 
 type CellValue = boolean | string;
+// Rows mirror the app: free tier features, then the six Pro gates from
+// apps/mobile/lib/entitlements.ts, then Enterprise service commitments.
 const compareRows: ReadonlyArray<readonly [string, CellValue, CellValue, CellValue]> = [
-  ["Prayer & iqamah timings", true, true, true],
-  ["Per-prayer adhan notifications", true, true, true],
+  ["Prayer & iqamah timetable (13 calculation methods)", true, true, true],
+  ["Location-aware adhan notifications", true, true, true],
   ["Qibla compass + Hijri calendar", true, true, true],
+  ["Adhkar library with audio & progress", true, true, true],
   ["Q&A with verified scholars", true, true, true],
-  ["Multilingual (EN · AR · UR, RTL)", true, true, true],
-  ["Team roles & invitations", "Owner only", true, true],
-  ["Special-day iqamah overrides", false, true, true],
-  ["Events with RSVPs & reminders", false, true, true],
-  ["Announcements + push", false, true, true],
-  ["Member insights & engagement", false, true, true],
+  ["English, Arabic & Urdu with full RTL", true, true, true],
+  ["Mosque claiming & verified badge", true, true, true],
+  ["Committee roles & invitations", "Owner only", true, true],
+  ["Special-day adhan & iqamah overrides", false, true, true],
+  ["Events with RSVPs & capacity", false, true, true],
+  ["Multilingual announcements + push", false, true, true],
+  ["Member insights & push delivery stats", false, true, true],
   ["Custom branding (logo, banner, accent)", false, true, true],
-  ["Multi-mosque organisations", false, false, true],
-  ["Hifz / class management", false, false, true],
-  ["Custom forms (Nikah, Janazah, donations)", false, false, true],
-  ["API & webhooks", false, false, true],
-  ["Priority support & SLA", false, false, true],
+  ["Volume pricing across multiple masjids", false, false, true],
+  ["Hands-on onboarding & timetable migration", false, false, true],
+  ["Custom invoicing & procurement", false, false, true],
+  ["Priority support with a named contact", false, false, true],
 ];
 
-function Cell({ v }: { v: CellValue }) {
-  if (v === true)
-    return <CheckIcon className="mx-auto h-4 w-4 text-emerald-600" />;
-  if (v === false)
-    return <span className="text-neutral-300 dark:text-neutral-700">—</span>;
-  return (
-    <span className="text-sm text-neutral-700 dark:text-neutral-300">{v}</span>
-  );
-}
+const billingFaqs = [
+  {
+    q: "How is Masjid Pro billed?",
+    a: "Per mosque, not per member: $19/month or $190/year (about two months free). Every worshipper in your community uses the app free regardless of your plan.",
+  },
+  {
+    q: "Can we cancel anytime?",
+    a: "Yes. Manage or cancel your subscription any time from the billing portal. Your mosque keeps Pro features until the end of the paid period, then moves to the free Community plan.",
+  },
+  {
+    q: "What happens to our data if we downgrade?",
+    a: "Nothing is deleted. Your timetable, members and published content stay; the Pro management tools (team roles, overrides, events, announcements, insights, branding) are simply locked until you re-subscribe.",
+  },
+  {
+    q: "How are payments processed?",
+    a: "Through our PCI-compliant payment partner. Card numbers never touch Tarjiha's servers, and you can update payment details from the billing portal.",
+  },
+  {
+    q: "Do you offer refunds?",
+    a: "See our refund policy for details — we keep it fair and simple, and you can always reach us at hello@tarjiha.com.",
+  },
+];
 
 function priceLabel(p: (typeof PLANS)[number]) {
   if (p.priceMonthly == null) return "Custom";
@@ -63,7 +85,9 @@ export default function PricingPage() {
           Simple pricing for every masjid.
         </h1>
         <p className="mx-auto mt-4 max-w-2xl text-neutral-600 dark:text-neutral-300">
-          Start free. Upgrade only when your community grows. Cancel anytime.
+          The app is free forever for every Muslim and every mosque. Upgrade
+          to Masjid Pro when your committee wants the full toolkit. Cancel
+          anytime.
         </p>
       </section>
 
@@ -85,9 +109,9 @@ export default function PricingPage() {
                     Most popular
                   </span>
                 )}
-                <h3 className={`text-base font-semibold ${plan.highlight ? "text-white" : ""}`}>
+                <h2 className={`text-base font-semibold ${plan.highlight ? "text-white" : ""}`}>
                   {m.displayName}
-                </h3>
+                </h2>
                 <p className={`mt-1 text-sm ${plan.highlight ? "text-neutral-400" : "text-neutral-600 dark:text-neutral-400"}`}>
                   {plan.tagline}
                 </p>
@@ -103,7 +127,7 @@ export default function PricingPage() {
                 </div>
                 {plan.priceYearly && plan.priceYearly > 0 ? (
                   <p className={`mt-1 text-xs ${plan.highlight ? "text-neutral-400" : "text-neutral-500"}`}>
-                    or ${plan.priceYearly}/year
+                    or ${plan.priceYearly}/year — two months free
                   </p>
                 ) : null}
                 <Link
@@ -120,7 +144,7 @@ export default function PricingPage() {
                 <ul className="mt-8 flex-1 space-y-3 text-sm">
                   {plan.features.map((f) => (
                     <li key={f} className="flex items-start gap-2">
-                      <CheckIcon className={`mt-0.5 h-4 w-4 ${plan.highlight ? "text-emerald-400" : "text-emerald-600"}`} />
+                      <CheckIcon className={`mt-0.5 h-4 w-4 shrink-0 ${plan.highlight ? "text-emerald-400" : "text-emerald-600"}`} />
                       <span className={plan.highlight ? "text-neutral-200" : "text-neutral-700 dark:text-neutral-300"}>
                         {f}
                       </span>
@@ -133,18 +157,29 @@ export default function PricingPage() {
         </div>
 
         <p className="mt-10 text-center text-sm text-neutral-500">
-          Annual billing saves ~17%. Prices in USD. Subject to local taxes.
+          Billed per mosque, in USD. Subject to local taxes. Manage anytime in
+          the{" "}
+          <Link
+            href="/portal"
+            className="font-medium text-emerald-700 underline-offset-2 hover:underline dark:text-emerald-400"
+          >
+            billing portal
+          </Link>
+          .
         </p>
       </section>
 
-      <section className="mx-auto max-w-6xl px-6 pb-24">
-        <div className="overflow-hidden rounded-2xl border border-neutral-200/70 dark:border-white/10">
-          <table className="w-full text-sm">
+      <section className="mx-auto max-w-6xl px-6 pb-20">
+        <h2 className="text-center text-2xl font-semibold tracking-tight text-neutral-950 dark:text-white">
+          Compare plans in detail
+        </h2>
+        <div className="mt-8 overflow-x-auto rounded-2xl border border-neutral-200/70 dark:border-white/10">
+          <table className="w-full min-w-[640px] text-sm">
             <thead className="bg-neutral-50 text-left dark:bg-neutral-950/40">
               <tr>
-                <th className="px-6 py-4 font-semibold">Compare plans</th>
+                <th className="px-6 py-4 font-semibold">Feature</th>
                 <th className="px-6 py-4 text-center font-semibold">Community</th>
-                <th className="px-6 py-4 text-center font-semibold">Pro</th>
+                <th className="px-6 py-4 text-center font-semibold">Masjid Pro</th>
                 <th className="px-6 py-4 text-center font-semibold">Enterprise</th>
               </tr>
             </thead>
@@ -157,15 +192,51 @@ export default function PricingPage() {
                   <td className="px-6 py-3 text-neutral-700 dark:text-neutral-300">
                     {label}
                   </td>
-                  <td className="px-6 py-3 text-center"><Cell v={a} /></td>
-                  <td className="px-6 py-3 text-center"><Cell v={b} /></td>
-                  <td className="px-6 py-3 text-center"><Cell v={c} /></td>
+                  {[a, b, c].map((v, j) => (
+                    <td key={j} className="px-6 py-3 text-center">
+                      {v === true ? (
+                        <CheckIcon className="mx-auto h-4 w-4 text-emerald-600" />
+                      ) : v === false ? (
+                        <span className="text-neutral-300 dark:text-neutral-700">—</span>
+                      ) : (
+                        <span className="text-sm text-neutral-700 dark:text-neutral-300">{v}</span>
+                      )}
+                    </td>
+                  ))}
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
       </section>
+
+      <section className="mx-auto max-w-3xl px-6 pb-24">
+        <h2 className="text-center text-2xl font-semibold tracking-tight text-neutral-950 dark:text-white">
+          Billing questions
+        </h2>
+        <div className="mt-8 divide-y divide-neutral-200/70 dark:divide-white/10">
+          {billingFaqs.map((f) => (
+            <details key={f.q} className="group py-5">
+              <summary className="flex cursor-pointer items-center justify-between text-base font-medium text-neutral-900 dark:text-neutral-50">
+                {f.q}
+                <span className="ml-4 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-neutral-200 text-neutral-500 transition-transform group-open:rotate-45 dark:border-white/10">
+                  +
+                </span>
+              </summary>
+              <p className="mt-3 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
+                {f.a}
+              </p>
+            </details>
+          ))}
+        </div>
+      </section>
+
+      <JsonLd
+        data={[
+          faqJsonLd(billingFaqs),
+          breadcrumbJsonLd([{ name: "Pricing", path: "/pricing" }]),
+        ]}
+      />
     </>
   );
 }

@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from 'next/font/google';
 import './globals.css';
 import { SiteHeader } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
+import { JsonLd, OG_IMAGE, SITE_URL } from '@/lib/seo';
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
@@ -14,8 +15,6 @@ const geistMono = Geist_Mono({
   subsets: ['latin'],
 });
 
-const SITE_URL = 'https://tarjiha.com';
-
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
@@ -24,33 +23,40 @@ export const metadata: Metadata = {
     template: '%s · Tarjiha',
   },
   description:
-    'Tarjiha is the mosque management system and masjid app in one: accurate prayer & iqamah times, adhan notifications, qibla compass, Q&A with verified scholars, plus events, announcements, team roles and insights for mosque committees.',
+    'Tarjiha is the mosque management system and masjid app in one: accurate prayer & iqamah times, location-aware adhan notifications, qibla compass, adhkar, Q&A with verified scholars — plus events, announcements, committee roles, insights and branding for the team that runs the mosque.',
+  applicationName: 'Tarjiha',
+  category: 'Mosque Management Software',
   keywords: [
     'mosque management system',
     'masjid management software',
+    'mosque management software',
     'mosque app',
     'masjid app',
     'prayer times app',
-    'iqamah times',
+    'iqamah times app',
     'adhan notifications',
-    'qibla compass',
-    'mosque events',
+    'salah times',
+    'namaz timings app',
+    'qibla compass app',
+    'mosque events software',
     'masjid announcements',
     'islamic community app',
     'mosque committee software',
+    'ask imam app',
+    'adhkar app',
   ],
   alternates: { canonical: '/' },
   openGraph: {
     title: 'Tarjiha — Mosque Management System & Masjid App',
     description:
-      'Accurate prayer & iqamah times, adhan notifications, qibla, scholar-answered Q&A — plus events, announcements, team roles and insights for the committee that runs the mosque.',
+      'Accurate prayer & iqamah times, location-aware adhan notifications, qibla, adhkar, scholar-answered Q&A — plus events, announcements, committee roles, insights and branding for the team that runs the mosque.',
     url: SITE_URL,
     siteName: 'Tarjiha',
     type: 'website',
     locale: 'en_US',
     images: [
       {
-        url: '/brand/tarjiha-lockup-2400.png',
+        url: OG_IMAGE,
         width: 2400,
         height: 1260,
         alt: 'Tarjiha — the mosque management system for the modern masjid',
@@ -61,8 +67,8 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Tarjiha — Mosque Management System & Masjid App',
     description:
-      'Prayer & iqamah times, adhan notifications, qibla, scholar Q&A, events, announcements and team management for masjids.',
-    images: ['/brand/tarjiha-lockup-2400.png'],
+      'Prayer & iqamah times, adhan notifications, qibla, scholar Q&A, events, announcements, insights and team management for masjids.',
+    images: [OG_IMAGE],
   },
   robots: {
     index: true,
@@ -83,6 +89,8 @@ export const metadata: Metadata = {
   },
 };
 
+// Site-wide entities. SoftwareApplication offers must stay in sync with
+// lib/plans.ts; FAQ/Breadcrumb markup lives on the individual pages.
 const structuredData = [
   {
     '@context': 'https://schema.org',
@@ -92,7 +100,7 @@ const structuredData = [
     url: SITE_URL,
     logo: `${SITE_URL}/brand/tarjiha-mark-512.png`,
     description:
-      'Tarjiha builds the mosque management system and masjid community app: prayer times, adhan notifications, events, announcements and committee tools.',
+      'Tarjiha builds the mosque management system and masjid community app: accurate prayer times, adhan notifications, scholar Q&A, events, announcements and committee tools.',
     email: 'hello@tarjiha.com',
   },
   {
@@ -101,28 +109,37 @@ const structuredData = [
     '@id': `${SITE_URL}/#website`,
     url: SITE_URL,
     name: 'Tarjiha',
+    description:
+      'Mosque management system and masjid app: prayer & iqamah times, notifications, Q&A, events, announcements and committee tools.',
     publisher: { '@id': `${SITE_URL}/#organization` },
   },
   {
     '@context': 'https://schema.org',
-    '@type': 'SoftwareApplication',
+    '@type': 'MobileApplication',
+    '@id': `${SITE_URL}/#app`,
     name: 'Tarjiha',
     applicationCategory: 'LifestyleApplication',
+    applicationSubCategory: 'Mosque Management System',
     operatingSystem: 'iOS, Android',
     description:
-      'Mosque management system and masjid app: accurate prayer & iqamah times, adhan notifications, qibla compass, Q&A answered by verified scholars, events with RSVPs, multilingual announcements, team roles and member insights.',
+      'Mosque management system and masjid app: accurate prayer & iqamah times with 13 calculation methods, location-aware adhan notifications, qibla compass, Hijri calendar, adhkar library, Q&A answered by verified scholars, events with RSVPs, multilingual announcements, committee roles, member insights and custom branding.',
+    inLanguage: ['en', 'ar', 'ur'],
     offers: [
       {
         '@type': 'Offer',
         name: 'Community',
         price: '0',
         priceCurrency: 'USD',
+        description:
+          'Free forever for worshippers and mosques: prayer & iqamah times, notifications, qibla, adhkar and scholar Q&A.',
       },
       {
         '@type': 'Offer',
         name: 'Masjid Pro',
         price: '19',
         priceCurrency: 'USD',
+        description:
+          'Per-mosque subscription: committee roles, special-day overrides, events with RSVPs, push announcements, member insights and custom branding.',
         priceSpecification: {
           '@type': 'UnitPriceSpecification',
           price: '19',
@@ -146,10 +163,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <SiteHeader />
         <main className="flex-1">{children}</main>
         <SiteFooter />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
-        />
+        <JsonLd data={structuredData} />
       </body>
     </html>
   );
