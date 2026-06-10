@@ -11,6 +11,32 @@ type Body = {
   email?: string;
 };
 
+const UUID_RE =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+// Confirms the mosque exists before we attach a paid subscription to it, so
+// typos can't produce orphaned payments. Fails open if Supabase env is absent
+// (UUID-format validation still applies).
+async function mosqueExists(mosqueId: string): Promise<boolean> {
+  const url = process.env.SUPABASE_URL;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !key) return true;
+  try {
+    const res = await fetch(
+      `${url}/rest/v1/mosques?id=eq.${mosqueId}&select=id&limit=1`,
+      {
+        headers: { apikey: key, authorization: `Bearer ${key}` },
+        cache: 'no-store',
+      },
+    );
+    if (!res.ok) return true;
+    const rows = (await res.json()) as unknown[];
+    return rows.length > 0;
+  } catch {
+    return true;
+  }
+}
+
 export async function POST(req: Request) {
   let body: Body;
   try {
@@ -19,7 +45,8 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'invalid_json' }, { status: 400 });
   }
 
-  const { tier, interval = 'monthly', mosqueId, email } = body;
+  const { tier, interval = 'monthly', email } = body;
+  const mosqueId = body.mosqueId?.trim();
 
   if (!tier || (tier !== 'pro' && tier !== 'custom' && tier !== 'free')) {
     return NextResponse.json({ error: 'invalid_tier' }, { status: 400 });
@@ -29,6 +56,27 @@ export async function POST(req: Request) {
   }
   if (tier === 'custom') {
     return NextResponse.json({ url: '/contact' }, { status: 200 });
+  }
+
+  // The mosque id links the payment to the entitlement; without a valid one
+  // the webhook can't unlock Pro and the customer pays for nothing.
+  if (!mosqueId) {
+    return NextResponse.json(
+      { error: 'mosque_id_required', message: 'Please enter your Mosque ID (find it in the app under Admin).' },
+      { status: 400 },
+    );
+  }
+  if (!UUID_RE.test(mosqueId)) {
+    return NextResponse.json(
+      { error: 'invalid_mosque_id', message: 'That Mosque ID does not look right. Copy it from the app under Admin.' },
+      { status: 400 },
+    );
+  }
+  if (!(await mosqueExists(mosqueId))) {
+    return NextResponse.json(
+      { error: 'mosque_not_found', message: 'No mosque found with that ID. Copy it from the app under Admin.' },
+      { status: 404 },
+    );
   }
 
   const priceId = getPriceId(tier, interval);
@@ -54,13 +102,13 @@ export async function POST(req: Request) {
       metadata: {
         tier,
         interval,
-        mosque_id: mosqueId ?? '',
+        mosque_id: mosqueId,
       },
       subscription_data: {
         metadata: {
           tier,
           interval,
-          mosque_id: mosqueId ?? '',
+          mosque_id: mosqueId,
         },
       },
       allow_promotion_codes: true,

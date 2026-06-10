@@ -395,6 +395,8 @@
     },
     "plan": "پلان",
     "manageBilling": "بلنگ منظم کریں",
+    "renewsOn": "{{date}} کو تجدید ہوگی",
+    "cancelsOn": "{{date}} کو پرو ختم ہوگا",
     "planLocked": "پرو"
   },
   "events": {

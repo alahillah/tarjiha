@@ -34,6 +34,13 @@ const supabase = createClient(SUPABASE_URL, SERVICE_ROLE, {
 
 type PlanTier = 'free' | 'pro' | 'custom';
 
+const UUID_RE =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+// Statuses a subscription can never leave. A terminal event for a subscription
+// that has already been replaced by a newer one must not overwrite the row.
+const TERMINAL_STATUSES = new Set(['canceled', 'incomplete_expired']);
+
 function mapTier(value: string | undefined | null): PlanTier {
   if (value === 'pro' || value === 'custom') return value;
   return 'free';
@@ -44,9 +51,14 @@ async function upsertFromSubscription(
   fallbackMosqueId?: string | null,
 ) {
   const mosqueId =
-    sub.metadata?.mosque_id ?? fallbackMosqueId ?? null;
+    sub.metadata?.mosque_id || fallbackMosqueId || null;
   if (!mosqueId) {
     console.warn('subscription has no mosque_id metadata', sub.id);
+    return;
+  }
+  if (!UUID_RE.test(mosqueId)) {
+    // Don't throw: a malformed id would make Stripe retry forever.
+    console.error('subscription has invalid mosque_id', sub.id, mosqueId);
     return;
   }
   const tier = mapTier(sub.metadata?.tier);
@@ -55,6 +67,28 @@ async function upsertFromSubscription(
   const periodEnd = item?.current_period_end
     ? new Date(item.current_period_end * 1000).toISOString()
     : null;
+
+  // One row per mosque. If the mosque already has a row for a *different*
+  // subscription (re-subscribe / plan replacement), a terminal event for the
+  // old subscription is stale — skip it; cleanup is handled by the id-scoped
+  // delete handler. Anything else replaces the row (newest subscription wins).
+  const { data: existing, error: readErr } = await supabase
+    .from('subscriptions')
+    .select('stripe_subscription_id')
+    .eq('mosque_id', mosqueId)
+    .maybeSingle();
+  if (readErr) {
+    console.error('existing-row lookup failed', sub.id, readErr.message);
+    throw readErr;
+  }
+  if (
+    existing &&
+    existing.stripe_subscription_id !== sub.id &&
+    TERMINAL_STATUSES.has(sub.status)
+  ) {
+    console.warn('ignoring stale terminal event for replaced sub', sub.id);
+    return;
+  }
 
   const row = {
     mosque_id: mosqueId,
@@ -70,7 +104,7 @@ async function upsertFromSubscription(
 
   const { error } = await supabase
     .from('subscriptions')
-    .upsert(row, { onConflict: 'stripe_subscription_id' });
+    .upsert(row, { onConflict: 'mosque_id' });
 
   if (error) {
     console.error('upsert failed', sub.id, error.message);

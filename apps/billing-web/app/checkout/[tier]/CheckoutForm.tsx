@@ -7,14 +7,16 @@ export function CheckoutForm({
   tier,
   priceMonthly,
   priceYearly,
+  defaultMosqueId = '',
 }: {
   tier: PlanTier;
   priceMonthly: number | null;
   priceYearly: number | null;
+  defaultMosqueId?: string;
 }) {
   const [interval, setInterval] = useState<BillingInterval>('monthly');
   const [email, setEmail] = useState('');
-  const [mosqueId, setMosqueId] = useState('');
+  const [mosqueId, setMosqueId] = useState(defaultMosqueId);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -30,7 +32,7 @@ export function CheckoutForm({
           tier,
           interval,
           email: email.trim() || undefined,
-          mosqueId: mosqueId.trim() || undefined,
+          mosqueId: mosqueId.trim(),
         }),
       });
       const data = (await res.json()) as { url?: string; error?: string; message?: string };
@@ -80,14 +82,19 @@ export function CheckoutForm({
       </fieldset>
 
       <label className="grid gap-1.5 text-sm">
-        <span className="font-medium">Mosque ID (optional)</span>
+        <span className="font-medium">Mosque ID</span>
         <input
           type="text"
+          required
           value={mosqueId}
           onChange={(e) => setMosqueId(e.target.value)}
-          placeholder="paste the mosque UUID from the app"
+          placeholder="paste the Mosque ID from the app"
           className="rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm shadow-sm outline-none ring-emerald-500/30 focus:border-emerald-500 focus:ring-2 dark:border-white/10 dark:bg-neutral-900"
         />
+        <span className="text-xs text-neutral-500">
+          Pro unlocks for this mosque. Find the ID in the Tarjiha app under
+          Admin → Upgrade, or it is pre-filled when you arrive from the app.
+        </span>
       </label>
 
       <label className="grid gap-1.5 text-sm">

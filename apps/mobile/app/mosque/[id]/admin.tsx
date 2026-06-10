@@ -83,6 +83,24 @@ export default function AdminDashboardScreen() {
                       defaultValue: entitlement?.tier ?? 'free',
                     })}
                   </Text>
+                  {isPro(entitlement) && entitlement?.currentPeriodEnd ? (
+                    <Text variant="bodyMuted">
+                      {t(
+                        entitlement.cancelAtPeriodEnd
+                          ? 'admin.cancelsOn'
+                          : 'admin.renewsOn',
+                        {
+                          date: new Date(
+                            entitlement.currentPeriodEnd,
+                          ).toLocaleDateString(undefined, {
+                            year: 'numeric',
+                            month: 'long',
+                            day: 'numeric',
+                          }),
+                        },
+                      )}
+                    </Text>
+                  ) : null}
                 </Stack>
                 {isPro(entitlement) ? (
                   can(perms, 'billing.manage') ? (

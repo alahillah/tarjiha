@@ -395,6 +395,8 @@
     },
     "plan": "الخطة",
     "manageBilling": "إدارة الفوترة",
+    "renewsOn": "يتجدد في {{date}}",
+    "cancelsOn": "ينتهي الاشتراك في {{date}}",
     "planLocked": "برو"
   },
   "events": {

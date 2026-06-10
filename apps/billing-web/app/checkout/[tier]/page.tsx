@@ -5,10 +5,13 @@ import { CheckoutForm } from './CheckoutForm';
 
 export default async function CheckoutPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ tier: string }>;
+  searchParams: Promise<{ mosque_id?: string }>;
 }) {
   const { tier } = await params;
+  const { mosque_id: mosqueId } = await searchParams;
   const plan = PLANS.find((p) => p.tier === (tier as PlanTier));
   if (!plan || plan.tier === 'free') notFound();
   if (plan.tier === 'custom') {
@@ -39,7 +42,12 @@ export default async function CheckoutPage({
         Subscribe your masjid to {plan.name}. You can cancel anytime from the
         customer portal.
       </p>
-      <CheckoutForm tier={plan.tier} priceMonthly={plan.priceMonthly} priceYearly={plan.priceYearly} />
+      <CheckoutForm
+        tier={plan.tier}
+        priceMonthly={plan.priceMonthly}
+        priceYearly={plan.priceYearly}
+        defaultMosqueId={mosqueId ?? ''}
+      />
     </section>
   );
 }

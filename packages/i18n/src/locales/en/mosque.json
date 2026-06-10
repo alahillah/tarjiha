@@ -395,6 +395,8 @@
     },
     "plan": "Plan",
     "manageBilling": "Manage billing",
+    "renewsOn": "Renews on {{date}}",
+    "cancelsOn": "Pro ends on {{date}}",
     "planLocked": "Pro"
   },
   "events": {
