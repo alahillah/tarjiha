@@ -1,8 +1,8 @@
 import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
-import { Stack, useRouter, useSegments } from 'expo-router';
+import { Stack, useRouter, useSegments, type Href } from 'expo-router';
 import { useFonts } from 'expo-font';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { AppState, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import * as Notifications from 'expo-notifications';
@@ -56,6 +56,26 @@ function routeRequiresNetwork(segments: string[]) {
     return tab === 'explore';
   }
   return NETWORK_REQUIRED_ROOTS.has(group);
+}
+
+/** Maps a push-notification payload to its in-app destination. */
+function notificationTarget(data: Record<string, unknown>): Href | null {
+  const kind = data?.kind as string | undefined;
+  const mosqueId = data?.mosqueId as string | undefined;
+  const postId = data?.postId as string | undefined;
+  const anchor = data?.anchor as string | undefined;
+  if ((kind === 'feed_comment' || kind === 'feed_reply' || kind === 'feed_answer') && postId) {
+    return {
+      pathname: '/feed/[postId]',
+      params: anchor ? { postId, anchor } : { postId },
+    };
+  }
+  if (kind === 'feed_question') return '/feed/sheikh-queue';
+  if (!mosqueId) return null;
+  if (kind === 'announcement') return `/mosque/${mosqueId}/announcements`;
+  if (kind === 'event') return `/mosque/${mosqueId}/events`;
+  if (kind === 'iqamah_change') return `/mosque/${mosqueId}`;
+  return null;
 }
 
 function AuthGate({ children }: { children: React.ReactNode }) {
@@ -114,40 +134,33 @@ function AuthGate({ children }: { children: React.ReactNode }) {
     return () => sub.remove();
   }, [session?.user?.id]);
 
-  // Navigate to the right screen when user taps a push notification
+  // Navigate when the user taps a push notification. useLastNotificationResponse
+  // covers warm taps AND cold starts (a plain response listener never fires when
+  // the tap launched a killed app, losing the deep link). Navigation waits until
+  // the auth/onboarding gate has settled so its redirects don't stomp the push;
+  // the handled-id ref keeps one response from routing twice.
+  const lastNotificationResponse = Notifications.useLastNotificationResponse();
+  const handledNotificationRef = useRef<string | null>(null);
   useEffect(() => {
-    const sub = Notifications.addNotificationResponseReceivedListener((response) => {
-      const data = response.notification.request.content.data as Record<string, unknown>;
-      const kind = data?.kind as string | undefined;
-      const mosqueId = data?.mosqueId as string | undefined;
-      const postId = data?.postId as string | undefined;
-      const anchor = data?.anchor as string | undefined;
-      if ((kind === 'feed_comment' || kind === 'feed_reply') && postId) {
-        router.push({
-          pathname: '/feed/[postId]',
-          params: anchor ? { postId, anchor } : { postId },
-        });
-        return;
-      }
-      if (kind === 'feed_answer' && postId) {
-        router.push(`/feed/${postId}`);
-        return;
-      }
-      if (kind === 'feed_question') {
-        router.push('/feed/sheikh-queue');
-        return;
-      }
-      if (!mosqueId) return;
-      if (kind === 'announcement') {
-        router.push(`/mosque/${mosqueId}/announcements`);
-      } else if (kind === 'event') {
-        router.push(`/mosque/${mosqueId}/events`);
-      } else if (kind === 'iqamah_change') {
-        router.push(`/mosque/${mosqueId}`);
-      }
-    });
-    return () => sub.remove();
-  }, [router]);
+    if (!lastNotificationResponse) return;
+    if (authLoading || !session || profileLoading || !profileHydrated) return;
+    if (!profile?.onboarded_at) return;
+    const id = lastNotificationResponse.notification.request.identifier;
+    if (handledNotificationRef.current === id) return;
+    handledNotificationRef.current = id;
+    const target = notificationTarget(
+      lastNotificationResponse.notification.request.content.data as Record<string, unknown>,
+    );
+    if (target) router.push(target);
+  }, [
+    lastNotificationResponse,
+    authLoading,
+    session,
+    profileLoading,
+    profileHydrated,
+    profile,
+    router,
+  ]);
 
   useEffect(() => {
     if (authLoading) return;

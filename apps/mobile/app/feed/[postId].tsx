@@ -107,7 +107,10 @@ export default function PostDetailScreen() {
   const canAnswer =
     post?.status === 'pending_sheikh' &&
     (isAssignedSheikh || (post.assigned_sheikh_id === null && isSheikh));
-  const hasAnswer = !!post?.answer_id;
+  // A moderation-removed answer reopens the question (status reverts to
+  // pending) — treat it as unanswered so the sheikh gets the composer back.
+  const hasAnswer =
+    !!post?.answer_id && !(post.answer_is_deleted && post.status === 'pending_sheikh');
   const showComments = post?.status === 'published' && post.is_public;
 
   const title = post ? pickI18n(post.title, i18n.language) : '';

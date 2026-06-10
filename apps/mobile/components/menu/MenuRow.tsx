@@ -11,6 +11,8 @@ export interface MenuRowProps {
   label: string;
   hint?: string;
   trailing?: string | null;
+  /** Interactive trailing control (e.g. a Switch) for rows that aren't links. */
+  accessory?: React.ReactNode;
   destructive?: boolean;
   onPress?: () => void;
   isFirst?: boolean;
@@ -22,6 +24,7 @@ export function MenuRow({
   label,
   hint,
   trailing,
+  accessory,
   destructive = false,
   onPress,
   isFirst = false,
@@ -77,6 +80,7 @@ export function MenuRow({
           {trailing}
         </Text>
       ) : null}
+      {accessory ?? null}
       {onPress && !destructive ? (
         <MaterialIcons name={I18nManager.isRTL ? 'chevron-left' : 'chevron-right'} size={20} color={theme.colors.textMuted} />
       ) : null}

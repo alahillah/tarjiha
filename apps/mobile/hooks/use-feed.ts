@@ -23,6 +23,7 @@ import {
   type ThreadNode,
   type SheikhProfile,
   type FeedPostStatus,
+  type FeedCursor,
 } from '@/lib/feed';
 
 const PAGE_SIZE = 20;
@@ -47,7 +48,7 @@ export function useFeedPosts(categoryId?: string | null) {
   const [hasMore, setHasMore] = useState(true);
 
   const postsRef = useRef<FeedPostListItem[]>([]);
-  const cursorRef = useRef<string | null>(null);
+  const cursorRef = useRef<FeedCursor | null>(null);
   const loadingMoreRef = useRef(false);
   const loadedCategoryRef = useRef<string | null | undefined>(undefined);
 
@@ -74,7 +75,8 @@ export function useFeedPosts(categoryId?: string | null) {
           applyPosts([...data, ...prev.filter((p) => !freshIds.has(p.id))]);
         } else {
           applyPosts(data);
-          cursorRef.current = data.length > 0 ? data[data.length - 1].created_at : null;
+          const last = data[data.length - 1];
+          cursorRef.current = last ? { ts: last.created_at, id: last.id } : null;
           setHasMore(data.length >= PAGE_SIZE);
         }
       } catch {
@@ -124,7 +126,8 @@ export function useFeedPosts(categoryId?: string | null) {
       const prev = postsRef.current;
       const seen = new Set(prev.map((p) => p.id));
       applyPosts([...prev, ...data.filter((p) => !seen.has(p.id))]);
-      cursorRef.current = data[data.length - 1].created_at;
+      const last = data[data.length - 1];
+      cursorRef.current = { ts: last.created_at, id: last.id };
       setHasMore(data.length >= PAGE_SIZE);
     } catch {
       /* network hiccup — scrolling again retries */

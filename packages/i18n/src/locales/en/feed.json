@@ -16,7 +16,9 @@
     "mine": "My questions"
   },
   "banner": {
-    "sheikhQueue": "{{count}} awaiting your answer"
+    "sheikhQueue": "{{count}} awaiting your answer",
+    "sheikhQueue_one": "1 question awaiting your answer",
+    "sheikhQueue_other": "{{count}} questions awaiting your answer"
   },
   "card": {
     "comment": "Comment",
@@ -84,7 +86,9 @@
     "commentFailed": "Could not send. Check your connection and try again.",
     "deleteFailed": "Could not delete. Try again.",
     "notFoundTitle": "Question unavailable",
-    "notFoundSubtitle": "It may have been removed or made private."
+    "notFoundSubtitle": "It may have been removed or made private.",
+    "viewReplies_one": "View 1 reply",
+    "viewReplies_other": "View {{count}} replies"
   },
   "media": {
     "add": "Add media",
@@ -160,12 +164,16 @@
     "pool": "Open",
     "queue": "Scholar queue",
     "queueEmpty": "You're all caught up",
-    "queueEmptyHint": "New questions assigned to you will appear here."
+    "queueEmptyHint": "New questions assigned to you will appear here.",
+    "availabilityHint": "When off, no new questions reach you",
+    "availabilityError": "Could not update availability. Try again."
   },
   "time": {
     "justNow": "just now",
     "minAgo": "{{m}}m ago",
     "hAgo": "{{h}}h ago",
-    "dAgo": "{{d}}d ago"
+    "dAgo": "{{d}}d ago",
+    "moAgo": "{{mo}}mo ago",
+    "yAgo": "{{y}}y ago"
   }
 }

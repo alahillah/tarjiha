@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Alert, ScrollView, View } from 'react-native';
+import { Alert, ScrollView, Switch, View } from 'react-native';
 import Constants from 'expo-constants';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -17,6 +17,7 @@ import { supabase } from '@/lib/supabase';
 import { isStaff } from '@/lib/staff';
 import { listMyTeamInvites } from '@/lib/permissions';
 import { useSheikhProfile } from '@/hooks/use-feed';
+import { updateSheikhAvailability } from '@/lib/feed';
 
 const LANG_LABELS: Record<string, string> = {
   en: 'English',
@@ -26,6 +27,7 @@ const LANG_LABELS: Record<string, string> = {
 
 export default function MoreScreen() {
   const { t, i18n } = useTranslation('more');
+  const { t: tFeed } = useTranslation('feed');
   const { theme } = useUnistyles();
   const insets = useSafeAreaInsets();
   const router = useRouter();
@@ -33,10 +35,30 @@ export default function MoreScreen() {
   const { profile } = useProfile();
   const { mosques } = useMyMosques();
   const { preference: themePref } = useThemePreference();
-  const { isSheikh } = useSheikhProfile();
+  const { isSheikh, profile: sheikhProfile, refresh: refreshSheikh } = useSheikhProfile();
 
   const [staff, setStaff] = useState(false);
   const [inviteCount, setInviteCount] = useState(0);
+
+  // Optimistic override while the availability RPC is in flight.
+  const [availabilityOverride, setAvailabilityOverride] = useState<boolean | null>(null);
+  const availableToAnswer =
+    availabilityOverride ?? sheikhProfile?.available_to_answer ?? true;
+
+  const toggleAvailability = useCallback(
+    async (next: boolean) => {
+      setAvailabilityOverride(next);
+      try {
+        await updateSheikhAvailability(next);
+        await refreshSheikh();
+      } catch {
+        Alert.alert(tFeed('sheikh.availabilityError'));
+      } finally {
+        setAvailabilityOverride(null);
+      }
+    },
+    [refreshSheikh, tFeed],
+  );
 
   useEffect(() => {
     if (!user) return;
@@ -152,11 +174,26 @@ export default function MoreScreen() {
             isFirst
           />
           {isSheikh ? (
-            <MenuRow
-              icon="inbox"
-              label={t('rows.sheikhQueue')}
-              onPress={() => router.push('/feed/sheikh-queue')}
-            />
+            <>
+              <MenuRow
+                icon="inbox"
+                label={t('rows.sheikhQueue')}
+                onPress={() => router.push('/feed/sheikh-queue')}
+              />
+              <MenuRow
+                icon="event-available"
+                label={tFeed('sheikh.availability')}
+                hint={tFeed('sheikh.availabilityHint')}
+                accessory={
+                  <Switch
+                    value={availableToAnswer}
+                    onValueChange={toggleAvailability}
+                    disabled={availabilityOverride !== null}
+                    trackColor={{ false: theme.colors.border, true: theme.colors.brand }}
+                  />
+                }
+              />
+            </>
           ) : (
             <MenuRow
               icon="school"

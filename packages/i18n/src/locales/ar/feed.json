@@ -16,7 +16,13 @@
     "mine": "أسئلتي"
   },
   "banner": {
-    "sheikhQueue": "{{count}} بانتظار إجابتك"
+    "sheikhQueue": "{{count}} بانتظار إجابتك",
+    "sheikhQueue_zero": "لا أسئلة بانتظار إجابتك",
+    "sheikhQueue_one": "سؤال واحد بانتظار إجابتك",
+    "sheikhQueue_two": "سؤالان بانتظار إجابتك",
+    "sheikhQueue_few": "{{count}} أسئلة بانتظار إجابتك",
+    "sheikhQueue_many": "{{count}} سؤالًا بانتظار إجابتك",
+    "sheikhQueue_other": "{{count}} سؤال بانتظار إجابتك"
   },
   "card": {
     "comment": "تعليق",
@@ -84,7 +90,13 @@
     "commentFailed": "تعذّر الإرسال. تحقق من اتصالك وحاول مرة أخرى.",
     "deleteFailed": "تعذّر الحذف. حاول مرة أخرى.",
     "notFoundTitle": "السؤال غير متاح",
-    "notFoundSubtitle": "ربما تمت إزالته أو أصبح خاصًا."
+    "notFoundSubtitle": "ربما تمت إزالته أو أصبح خاصًا.",
+    "viewReplies_zero": "عرض الردود",
+    "viewReplies_one": "عرض الرد",
+    "viewReplies_two": "عرض الردّين",
+    "viewReplies_few": "عرض {{count}} ردود",
+    "viewReplies_many": "عرض {{count}} ردًا",
+    "viewReplies_other": "عرض {{count}} رد"
   },
   "media": {
     "add": "إضافة وسائط",
@@ -160,12 +172,16 @@
     "pool": "متاح",
     "queue": "قائمة الأسئلة",
     "queueEmpty": "لقد أجبت على كل الأسئلة",
-    "queueEmptyHint": "ستظهر هنا الأسئلة الجديدة المسندة إليك."
+    "queueEmptyHint": "ستظهر هنا الأسئلة الجديدة المسندة إليك.",
+    "availabilityHint": "عند الإيقاف لن تصلك أسئلة جديدة",
+    "availabilityError": "تعذّر تحديث حالة التوفر. حاول مرة أخرى."
   },
   "time": {
     "justNow": "الآن",
     "minAgo": "منذ {{m}} دقيقة",
     "hAgo": "منذ {{h}} ساعة",
-    "dAgo": "منذ {{d}} يوم"
+    "dAgo": "منذ {{d}} يوم",
+    "moAgo": "منذ {{mo}} شهر",
+    "yAgo": "منذ {{y}} سنة"
   }
 }

@@ -210,14 +210,21 @@ export interface SheikhQueueItem {
 // Feed posts
 // ---------------------------------------------------------------------------
 
+/** Keyset cursor — the (created_at, id) of the last item of the previous page. */
+export interface FeedCursor {
+  ts: string;
+  id: string;
+}
+
 export async function listFeedPosts(
   categoryId?: string | null,
-  cursor?: string | null,
+  cursor?: FeedCursor | null,
   limit = 20,
 ): Promise<FeedPostListItem[]> {
   const { data, error } = await supabase.rpc('list_feed_posts', {
     p_category_id: categoryId ?? null,
-    p_cursor: cursor ?? null,
+    p_cursor: cursor?.ts ?? null,
+    p_cursor_id: cursor?.id ?? null,
     p_limit: limit,
   } as never);
   if (error) throw error;
@@ -649,5 +656,8 @@ export function timeAgo(dateStr: string): { key: string; vars: Record<string, nu
   const hours = Math.floor(minutes / 60);
   if (hours < 24) return { key: 'time.hAgo', vars: { h: hours } };
   const days = Math.floor(hours / 24);
-  return { key: 'time.dAgo', vars: { d: days } };
+  if (days < 30) return { key: 'time.dAgo', vars: { d: days } };
+  const months = Math.floor(days / 30);
+  if (months < 12) return { key: 'time.moAgo', vars: { mo: months } };
+  return { key: 'time.yAgo', vars: { y: Math.floor(days / 365) } };
 }
