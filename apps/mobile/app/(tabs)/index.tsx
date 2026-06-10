@@ -71,23 +71,13 @@ export default function HomeScreen() {
     >
       <Box paddingX="xl" paddingY="md" gap="md">
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <View
-            style={{
-              width: 44,
-              height: 44,
-              borderRadius: 12,
-              backgroundColor: theme.colors.brandSoft,
-              alignItems: 'center',
-              justifyContent: 'center',
-              overflow: 'hidden',
-            }}
-          >
-            <Image
-              source={require('@/assets/brand/tarjiha-mark-192.png')}
-              style={{ width: 36, height: 36, tintColor: theme.colors.brand }}
-              resizeMode="contain"
-            />
-          </View>
+          {/* The real app icon (ink square, cream ت, green dots) — never tint
+              the brand mark, it flattens the two-tone identity. */}
+          <Image
+            source={require('@/assets/brand/tarjiha-app-icon-512.png')}
+            style={{ width: 44, height: 44, borderRadius: 12 }}
+            resizeMode="cover"
+          />
           <View style={{ flex: 1 }}>
             <Text variant="headingLg">Tarjiha</Text>
             <Text variant="caption" color="textMuted" numberOfLines={1}>
