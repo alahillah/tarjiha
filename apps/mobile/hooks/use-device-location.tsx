@@ -64,8 +64,12 @@ async function writeCache(loc: DeviceLocation) {
  * Returns the user's device location for prayer-time calculation.
  * Prefers a fresh GPS fix; falls back to last-known cached value when
  * permission is denied or the GPS read fails.
+ *
+ * Pass `enabled: false` while the device location isn't actually needed
+ * (e.g. the prayer card is showing a mosque's times) — this defers the OS
+ * permission prompt until the user explicitly picks "My current location".
  */
-export function useDeviceLocation(): UseDeviceLocation {
+export function useDeviceLocation(enabled = true): UseDeviceLocation {
   const [location, setLocation] = useState<DeviceLocation | null>(null);
   const [status, setStatus] = useState<LocationStatus>('idle');
 
@@ -123,8 +127,9 @@ export function useDeviceLocation(): UseDeviceLocation {
   }, []);
 
   useEffect(() => {
+    if (!enabled) return;
     void fetchLocation();
-  }, [fetchLocation]);
+  }, [enabled, fetchLocation]);
 
   return { location, status, refresh: fetchLocation };
 }

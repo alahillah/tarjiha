@@ -22,7 +22,8 @@
       "justNow": "الآن",
       "minAgo": "منذ {{m}} د",
       "hAgo": "منذ {{h}} س",
-      "dAgo": "منذ {{d}} يوم"
+      "dAgo": "منذ {{d}} يوم",
+      "ongoing": "تُقام الآن"
     },
     "quickActions": {
       "title": "الإجراءات السريعة",
@@ -174,6 +175,7 @@
     "timezone": "الأوقات بتوقيت {{tz}}",
     "next": "التالية",
     "nextPrayer": "الصلاة التالية",
+    "tomorrow": "غدًا",
     "nextIn": "{{prayer}} بعد {{duration}}",
     "durationHm": "{{h}} س {{m}} د",
     "durationM": "{{m}} د",

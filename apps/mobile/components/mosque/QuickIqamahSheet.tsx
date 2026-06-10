@@ -3,6 +3,7 @@ import { Alert, I18nManager, KeyboardAvoidingView, Modal, Platform, Pressable, T
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useUnistyles } from 'react-native-unistyles';
 
 import { Button, Stack, Text } from '@tarjiha/ui';
@@ -16,12 +17,12 @@ import { useAuth } from '@/hooks/use-auth';
 type Props = {
   mosqueId: string;
   prayer: PrayerName | null;
-  rules: ReadonlyArray<IqamahRule>;
+  rules: readonly IqamahRule[];
   onClose: () => void;
   onSaved: (rule: IqamahRule) => void;
 };
 
-function pickActiveRule(rules: ReadonlyArray<IqamahRule>, prayer: PrayerName | null): IqamahRule | null {
+function pickActiveRule(rules: readonly IqamahRule[], prayer: PrayerName | null): IqamahRule | null {
   if (!prayer) return null;
   const matches = rules.filter((r) => r.prayer === prayer);
   if (matches.length === 0) return null;
@@ -40,6 +41,7 @@ function isValidTime(s: string): boolean {
 export function QuickIqamahSheet({ mosqueId, prayer, rules, onClose, onSaved }: Props) {
   const { t } = useTranslation('mosque');
   const { theme } = useUnistyles();
+  const insets = useSafeAreaInsets();
   const router = useRouter();
   const { user } = useAuth();
   const userId = user?.id ?? null;
@@ -58,7 +60,7 @@ export function QuickIqamahSheet({ mosqueId, prayer, rules, onClose, onSaved }: 
   }, [prayer, active]);
 
   const visible = prayer != null;
-  const prayerLabel = prayer ? t(`times.prayers.${prayer === 'jumuah' ? 'dhuhr' : prayer}`) : '';
+  const prayerLabel = prayer ? t(`times.prayers.${prayer}`) : '';
 
   async function handleSave() {
     if (!prayer) return;
@@ -121,7 +123,7 @@ export function QuickIqamahSheet({ mosqueId, prayer, rules, onClose, onSaved }: 
               borderTopRightRadius: 20,
               paddingHorizontal: 16,
               paddingTop: 12,
-              paddingBottom: 32,
+              paddingBottom: Math.max(32, insets.bottom + 16),
               gap: 12,
             }}
           >

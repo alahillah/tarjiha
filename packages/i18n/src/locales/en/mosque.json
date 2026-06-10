@@ -22,7 +22,8 @@
       "justNow": "just now",
       "minAgo": "{{m}}m ago",
       "hAgo": "{{h}}h ago",
-      "dAgo": "{{d}}d ago"
+      "dAgo": "{{d}}d ago",
+      "ongoing": "Happening now"
     },
     "quickActions": {
       "title": "Quick actions",
@@ -174,6 +175,7 @@
     "timezone": "Times shown in {{tz}}",
     "next": "Next",
     "nextPrayer": "Next prayer",
+    "tomorrow": "Tomorrow",
     "nextIn": "{{prayer}} in {{duration}}",
     "durationHm": "{{h}}h {{m}}m",
     "durationM": "{{m}}m",

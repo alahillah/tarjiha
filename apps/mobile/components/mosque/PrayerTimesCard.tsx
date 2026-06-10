@@ -12,6 +12,8 @@ import {
   computeIqamahUtc,
   findOverride,
   formatInTimezone,
+  isoDateToLocalKey,
+  pickRuleFor,
   type AsrSchool,
   type CalcMethod,
   type DailyPrayerTimes,
@@ -19,6 +21,8 @@ import {
   type PrayerName,
   type PrayerOverride,
 } from '@tarjiha/core';
+
+import { addDaysIso, localeTag, todayIsoInTimezone } from '@/lib/datetime';
 
 type Props = {
   lat: number;
@@ -28,19 +32,25 @@ type Props = {
   asrSchool: AsrSchool;
   fajrAngle?: number | null;
   ishaAngle?: number | null;
-  iqamahRules?: ReadonlyArray<IqamahRule>;
-  overrides?: ReadonlyArray<PrayerOverride>;
+  iqamahRules?: readonly IqamahRule[];
+  overrides?: readonly PrayerOverride[];
   onIqamahPress?: (prayer: PrayerName) => void;
 };
 
 type PrayerRow = {
   key: keyof DailyPrayerTimes;
+  /** Display label — 'jumuah' replaces 'dhuhr' on Fridays with Jumu'ah rules. */
+  labelKey: keyof DailyPrayerTimes | 'jumuah';
+  /** Which iqamah rule set this row reads/edits (undefined = sunrise). */
+  iqamahKey: PrayerName | undefined;
   date: Date;
   iqamah: Date | null;
   overridden: boolean;
 };
 
-const PRAYER_ORDER: ReadonlyArray<keyof DailyPrayerTimes> = [
+type NextInfo = PrayerRow & { tomorrow: boolean };
+
+const PRAYER_ORDER: readonly (keyof DailyPrayerTimes)[] = [
   'fajr',
   'sunrise',
   'dhuhr',
@@ -58,18 +68,6 @@ const IQAMAH_PRAYERS: Record<string, PrayerName | undefined> = {
   isha: 'isha',
 };
 
-function todayIsoInTimezone(timezone: string): string {
-  // YYYY-MM-DD in the mosque's local calendar day.
-  const parts = new Intl.DateTimeFormat('en-CA', {
-    timeZone: timezone,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).formatToParts(new Date());
-  const get = (t: string) => parts.find((p) => p.type === t)?.value ?? '';
-  return `${get('year')}-${get('month')}-${get('day')}`;
-}
-
 export function PrayerTimesCard(props: Props) {
   const { t, i18n } = useTranslation('mosque');
   const { theme } = useUnistyles();
@@ -81,24 +79,32 @@ export function PrayerTimesCard(props: Props) {
     return () => clearInterval(id);
   }, []);
 
-  const localeTag = i18n.language === 'ar' ? 'ar' : i18n.language === 'ur' ? 'ur-PK' : 'en-GB';
+  const locale = localeTag(i18n.language);
 
-  const { rows, nextKey } = useMemo(() => {
+  const { rows, nextKey, nextRow } = useMemo(() => {
     const dateIso = todayIsoInTimezone(props.timezone);
-    const times = calculatePrayerTimes({
+    const calcInput = {
       lat: props.lat,
       lng: props.lng,
-      date: dateIso,
       calcMethod: props.calcMethod,
       asrSchool: props.asrSchool,
       fajrAngle: props.fajrAngle ?? undefined,
       ishaAngle: props.ishaAngle ?? undefined,
-    });
+    };
+    const times = calculatePrayerTimes({ ...calcInput, date: dateIso });
     const rules = props.iqamahRules ?? [];
     const overrides = props.overrides ?? [];
+    // Friday in the mosque's calendar: a Jumu'ah rule/override takes over the
+    // Dhuhr row (label + iqamah). Without one, the regular Dhuhr rule applies.
+    const localKey = isoDateToLocalKey(dateIso);
+    const useJumuah =
+      props.iqamahRules != null &&
+      localKey.getUTCDay() === 5 &&
+      (pickRuleFor(rules, 'jumuah', localKey) != null ||
+        findOverride(overrides, 'jumuah', dateIso) != null);
     const rs: PrayerRow[] = PRAYER_ORDER.map((k) => {
       const baseAdhan = times[k];
-      const iqamahKey = IQAMAH_PRAYERS[k];
+      const iqamahKey = k === 'dhuhr' && useJumuah ? 'jumuah' : IQAMAH_PRAYERS[k];
       const ov = iqamahKey ? findOverride(overrides, iqamahKey, dateIso) : null;
       const adhan = iqamahKey
         ? applyAdhanOverride(ov, dateIso, props.timezone, baseAdhan)
@@ -114,10 +120,41 @@ export function PrayerTimesCard(props: Props) {
         });
         iqamah = applyIqamahOverride(ov, dateIso, props.timezone, ruleIqamah);
       }
-      return { key: k, date: adhan, iqamah, overridden: ov != null };
+      return {
+        key: k,
+        labelKey: iqamahKey === 'jumuah' ? 'jumuah' : k,
+        iqamahKey,
+        date: adhan,
+        iqamah,
+        overridden: ov != null,
+      };
     });
-    const n = rs.find((r) => r.date.getTime() > now.getTime())?.key ?? null;
-    return { rows: rs, nextKey: n };
+    const todayNext = rs.find((r) => r.date.getTime() > now.getTime()) ?? null;
+    let next: NextInfo | null = todayNext ? { ...todayNext, tomorrow: false } : null;
+    if (!next) {
+      // Everything today has passed (post-Isha) — count down to tomorrow's Fajr.
+      const tomorrowIso = addDaysIso(dateIso, 1);
+      const tTimes = calculatePrayerTimes({ ...calcInput, date: tomorrowIso });
+      const ov = findOverride(overrides, 'fajr', tomorrowIso);
+      const adhan = applyAdhanOverride(ov, tomorrowIso, props.timezone, tTimes.fajr);
+      const ruleIqamah = computeIqamahUtc({
+        rules,
+        prayer: 'fajr',
+        dateIso: tomorrowIso,
+        adhanUtc: adhan,
+        timezone: props.timezone,
+      });
+      next = {
+        key: 'fajr',
+        labelKey: 'fajr',
+        iqamahKey: 'fajr',
+        date: adhan,
+        iqamah: applyIqamahOverride(ov, tomorrowIso, props.timezone, ruleIqamah),
+        overridden: ov != null,
+        tomorrow: true,
+      };
+    }
+    return { rows: rs, nextKey: todayNext?.key ?? null, nextRow: next };
   }, [
     props.lat,
     props.lng,
@@ -134,12 +171,12 @@ export function PrayerTimesCard(props: Props) {
   const hasIqamah = rows.some((r) => r.iqamah != null);
   const showIqamahColumn = hasIqamah || !!props.onIqamahPress;
 
-  const nextRow = nextKey ? rows.find((r) => r.key === nextKey) ?? null : null;
   const nextCountdown = useMemo(() => {
     if (!nextRow) return null;
     const ms = nextRow.date.getTime() - now.getTime();
     if (ms <= 0) return null;
-    const totalMin = Math.floor(ms / 60000);
+    // Clamp to ≥1 so the banner never reads "in 0m" in the final minute.
+    const totalMin = Math.max(1, Math.floor(ms / 60000));
     const h = Math.floor(totalMin / 60);
     const m = totalMin % 60;
     return { h, m };
@@ -185,11 +222,13 @@ export function PrayerTimesCard(props: Props) {
             <MaterialIcons name="schedule" size={20} color={theme.colors.brand} />
             <View style={{ flex: 1 }}>
               <Text variant="caption" color="textMuted">
-                {t('times.nextPrayer')}
+                {nextRow.tomorrow
+                  ? `${t('times.nextPrayer')} · ${t('times.tomorrow')}`
+                  : t('times.nextPrayer')}
               </Text>
               <Text variant="headingSm" style={{ color: theme.colors.brand }}>
                 {t('times.nextIn', {
-                  prayer: t(`times.prayers.${nextRow.key}`),
+                  prayer: t(`times.prayers.${nextRow.labelKey}`),
                   duration:
                     nextCountdown.h > 0
                       ? t('times.durationHm', { h: nextCountdown.h, m: nextCountdown.m })
@@ -198,12 +237,12 @@ export function PrayerTimesCard(props: Props) {
               </Text>
               {nextRow.iqamah ? (
                 <Text variant="caption" style={{ color: theme.colors.brand }}>
-                  {t('iqamah.iqamah')} · {formatInTimezone(nextRow.iqamah, props.timezone, localeTag)}
+                  {t('iqamah.iqamah')} · {formatInTimezone(nextRow.iqamah, props.timezone, locale)}
                 </Text>
               ) : null}
             </View>
             <Text variant="body" style={{ color: theme.colors.brand, fontWeight: '600' }}>
-              {formatInTimezone(nextRow.date, props.timezone, localeTag)}
+              {formatInTimezone(nextRow.date, props.timezone, locale)}
             </Text>
           </View>
         ) : null}
@@ -314,7 +353,7 @@ export function PrayerTimesCard(props: Props) {
               >
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flex: 1 }}>
                   <Text variant={isNext ? 'headingSm' : 'body'}>
-                    {t(`times.prayers.${r.key}`)}
+                    {t(`times.prayers.${r.labelKey}`)}
                   </Text>
                   {isNext ? (
                     <View
@@ -346,14 +385,13 @@ export function PrayerTimesCard(props: Props) {
                   ) : null}
                 </View>
                 <Text variant={isNext ? 'headingSm' : 'body'} style={{ minWidth: 64, textAlign: 'right' }}>
-                  {formatInTimezone(r.date, props.timezone, localeTag)}
+                  {formatInTimezone(r.date, props.timezone, locale)}
                 </Text>
                 {showIqamahColumn ? (
                   (() => {
-                    const iqamahKey = IQAMAH_PRAYERS[r.key];
-                    const canTap = !!props.onIqamahPress && !!iqamahKey;
+                    const canTap = !!props.onIqamahPress && !!r.iqamahKey;
                     const label = r.iqamah
-                      ? formatInTimezone(r.iqamah, props.timezone, localeTag)
+                      ? formatInTimezone(r.iqamah, props.timezone, locale)
                       : canTap
                         ? t('iqamah.setShort')
                         : t('iqamah.noRule');
@@ -369,11 +407,11 @@ export function PrayerTimesCard(props: Props) {
                     if (!canTap) return node;
                     return (
                       <Pressable
-                        onPress={() => props.onIqamahPress!(iqamahKey!)}
+                        onPress={() => props.onIqamahPress!(r.iqamahKey!)}
                         hitSlop={8}
                         accessibilityRole="button"
                         accessibilityLabel={t('iqamah.editAria', {
-                          prayer: t(`times.prayers.${r.key}`),
+                          prayer: t(`times.prayers.${r.labelKey}`),
                         })}
                       >
                         {node}

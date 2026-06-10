@@ -22,7 +22,8 @@
       "justNow": "ابھی",
       "minAgo": "{{m}} منٹ پہلے",
       "hAgo": "{{h}} گھنٹے پہلے",
-      "dAgo": "{{d}} دن پہلے"
+      "dAgo": "{{d}} دن پہلے",
+      "ongoing": "ابھی جاری ہے"
     },
     "quickActions": {
       "title": "فوری اعمال",
@@ -174,6 +175,7 @@
     "timezone": "اوقات {{tz}} میں دکھائے گئے ہیں",
     "next": "اگلی",
     "nextPrayer": "اگلی نماز",
+    "tomorrow": "کل",
     "nextIn": "{{prayer}} {{duration}} میں",
     "durationHm": "{{h}} گھ {{m}} منٹ",
     "durationM": "{{m}} منٹ",

@@ -3,6 +3,7 @@ import { Modal, Pressable, View } from 'react-native';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import * as Localization from 'expo-localization';
 import { useTranslation } from 'react-i18next';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useUnistyles } from 'react-native-unistyles';
 
 import type { AsrSchool, CalcMethod, IqamahRule, PrayerName, PrayerOverride } from '@tarjiha/core';
@@ -10,11 +11,12 @@ import { Card, Stack, Text } from '@tarjiha/ui';
 
 import { PrayerTimesCard } from '@/components/mosque/PrayerTimesCard';
 import { QuickIqamahSheet } from '@/components/mosque/QuickIqamahSheet';
+import { Skeleton } from '@/components/ui/Skeleton';
 import { useDeviceLocation } from '@/hooks/use-device-location';
-import { useMyMosques } from '@/hooks/use-my-mosques';
 import { useProfile } from '@/hooks/use-profile';
 import { fetchIqamahRules, isMosqueAdmin } from '@/lib/iqamah';
 import { fetchPrayerOverrides } from '@/lib/prayer-overrides';
+import { todayIsoInTimezone } from '@/lib/datetime';
 import { pickLocalizedName, type MyMosque } from '@/lib/mosques';
 import { supabase } from '@/lib/supabase';
 
@@ -24,10 +26,18 @@ type Source =
   | { kind: 'mosque'; mosque: MyMosque }
   | { kind: 'device' };
 
-function todayIso(): string {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-}
+type Props = {
+  /** Joined mosques (owned by the Home screen so it's fetched once). */
+  mosques: MyMosque[];
+  /** Currently selected primary mosque, or null. */
+  primary: MyMosque | null;
+  /** True once the first mosque fetch has resolved (stays true afterwards). */
+  mosquesReady: boolean;
+  /** Persist a new primary-mosque choice. */
+  selectPrimary: (mosqueId: string | null) => Promise<void>;
+  /** Bumped by pull-to-refresh to re-fetch iqamah rules + overrides. */
+  refreshToken?: number;
+};
 
 /**
  * Home-tab prayer times. Tiers:
@@ -36,12 +46,11 @@ function todayIso(): string {
  *  - 2+ joined mosques  → primary mosque + switcher dropdown to pick another,
  *                         plus a "My current location" option for travel.
  */
-export function HomePrayerTimes() {
+export function HomePrayerTimes({ mosques, primary, mosquesReady, selectPrimary, refreshToken }: Props) {
   const { t, i18n } = useTranslation('mosque');
   const { theme } = useUnistyles();
+  const insets = useSafeAreaInsets();
   const { profile } = useProfile();
-  const { mosques, primary, selectPrimary } = useMyMosques();
-  const { location, status, refresh } = useDeviceLocation();
 
   // User can override the active source per-session via the switcher;
   // defaults to the primary mosque (or device if none).
@@ -58,12 +67,20 @@ export function HomePrayerTimes() {
     return { kind: 'device' };
   }, [overrideSourceId, primary, mosques]);
 
+  // Only touch GPS/permissions when the device is actually the active source —
+  // mosque-followers should never see an unexplained location prompt. Waiting
+  // for mosquesReady avoids prompting during the initial mosques fetch (when
+  // `mosques` is still empty and the source temporarily resolves to device).
+  const deviceSourceActive = mosquesReady && source.kind === 'device';
+  const { location, status, refresh } = useDeviceLocation(deviceSourceActive);
+
   // Fetch mosque-specific iqamah rules + active overrides when source is a mosque.
   const [iqamahRules, setIqamahRules] = useState<IqamahRule[]>([]);
   const [overrides, setOverrides] = useState<PrayerOverride[]>([]);
   const [canQuickEditIqamah, setCanQuickEditIqamah] = useState(false);
   const [quickEditPrayer, setQuickEditPrayer] = useState<PrayerName | null>(null);
   const sourceMosqueId = source.kind === 'mosque' ? source.mosque.id : null;
+  const sourceMosqueTz = source.kind === 'mosque' ? source.mosque.timezone : null;
   useEffect(() => {
     if (!sourceMosqueId) {
       setIqamahRules([]);
@@ -72,7 +89,9 @@ export function HomePrayerTimes() {
       return;
     }
     let cancelled = false;
-    const today = todayIso();
+    // Overrides are keyed to the mosque's calendar day, which can differ from
+    // the device's (e.g. traveling). Resolve "today" in the mosque timezone.
+    const today = todayIsoInTimezone(sourceMosqueTz ?? 'UTC');
     (async () => {
       const [rules, ovs, authRes, mosqueRes] = await Promise.all([
         fetchIqamahRules(sourceMosqueId).catch(() => [] as IqamahRule[]),
@@ -99,11 +118,24 @@ export function HomePrayerTimes() {
     return () => {
       cancelled = true;
     };
-  }, [sourceMosqueId]);
+  }, [sourceMosqueId, sourceMosqueTz, refreshToken]);
 
-  // ----- Loading / permission states (device source) -----
+  // ----- Loading / permission states -----
+  if (!mosquesReady && source.kind === 'device') {
+    // Don't flash the device-location card while we don't yet know whether
+    // the user has a mosque; cached mosques usually resolve in <100ms.
+    return (
+      <Card>
+        <Stack gap="md">
+          <Skeleton width="45%" height={18} />
+          <Skeleton width="100%" height={52} radius={12} />
+          <Skeleton width="100%" height={120} radius={12} />
+        </Stack>
+      </Card>
+    );
+  }
   if (source.kind === 'device') {
-    if (status === 'requesting' && !location) {
+    if ((status === 'idle' || status === 'requesting') && !location) {
       return (
         <Card>
           <Stack gap="xs">
@@ -229,7 +261,7 @@ export function HomePrayerTimes() {
               borderTopRightRadius: 20,
               paddingHorizontal: 16,
               paddingTop: 12,
-              paddingBottom: 32,
+              paddingBottom: Math.max(32, insets.bottom + 16),
               gap: 8,
             }}
           >
