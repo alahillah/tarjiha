@@ -28,10 +28,10 @@ export function SiteHeader() {
         </nav>
         <div className="flex items-center gap-2">
           <Link
-            href="https://app.tarjiha.com"
+            href="/download"
             className="hidden rounded-full px-3 py-1.5 text-sm text-neutral-700 transition-colors hover:text-neutral-900 sm:inline-flex dark:text-neutral-300 dark:hover:text-white"
           >
-            Sign in
+            Get the app
           </Link>
           <Link
             href="/pricing"

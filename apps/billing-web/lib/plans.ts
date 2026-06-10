@@ -28,6 +28,7 @@ export const PLANS: Plan[] = [
       'Accurate Adhan and Iqamah times',
       'Push notifications per prayer',
       'Qibla compass + Hijri date',
+      'Q&A answered by verified scholars',
       'Multilingual (English, Arabic, Urdu)',
     ],
   },

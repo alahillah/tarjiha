@@ -7,7 +7,8 @@ const groups = [
     links: [
       { href: "/#features", label: "Features" },
       { href: "/pricing", label: "Pricing" },
-      { href: "https://app.tarjiha.com", label: "Sign in" },
+      { href: "/download", label: "Get the app" },
+      { href: "/portal", label: "Manage billing" },
     ],
   },
   {
@@ -22,6 +23,7 @@ const groups = [
     links: [
       { href: "/privacy", label: "Privacy" },
       { href: "/terms", label: "Terms" },
+      { href: "/refunds", label: "Refund policy" },
     ],
   },
 ];

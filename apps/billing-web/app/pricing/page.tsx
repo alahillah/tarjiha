@@ -4,15 +4,14 @@ import { ArrowRightIcon, CheckIcon } from "@/components/icons";
 import { PLANS, type PlanTier } from "@/lib/plans";
 
 export const metadata: Metadata = {
-  title: "Pricing",
+  title: "Pricing — Mosque Management System Plans",
   description:
-    "Simple, transparent pricing for masjids of every size. Start free, upgrade when you need more.",
+    "Simple, transparent pricing for masjids of every size. The Community mosque app is free forever; Masjid Pro adds events, announcements, team roles, insights and branding from $19/month.",
+  alternates: { canonical: "/pricing" },
 };
 
-const APP_URL = "https://app.tarjiha.com";
-
 const marketing: Record<PlanTier, { displayName: string; period?: string; href: string }> = {
-  free: { displayName: "Community", href: APP_URL },
+  free: { displayName: "Community", href: "/download" },
   pro: { displayName: "Masjid Pro", period: "/ month", href: "/checkout/pro" },
   custom: { displayName: "Enterprise", href: "/contact" },
 };
@@ -20,16 +19,21 @@ const marketing: Record<PlanTier, { displayName: string; period?: string; href: 
 type CellValue = boolean | string;
 const compareRows: ReadonlyArray<readonly [string, CellValue, CellValue, CellValue]> = [
   ["Prayer & iqamah timings", true, true, true],
-  ["Prayer notifications", "Basic", "Custom", "Custom"],
-  ["Committee members", "1", "Unlimited", "Unlimited"],
-  ["Events & RSVPs", false, true, true],
-  ["Donations & Zakat", false, true, true],
-  ["Multi-language + Hijri", false, true, true],
-  ["Custom branding", false, true, true],
-  ["Multi-masjid dashboard", false, false, true],
-  ["SSO", false, false, true],
-  ["API access", false, false, true],
-  ["Priority support", false, false, true],
+  ["Per-prayer adhan notifications", true, true, true],
+  ["Qibla compass + Hijri calendar", true, true, true],
+  ["Q&A with verified scholars", true, true, true],
+  ["Multilingual (EN · AR · UR, RTL)", true, true, true],
+  ["Team roles & invitations", "Owner only", true, true],
+  ["Special-day iqamah overrides", false, true, true],
+  ["Events with RSVPs & reminders", false, true, true],
+  ["Announcements + push", false, true, true],
+  ["Member insights & engagement", false, true, true],
+  ["Custom branding (logo, banner, accent)", false, true, true],
+  ["Multi-mosque organisations", false, false, true],
+  ["Hifz / class management", false, false, true],
+  ["Custom forms (Nikah, Janazah, donations)", false, false, true],
+  ["API & webhooks", false, false, true],
+  ["Priority support & SLA", false, false, true],
 ];
 
 function Cell({ v }: { v: CellValue }) {

@@ -17,62 +17,66 @@ const features = [
   {
     icon: MosqueIcon,
     title: "Accurate prayer & iqamah times",
-    body: "Auto-calculated with ISNA, MWL, Umm al-Qura, Karachi and more — fine-tuned per masjid by your imam.",
+    body: "Auto-calculated with ISNA, MWL, Umm al-Qura, Karachi and more — fine-tuned per masjid with iqamah rules and special-day overrides.",
   },
   {
     icon: BellIcon,
-    title: "Reliable notifications",
-    body: "Adhan, iqamah, Jumu'ah and custom announcements delivered instantly to phones, displays and websites.",
-  },
-  {
-    icon: CalendarIcon,
-    title: "Events & Jumu'ah",
-    body: "Publish lectures, classes and khutbah schedules. Members RSVP and receive reminders automatically.",
-  },
-  {
-    icon: UsersIcon,
-    title: "Committee & roles",
-    body: "Imam, Treasurer, Volunteer and custom roles with granular permissions — without sharing one login.",
-  },
-  {
-    icon: GlobeIcon,
-    title: "Multilingual & Hijri",
-    body: "English, Arabic and Urdu out of the box, with full RTL support and Hijri calendar dates everywhere.",
+    title: "Smart adhan notifications",
+    body: "Per-prayer notifications that follow your mosque's actual timetable, are Jumu'ah-aware on Fridays, and only fire when you're nearby.",
   },
   {
     icon: HeartIcon,
-    title: "Donations & Zakat",
-    body: "Accept Sadaqah, Zakat and project funding with PCI-compliant payments and downloadable receipts.",
+    title: "Q&A with verified scholars",
+    body: "Members ask questions in the app; verified sheikhs answer with text or audio. Browse, follow and learn from trusted answers.",
+  },
+  {
+    icon: CalendarIcon,
+    title: "Events & announcements",
+    body: "Publish lectures, classes and khutbah schedules with RSVPs and reminders, and push multilingual announcements to your community.",
+  },
+  {
+    icon: UsersIcon,
+    title: "Team roles & permissions",
+    body: "Admin, moderator, muezzin and content-editor roles with granular permissions and a full audit log — without sharing one login.",
+  },
+  {
+    icon: GlobeIcon,
+    title: "Multilingual, Qibla & Hijri",
+    body: "English, Arabic and Urdu with full RTL support, a built-in qibla compass and Hijri calendar dates everywhere.",
   },
 ];
 
 const stats = [
-  { value: "5×", label: "daily prayer notifications" },
-  { value: "<1s", label: "delivery latency" },
-  { value: "3", label: "languages supported" },
-  { value: "100%", label: "free starter tier" },
+  { value: "5", label: "daily prayers, always on time" },
+  { value: "3", label: "languages with full RTL" },
+  { value: "2", label: "platforms — iOS & Android" },
+  { value: "100%", label: "free for every Muslim" },
 ];
 
 const faqs = [
   {
-    q: "Is Tarjiha free for masjids?",
-    a: "Yes. The Community plan with prayer timings and basic notifications is free forever. Paid plans unlock committee management, events, donations and custom branding.",
+    q: "What is Tarjiha?",
+    a: "Tarjiha is a mosque management system and community app in one: worshippers get accurate prayer times, adhan notifications, qibla and scholar-answered Q&A, while mosque committees manage iqamah timetables, events, announcements, team roles and engagement insights from the same app.",
   },
   {
-    q: "Who can manage our masjid?",
-    a: "The masjid admin invites committee members with roles such as Imam, Treasurer or Volunteer. Each role has scoped permissions, so volunteers never get accidental admin access.",
+    q: "Is Tarjiha free for masjids?",
+    a: "Yes. The Community plan — prayer and iqamah timings, per-prayer notifications, qibla, Hijri dates and the Q&A feed — is free forever. Masjid Pro unlocks team roles, special-day overrides, events with RSVPs, push announcements, member insights and custom branding.",
   },
   {
     q: "Where do prayer times come from?",
-    a: "Industry-standard calculation methods (ISNA, MWL, Umm al-Qura, Karachi, Egyptian, and more), configurable per masjid with custom adjustments per prayer.",
+    a: "Industry-standard calculation methods (ISNA, MWL, Umm al-Qura, Karachi, Egyptian and more), configurable per masjid, with iqamah rules and per-day overrides controlled by your mosque's own team.",
   },
   {
-    q: "What about privacy?",
-    a: "We don't sell data. Notifications are sent on your behalf only. All payments are processed by Stripe; we never store card numbers.",
+    q: "Who can manage our masjid?",
+    a: "The mosque owner invites committee members with scoped roles — admin, moderator, muezzin or content editor. Each role has exactly the permissions it needs, so volunteers never get accidental admin access.",
   },
   {
-    q: "When does Tarjiha launch?",
-    a: "We're in private beta with selected masjids. Join the waitlist below and we'll invite your masjid as we expand.",
+    q: "How do mosques get verified?",
+    a: "A mosque's committee claims their mosque in the app and verifies ownership with evidence. Verified mosques control their timetable and appear with a verified badge to the community.",
+  },
+  {
+    q: "What about privacy and payments?",
+    a: "We don't sell community data, and notifications are sent on your behalf only. Subscriptions are processed by our PCI-compliant payment partner; we never see or store card numbers.",
   },
 ];
 
@@ -99,12 +103,13 @@ export default function Home() {
           </Link>
 
           <h1 className="mx-auto mt-8 max-w-4xl text-balance text-5xl font-semibold tracking-tight text-neutral-950 sm:text-6xl md:text-7xl dark:text-white">
-            The operating system for the modern masjid.
+            The mosque management system for the modern masjid.
           </h1>
           <p className="mx-auto mt-6 max-w-2xl text-pretty text-lg leading-relaxed text-neutral-600 dark:text-neutral-300">
-            Tarjiha gives every masjid one place to publish accurate prayer
-            timings, notify the community, run events and manage committee
-            members — without spreadsheets, group chats or guesswork.
+            Tarjiha is the masjid app that does both: accurate prayer and
+            iqamah times, adhan notifications, qibla and scholar-answered Q&amp;A
+            for your community — plus events, announcements, team roles and
+            insights for the committee that runs the mosque.
           </p>
 
           <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
@@ -152,8 +157,8 @@ export default function Home() {
           </h2>
           <p className="mt-4 text-neutral-600 dark:text-neutral-400">
             Tarjiha replaces the patchwork of WhatsApp groups, printed
-            timetables and separate event tools with one calm, focused
-            dashboard.
+            timetables and separate event tools with one calm, focused mosque
+            app for worshippers and committees alike.
           </p>
         </div>
 
@@ -187,15 +192,16 @@ export default function Home() {
               Reach your community at the moment that matters.
             </h2>
             <p className="mt-4 text-neutral-600 dark:text-neutral-400">
-              Schedule notifications around adhan and iqamah, broadcast urgent
-              announcements, or send Jumu&apos;ah reminders — without ever
-              opening a group chat.
+              Prayer notifications follow your mosque&apos;s real timetable —
+              adhan and iqamah per prayer, Jumu&apos;ah-aware on Fridays — and
+              committees can broadcast announcements without ever opening a
+              group chat.
             </p>
             <ul className="mt-6 space-y-3 text-sm">
               {[
                 "Per-prayer notification preferences for each member",
-                "Quiet hours, language and channel routing built-in",
-                "Delivery analytics so you know what reached whom",
+                "Location-aware: alerts only when you're near your mosque",
+                "Jumu'ah-aware Friday schedule, automatically",
               ].map((b) => (
                 <li key={b} className="flex items-start gap-2">
                   <CheckIcon className="mt-0.5 h-4 w-4 text-emerald-600" />
@@ -243,17 +249,17 @@ export default function Home() {
           <div className="order-2 md:order-1">
             <div className="rounded-2xl border border-neutral-200/70 bg-white p-5 shadow-xl ring-1 ring-black/5 dark:border-white/10 dark:bg-neutral-900">
               <div className="flex items-center justify-between">
-                <p className="text-sm font-semibold">Committee</p>
+                <p className="text-sm font-semibold">Team</p>
                 <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">
-                  6 active
+                  4 active
                 </span>
               </div>
               <div className="mt-4 space-y-3">
                 {[
-                  { name: "Imam Yusuf", role: "Imam", color: "#34D399" },
-                  { name: "Br. Ahmed", role: "Treasurer", color: "#60A5FA" },
-                  { name: "Br. Bilal", role: "Volunteer", color: "#F472B6" },
-                  { name: "Sr. Aisha", role: "Education", color: "#FBBF24" },
+                  { name: "Imam Yusuf", role: "Admin", color: "#34D399" },
+                  { name: "Br. Ahmed", role: "Muezzin", color: "#60A5FA" },
+                  { name: "Br. Bilal", role: "Moderator", color: "#F472B6" },
+                  { name: "Sr. Aisha", role: "Content editor", color: "#FBBF24" },
                 ].map((m) => (
                   <div
                     key={m.name}
@@ -281,21 +287,22 @@ export default function Home() {
           </div>
           <div className="order-1 md:order-2">
             <p className="text-xs font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
-              Committee
+              Team
             </p>
             <h2 className="mt-3 text-balance text-3xl font-semibold tracking-tight text-neutral-950 sm:text-4xl dark:text-white">
               Run the masjid as a team — not as one tired admin.
             </h2>
             <p className="mt-4 text-neutral-600 dark:text-neutral-400">
               Invite committee members with the exact permissions they need.
-              Treasurers see donations, imams update timings, volunteers help
-              with events. Nobody trips over each other.
+              The muezzin updates timings, moderators handle members and
+              flags, content editors publish events and announcements. Nobody
+              trips over each other.
             </p>
             <ul className="mt-6 space-y-3 text-sm">
               {[
-                "Role-based permissions and full audit log",
-                "Two-factor authentication on every account",
-                "Automatic onboarding via email invites",
+                "Role-based permissions and a full audit log",
+                "In-app invitations members accept or decline",
+                "Verified-mosque badge after committee claim & review",
               ].map((b) => (
                 <li key={b} className="flex items-start gap-2">
                   <CheckIcon className="mt-0.5 h-4 w-4 text-emerald-600" />
@@ -391,6 +398,22 @@ export default function Home() {
           ))}
         </div>
       </section>
+
+      <script
+        type="application/ld+json"
+        // FAQPage rich-result markup must mirror the visible FAQ content above.
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            mainEntity: faqs.map((f) => ({
+              "@type": "Question",
+              name: f.q,
+              acceptedAnswer: { "@type": "Answer", text: f.a },
+            })),
+          }),
+        }}
+      />
     </>
   );
 }
