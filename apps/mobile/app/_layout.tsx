@@ -9,12 +9,10 @@ import * as Notifications from 'expo-notifications';
 import { setAudioModeAsync } from 'expo-audio';
 import 'react-native-reanimated';
 
-void setAudioModeAsync({
-  playsInSilentMode: true,
-  shouldPlayInBackground: true,
-  allowsRecording: false,
-  interruptionMode: 'mixWithOthers',
-}).catch((err) => {
+import { PLAYBACK_AUDIO_MODE } from '@/lib/audio';
+
+// Imports are hoisted, so PLAYBACK_AUDIO_MODE is initialized before this runs.
+void setAudioModeAsync(PLAYBACK_AUDIO_MODE).catch((err) => {
   if (__DEV__) console.warn('[audio] setAudioModeAsync failed', err);
 });
 

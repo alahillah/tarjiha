@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ActivityIndicator, I18nManager, Modal, Pressable, View } from 'react-native';
+import { ActivityIndicator, Alert, I18nManager, Modal, Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useUnistyles } from 'react-native-unistyles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -31,7 +31,8 @@ export function ReportSheet({ target, onClose, onReported }: Props) {
       await reportFeedContent(target.type, target.id, reason);
       onReported?.();
     } catch {
-      /* swallow — closing anyway */
+      // Closing silently would read as success — say it didn't go through.
+      Alert.alert(t('report.failed'));
     } finally {
       setSubmitting(null);
       onClose();

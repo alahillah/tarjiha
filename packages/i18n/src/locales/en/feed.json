@@ -46,7 +46,8 @@
     "success": "Question submitted!",
     "error": "Could not submit question",
     "language": "Question language",
-    "media": "Photos & videos"
+    "media": "Photos & videos",
+    "titleRequired": "Please enter a question title."
   },
   "status": {
     "pending_sheikh": "Awaiting answer",
@@ -79,7 +80,11 @@
     "scholarAnswer": "Scholar's answer",
     "scholarChip": "Scholar",
     "removedByModerator": "[Removed by a moderator]",
-    "deletedByAuthor": "[Deleted]"
+    "deletedByAuthor": "[Deleted]",
+    "commentFailed": "Could not send. Check your connection and try again.",
+    "deleteFailed": "Could not delete. Try again.",
+    "notFoundTitle": "Question unavailable",
+    "notFoundSubtitle": "It may have been removed or made private."
   },
   "media": {
     "add": "Add media",
@@ -89,7 +94,8 @@
     "tooLargeTitle": "File too large",
     "imageTooLarge": "Images must be under 10 MB.",
     "videoTooLong": "Videos must be 60 seconds or shorter.",
-    "videoTooLarge": "Videos must be under 50 MB."
+    "videoTooLarge": "Videos must be under 50 MB.",
+    "micPermissionBody": "Allow microphone access to record a voice answer."
   },
   "report": {
     "action": "Report",
@@ -103,7 +109,8 @@
       "misinformation": "Incorrect information",
       "off_topic": "Off-topic",
       "other": "Something else"
-    }
+    },
+    "failed": "Could not submit the report. Try again."
   },
   "search": {
     "title": "Search",

@@ -14,7 +14,7 @@ export default function MyPostsScreen() {
   const { theme } = useUnistyles();
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { posts, isLoading, refresh } = useMyFeedPosts();
+  const { posts, isLoading, refreshing, refresh } = useMyFeedPosts();
 
   return (
     <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
@@ -30,7 +30,7 @@ export default function MyPostsScreen() {
           paddingBottom: insets.bottom + 32,
           flexGrow: 1,
         }}
-        refreshing={isLoading && posts.length > 0}
+        refreshing={refreshing}
         onRefresh={refresh}
         showsVerticalScrollIndicator={false}
         ListEmptyComponent={

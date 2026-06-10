@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useFocusEffect } from 'expo-router';
 
 import { useAuth } from '@/hooks/use-auth';
@@ -25,6 +25,17 @@ import {
   type FeedPostStatus,
 } from '@/lib/feed';
 
+const PAGE_SIZE = 20;
+
+/**
+ * How a reload was requested, which decides what the user sees while it runs:
+ *  - initial: first load (or dataset switch) — drives the skeleton
+ *  - pull:    explicit pull-to-refresh — drives the refresh spinner
+ *  - silent:  background revalidation (tab refocus, realtime) — no UI churn,
+ *             and errors keep whatever is already on screen
+ */
+type LoadMode = 'initial' | 'pull' | 'silent';
+
 // ---------------------------------------------------------------------------
 // Public feed list (cursor-paginated)
 // ---------------------------------------------------------------------------
@@ -32,58 +43,101 @@ import {
 export function useFeedPosts(categoryId?: string | null) {
   const [posts, setPosts] = useState<FeedPostListItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [cursor, setCursor] = useState<string | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
   const [hasMore, setHasMore] = useState(true);
 
-  const load = useCallback(async () => {
-    setIsLoading(true);
-    try {
-      const data = await listFeedPosts(categoryId);
-      setPosts(data);
-      if (data.length > 0) {
-        setCursor(data[data.length - 1].created_at);
+  const postsRef = useRef<FeedPostListItem[]>([]);
+  const cursorRef = useRef<string | null>(null);
+  const loadingMoreRef = useRef(false);
+  const loadedCategoryRef = useRef<string | null | undefined>(undefined);
+
+  const applyPosts = useCallback((next: FeedPostListItem[]) => {
+    postsRef.current = next;
+    setPosts(next);
+  }, []);
+
+  const load = useCallback(
+    async (mode: LoadMode) => {
+      if (mode === 'initial') {
+        setIsLoading(true);
+        applyPosts([]);
       }
-      setHasMore(data.length >= 20);
-    } catch {
-      setPosts([]);
-    } finally {
-      setIsLoading(false);
-    }
-  }, [categoryId]);
-
-  useEffect(() => {
-    void load();
-  }, [load]);
-
-  useFocusEffect(
-    useCallback(() => {
-      void load();
-    }, [load]),
+      if (mode === 'pull') setRefreshing(true);
+      try {
+        const data = await listFeedPosts(categoryId);
+        const prev = postsRef.current;
+        if (mode === 'silent' && prev.length > data.length) {
+          // The user has paginated beyond page one. Update/prepend the newest
+          // page in place and keep the already-loaded tail (and the cursor)
+          // untouched so their scroll position survives the revalidation.
+          const freshIds = new Set(data.map((p) => p.id));
+          applyPosts([...data, ...prev.filter((p) => !freshIds.has(p.id))]);
+        } else {
+          applyPosts(data);
+          cursorRef.current = data.length > 0 ? data[data.length - 1].created_at : null;
+          setHasMore(data.length >= PAGE_SIZE);
+        }
+      } catch {
+        if (mode !== 'silent') applyPosts([]);
+      } finally {
+        if (mode === 'initial') setIsLoading(false);
+        if (mode === 'pull') setRefreshing(false);
+      }
+    },
+    [categoryId, applyPosts],
   );
 
+  // Covers mount, tab refocus, and category switches (the callback identity
+  // changes with `load`). Only a fresh dataset shows the skeleton; refocusing
+  // the same list revalidates silently.
+  useFocusEffect(
+    useCallback(() => {
+      const key = categoryId ?? null;
+      const isNewDataset = loadedCategoryRef.current !== key;
+      loadedCategoryRef.current = key;
+      void load(isNewDataset ? 'initial' : 'silent');
+    }, [categoryId, load]),
+  );
+
+  // Realtime: debounce bursts, then revalidate without touching the UI state.
   useEffect(() => {
-    return subscribeToFeedPosts(() => {
-      void load();
+    let handle: ReturnType<typeof setTimeout> | null = null;
+    const unsubscribe = subscribeToFeedPosts(() => {
+      if (handle) clearTimeout(handle);
+      handle = setTimeout(() => void load('silent'), 1200);
     });
+    return () => {
+      if (handle) clearTimeout(handle);
+      unsubscribe();
+    };
   }, [load]);
 
   const loadMore = useCallback(async () => {
-    if (!hasMore || !cursor) return;
+    if (loadingMoreRef.current || !hasMore || !cursorRef.current) return;
+    loadingMoreRef.current = true;
     try {
-      const data = await listFeedPosts(categoryId, cursor);
+      const data = await listFeedPosts(categoryId, cursorRef.current);
       if (data.length === 0) {
         setHasMore(false);
         return;
       }
-      setPosts((prev) => [...prev, ...data]);
-      setCursor(data[data.length - 1].created_at);
-      setHasMore(data.length >= 20);
+      const prev = postsRef.current;
+      const seen = new Set(prev.map((p) => p.id));
+      applyPosts([...prev, ...data.filter((p) => !seen.has(p.id))]);
+      cursorRef.current = data[data.length - 1].created_at;
+      setHasMore(data.length >= PAGE_SIZE);
     } catch {
-      /* ignore */
+      /* network hiccup — scrolling again retries */
+    } finally {
+      loadingMoreRef.current = false;
     }
-  }, [categoryId, cursor, hasMore]);
+  }, [categoryId, hasMore, applyPosts]);
 
-  return { posts, isLoading, loadMore, hasMore, refresh: load };
+  const refresh = useCallback(() => {
+    void load('pull');
+  }, [load]);
+
+  return { posts, isLoading, refreshing, loadMore, hasMore, refresh };
 }
 
 // ---------------------------------------------------------------------------
@@ -94,27 +148,49 @@ export function useFeedPostDetail(postId: string) {
   const [post, setPost] = useState<FeedPostDetail | null>(null);
   const [thread, setThread] = useState<ThreadNode[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [errored, setErrored] = useState(false);
+  const hasLoadedRef = useRef(false);
 
-  const load = useCallback(async () => {
-    setIsLoading(true);
-    try {
-      const [detail, tree] = await Promise.all([getFeedPostDetail(postId), listPostThread(postId)]);
-      setPost(detail);
-      setThread(tree);
-    } catch {
-      setPost(null);
-      setThread([]);
-    } finally {
-      setIsLoading(false);
-    }
+  const load = useCallback(
+    async (mode: 'initial' | 'silent') => {
+      if (mode === 'initial') {
+        setIsLoading(true);
+        setErrored(false);
+      }
+      try {
+        const [detail, tree] = await Promise.all([
+          getFeedPostDetail(postId),
+          listPostThread(postId),
+        ]);
+        setPost(detail);
+        setThread(tree);
+        setErrored(false);
+      } catch {
+        // Deleted, gone private, or a bad deep link — keep stale data on
+        // silent revalidations, surface the error state on explicit loads.
+        if (mode === 'initial') {
+          setPost(null);
+          setThread([]);
+          setErrored(true);
+        }
+      } finally {
+        if (mode === 'initial') setIsLoading(false);
+      }
+    },
+    [postId],
+  );
+
+  // Declared before the focus effect so an in-place postId change resets the
+  // flag first and the new post gets a full (skeleton) load, not a silent one.
+  useEffect(() => {
+    hasLoadedRef.current = false;
   }, [postId]);
 
-  useEffect(() => {
-    void load();
-  }, [load]);
+  // Mount + refocus; only the first load (per post) shows the skeleton.
   useFocusEffect(
     useCallback(() => {
-      void load();
+      void load(hasLoadedRef.current ? 'silent' : 'initial');
+      hasLoadedRef.current = true;
     }, [load]),
   );
 
@@ -125,7 +201,7 @@ export function useFeedPostDetail(postId: string) {
         .catch(() => {});
     });
     const unsub2 = subscribeToFeedAnswers(postId, () => {
-      void load();
+      void load('silent');
     });
     return () => {
       unsub1();
@@ -133,7 +209,17 @@ export function useFeedPostDetail(postId: string) {
     };
   }, [postId, load]);
 
-  return { post, thread, isLoading, refresh: load };
+  /** Background revalidation after composer actions — no skeleton. */
+  const refresh = useCallback(() => {
+    void load('silent');
+  }, [load]);
+
+  /** Full reload for the error state's retry button. */
+  const retry = useCallback(() => {
+    void load('initial');
+  }, [load]);
+
+  return { post, thread, isLoading, errored, refresh, retry };
 }
 
 // ---------------------------------------------------------------------------
@@ -144,34 +230,42 @@ export function useMyFeedPosts(status?: FeedPostStatus | null) {
   const { user } = useAuth();
   const [posts, setPosts] = useState<MyFeedPost[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const hasLoadedRef = useRef(false);
 
-  const load = useCallback(async () => {
-    if (!user) {
-      setPosts([]);
-      setIsLoading(false);
-      return;
-    }
-    setIsLoading(true);
-    try {
-      const data = await listMyFeedPosts(status);
-      setPosts(data);
-    } catch {
-      setPosts([]);
-    } finally {
-      setIsLoading(false);
-    }
-  }, [user, status]);
+  const load = useCallback(
+    async (mode: LoadMode) => {
+      if (!user) {
+        setPosts([]);
+        setIsLoading(false);
+        return;
+      }
+      if (mode === 'initial') setIsLoading(true);
+      if (mode === 'pull') setRefreshing(true);
+      try {
+        setPosts(await listMyFeedPosts(status));
+      } catch {
+        if (mode !== 'silent') setPosts([]);
+      } finally {
+        if (mode === 'initial') setIsLoading(false);
+        if (mode === 'pull') setRefreshing(false);
+      }
+    },
+    [user, status],
+  );
 
-  useEffect(() => {
-    void load();
-  }, [load]);
   useFocusEffect(
     useCallback(() => {
-      void load();
+      void load(hasLoadedRef.current ? 'silent' : 'initial');
+      hasLoadedRef.current = true;
     }, [load]),
   );
 
-  return { posts, isLoading, refresh: load };
+  const refresh = useCallback(() => {
+    void load('pull');
+  }, [load]);
+
+  return { posts, isLoading, refreshing, refresh };
 }
 
 // ---------------------------------------------------------------------------
@@ -182,34 +276,42 @@ export function useSheikhQueue() {
   const { user } = useAuth();
   const [posts, setPosts] = useState<SheikhQueueItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const hasLoadedRef = useRef(false);
 
-  const load = useCallback(async () => {
-    if (!user) {
-      setPosts([]);
-      setIsLoading(false);
-      return;
-    }
-    setIsLoading(true);
-    try {
-      const data = await listSheikhQueue();
-      setPosts(data);
-    } catch {
-      setPosts([]);
-    } finally {
-      setIsLoading(false);
-    }
-  }, [user]);
+  const load = useCallback(
+    async (mode: LoadMode) => {
+      if (!user) {
+        setPosts([]);
+        setIsLoading(false);
+        return;
+      }
+      if (mode === 'initial') setIsLoading(true);
+      if (mode === 'pull') setRefreshing(true);
+      try {
+        setPosts(await listSheikhQueue());
+      } catch {
+        if (mode !== 'silent') setPosts([]);
+      } finally {
+        if (mode === 'initial') setIsLoading(false);
+        if (mode === 'pull') setRefreshing(false);
+      }
+    },
+    [user],
+  );
 
-  useEffect(() => {
-    void load();
-  }, [load]);
   useFocusEffect(
     useCallback(() => {
-      void load();
+      void load(hasLoadedRef.current ? 'silent' : 'initial');
+      hasLoadedRef.current = true;
     }, [load]),
   );
 
-  return { posts, isLoading, refresh: load };
+  const refresh = useCallback(() => {
+    void load('pull');
+  }, [load]);
+
+  return { posts, isLoading, refreshing, refresh };
 }
 
 // ---------------------------------------------------------------------------

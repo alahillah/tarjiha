@@ -34,8 +34,19 @@ export default function FeedScreen() {
   const [categoryId, setCategoryId] = useState<string | null>(null);
 
   const { categories } = useFeedCategories();
-  const { posts, isLoading: allLoading, loadMore, refresh: refreshAll } = useFeedPosts(categoryId);
-  const { posts: myPosts, isLoading: mineLoading, refresh: refreshMine } = useMyFeedPosts();
+  const {
+    posts,
+    isLoading: allLoading,
+    refreshing: allRefreshing,
+    loadMore,
+    refresh: refreshAll,
+  } = useFeedPosts(categoryId);
+  const {
+    posts: myPosts,
+    isLoading: mineLoading,
+    refreshing: mineRefreshing,
+    refresh: refreshMine,
+  } = useMyFeedPosts();
   const { isSheikh, profile } = useSheikhProfile();
 
   const pendingForSheikh = isSheikh ? (profile?.pending_questions_count ?? 0) : 0;
@@ -180,7 +191,7 @@ export default function FeedScreen() {
             paddingBottom: insets.bottom + 32,
             flexGrow: 1,
           }}
-          refreshing={allLoading && posts.length > 0}
+          refreshing={allRefreshing}
           onRefresh={refreshAll}
           onEndReached={loadMore}
           onEndReachedThreshold={0.4}
@@ -212,7 +223,7 @@ export default function FeedScreen() {
             paddingBottom: insets.bottom + 32,
             flexGrow: 1,
           }}
-          refreshing={mineLoading && myPosts.length > 0}
+          refreshing={mineRefreshing}
           onRefresh={refreshMine}
           showsVerticalScrollIndicator={false}
           ListEmptyComponent={

@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Animated, Pressable } from 'react-native';
+import { Alert, Animated, Pressable } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useUnistyles } from 'react-native-unistyles';
 import { MaterialIcons } from '@expo/vector-icons';
-import { AudioModule, RecordingPresets, useAudioRecorder } from 'expo-audio';
+import { AudioModule, RecordingPresets, setAudioModeAsync, useAudioRecorder } from 'expo-audio';
 import * as Haptics from 'expo-haptics';
 
 import { Text } from '@tarjiha/ui';
+
+import { PLAYBACK_AUDIO_MODE, RECORDING_AUDIO_MODE } from '@/lib/audio';
 
 interface Props {
   onRecorded: (uri: string) => void;
@@ -38,32 +40,44 @@ export function AudioRecorder({ onRecorded }: Props) {
     return () => loop.stop();
   }, [recording, pulse]);
 
+  // Restore the playback session if the screen unmounts mid-recording, or the
+  // mic-enabled mode would leak and route all later playback to the earpiece.
+  const recordingRef = useRef(false);
   useEffect(
     () => () => {
       if (timerRef.current) clearInterval(timerRef.current);
+      if (recordingRef.current) void setAudioModeAsync(PLAYBACK_AUDIO_MODE).catch(() => {});
     },
     [],
   );
 
   const start = useCallback(async () => {
     const status = await AudioModule.requestRecordingPermissionsAsync();
-    if (!status.granted) return;
+    if (!status.granted) {
+      Alert.alert(t('media.permissionTitle'), t('media.micPermissionBody'));
+      return;
+    }
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
+    // iOS records silence unless the session allows recording.
+    await setAudioModeAsync(RECORDING_AUDIO_MODE);
     await recorder.prepareToRecordAsync();
     recorder.record();
+    recordingRef.current = true;
     setRecording(true);
     setDuration(0);
     timerRef.current = setInterval(() => setDuration((d) => d + 1), 1000);
-  }, [recorder]);
+  }, [recorder, t]);
 
   const stop = useCallback(async () => {
     if (timerRef.current) {
       clearInterval(timerRef.current);
       timerRef.current = null;
     }
+    recordingRef.current = false;
     setRecording(false);
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
     await recorder.stop();
+    await setAudioModeAsync(PLAYBACK_AUDIO_MODE).catch(() => {});
     if (recorder.uri) onRecorded(recorder.uri);
   }, [recorder, onRecorded]);
 

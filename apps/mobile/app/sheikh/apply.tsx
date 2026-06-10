@@ -153,7 +153,7 @@ export default function SheikhApplyScreen() {
       Alert.alert(t('sheikh.applicationPending'));
       router.back();
     } catch (err) {
-      Alert.alert('Error', err instanceof Error ? err.message : String(err));
+      Alert.alert(t('post.error'), err instanceof Error ? err.message : String(err));
     } finally {
       setSubmitting(false);
     }

@@ -109,7 +109,7 @@ export default function SheikhQueueScreen() {
   const { t } = useTranslation('feed');
   const { theme } = useUnistyles();
   const insets = useSafeAreaInsets();
-  const { posts, isLoading, refresh } = useSheikhQueue();
+  const { posts, isLoading, refreshing, refresh } = useSheikhQueue();
 
   return (
     <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
@@ -125,7 +125,7 @@ export default function SheikhQueueScreen() {
           paddingBottom: insets.bottom + 32,
           flexGrow: 1,
         }}
-        refreshing={isLoading && posts.length > 0}
+        refreshing={refreshing}
         onRefresh={refresh}
         showsVerticalScrollIndicator={false}
         ListEmptyComponent={

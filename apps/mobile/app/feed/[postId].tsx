@@ -22,6 +22,7 @@ import { useAuth } from '@/hooks/use-auth';
 import { useFeedPostDetail, useSheikhProfile } from '@/hooks/use-feed';
 import { Avatar } from '@/components/ui/Avatar';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { FeedEmptyState } from '@/components/feed/FeedEmptyState';
 import { FeedAnswerView } from '@/components/feed/FeedAnswerView';
 import { ThreadTree } from '@/components/feed/ThreadTree';
 import { AttachmentGrid } from '@/components/feed/AttachmentGrid';
@@ -40,11 +41,12 @@ import {
 export default function PostDetailScreen() {
   const { postId, anchor } = useLocalSearchParams<{ postId: string; anchor?: string }>();
   const { t, i18n } = useTranslation('feed');
+  const { t: tCommon } = useTranslation('common');
   const { theme } = useUnistyles();
   const insets = useSafeAreaInsets();
   const headerHeight = useHeaderHeight();
   const { user } = useAuth();
-  const { post, thread, isLoading, refresh } = useFeedPostDetail(postId);
+  const { post, thread, isLoading, errored, refresh, retry } = useFeedPostDetail(postId);
   const { isSheikh } = useSheikhProfile();
 
   // Discussion is collapsed by default so the scholar's answer stays the focus.
@@ -129,7 +131,7 @@ export default function PostDetailScreen() {
     }
   }, [post, refresh, t]);
 
-  if (isLoading || !post) {
+  if (isLoading) {
     return (
       <View style={{ flex: 1, backgroundColor: theme.colors.background, padding: 24, gap: 16 }}>
         <Skeleton width={120} height={22} radius={12} />
@@ -137,6 +139,21 @@ export default function PostDetailScreen() {
         <Skeleton width="60%" height={26} />
         <Skeleton width="100%" height={80} radius={12} />
         <Skeleton width="100%" height={140} radius={16} />
+      </View>
+    );
+  }
+
+  // Deleted, made private, or an unreachable deep link — not an eternal skeleton.
+  if (!post) {
+    return (
+      <View style={{ flex: 1, backgroundColor: theme.colors.background, justifyContent: 'center' }}>
+        <FeedEmptyState
+          icon="search-off"
+          title={t('detail.notFoundTitle')}
+          subtitle={t('detail.notFoundSubtitle')}
+          ctaLabel={errored ? tCommon('actions.retry') : undefined}
+          onPressCta={errored ? retry : undefined}
+        />
       </View>
     );
   }

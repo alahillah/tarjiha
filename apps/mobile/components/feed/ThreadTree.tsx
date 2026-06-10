@@ -91,7 +91,7 @@ export function ThreadTree({
   const handleDelete = useCallback(
     (node: TNode) => {
       Alert.alert(t('detail.deleteComment'), t('detail.deleteCommentConfirm'), [
-        { text: t('common:cancel', { defaultValue: 'Cancel' }), style: 'cancel' },
+        { text: t('common:actions.cancel'), style: 'cancel' },
         {
           text: t('detail.deleteComment'),
           style: 'destructive',
@@ -100,7 +100,7 @@ export function ThreadTree({
               await deleteFeedComment(node.id);
               onChanged();
             } catch {
-              /* ignore */
+              Alert.alert(t('detail.deleteFailed'));
             }
           },
         },

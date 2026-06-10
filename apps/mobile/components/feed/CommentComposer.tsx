@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, I18nManager, Pressable, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, I18nManager, Pressable, TextInput, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useUnistyles } from 'react-native-unistyles';
 import { MaterialIcons } from '@expo/vector-icons';
@@ -61,11 +61,12 @@ export function CommentComposer({
       setMediaKey((k) => k + 1);
       onSent();
     } catch {
-      /* keep text so the user can retry */
+      // Keep text + attachments so the user can retry, but say it failed.
+      Alert.alert(t('detail.commentFailed'));
     } finally {
       setSending(false);
     }
-  }, [text, attachments, mediaUploading, sending, postId, parentCommentId, onSent]);
+  }, [text, attachments, mediaUploading, sending, postId, parentCommentId, onSent, t]);
 
   return (
     <View style={{ gap: 8 }}>
@@ -109,7 +110,7 @@ export function CommentComposer({
             onPress={onCancel}
             hitSlop={8}
             accessibilityRole="button"
-            accessibilityLabel={t('common:cancel', { defaultValue: 'Cancel' })}
+            accessibilityLabel={t('common:actions.cancel')}
             style={{ width: 32, height: 38, alignItems: 'center', justifyContent: 'center' }}
           >
             <MaterialIcons name="close" size={20} color={theme.colors.textMuted} />

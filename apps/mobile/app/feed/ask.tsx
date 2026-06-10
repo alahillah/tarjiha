@@ -81,7 +81,7 @@ export default function AskScreen() {
 
   const submit = useCallback(async () => {
     if (!title.trim()) {
-      Alert.alert(t('post.error'), t('post.title'));
+      Alert.alert(t('post.error'), t('post.titleRequired'));
       return;
     }
     setSubmitting(true);
