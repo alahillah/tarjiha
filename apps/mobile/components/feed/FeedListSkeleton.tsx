@@ -7,19 +7,16 @@ import { Skeleton } from '@/components/ui/Skeleton';
 function SkeletonCard() {
   return (
     <Card elevation="low">
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-        <Skeleton width={38} height={38} radius={19} />
-        <View style={{ gap: 6 }}>
-          <Skeleton width={120} height={13} />
-          <Skeleton width={64} height={11} />
-        </View>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+        <Skeleton width={28} height={28} radius={14} />
+        <Skeleton width={110} height={12} />
+        <Skeleton width={48} height={11} />
       </View>
-      <View style={{ marginTop: 14, gap: 8 }}>
+      <View style={{ marginTop: 12 }}>
         <Skeleton width="92%" height={16} />
-        <Skeleton width="70%" height={14} />
       </View>
-      <View style={{ marginTop: 14 }}>
-        <Skeleton width="100%" height={56} radius={10} />
+      <View style={{ marginTop: 12 }}>
+        <Skeleton width="100%" height={240} radius={12} />
       </View>
     </Card>
   );

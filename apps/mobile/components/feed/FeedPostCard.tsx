@@ -10,7 +10,6 @@ import { Card, Text } from '@tarjiha/ui';
 
 import { Avatar } from '@/components/ui/Avatar';
 import { pickI18n, timeAgo, type FeedPostListItem } from '@/lib/feed';
-import { PostStatusBadge } from './PostStatusBadge';
 import { MediaThumb } from './MediaThumb';
 
 export function FeedPostCard({ post }: { post: FeedPostListItem }) {
@@ -19,10 +18,8 @@ export function FeedPostCard({ post }: { post: FeedPostListItem }) {
   const router = useRouter();
 
   const title = pickI18n(post.title, i18n.language);
-  const body = pickI18n(post.body, i18n.language);
   const category = pickI18n(post.category_name, i18n.language);
   const ago = timeAgo(post.created_at);
-  const isAnswered = post.status !== 'pending_sheikh';
   // Lead with the question's own media; otherwise preview the scholar answer's.
   const media = post.post_media ?? post.answer_media;
 
@@ -49,17 +46,19 @@ export function FeedPostCard({ post }: { post: FeedPostListItem }) {
       })}
     >
       <Card elevation="low">
-        {/* Author header */}
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-          <Avatar name={post.author_name} size={38} />
-          <View style={{ flex: 1 }}>
-            <Text variant="label" numberOfLines={1}>
-              {post.author_name}
-            </Text>
-            <Text variant="caption" color="textMuted" style={{ fontSize: 12 }}>
-              {t(ago.key, ago.vars)}
-            </Text>
-          </View>
+        {/* Author header — avatar, name and time share one compact line */}
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          <Avatar name={post.author_name} size={28} />
+          <Text variant="label" numberOfLines={1} style={{ flexShrink: 1 }}>
+            {post.author_name}
+          </Text>
+          <Text variant="caption" color="textMuted" style={{ fontSize: 12 }}>
+            ·
+          </Text>
+          <Text variant="caption" color="textMuted" numberOfLines={1} style={{ fontSize: 12 }}>
+            {t(ago.key, ago.vars)}
+          </Text>
+          <View style={{ flex: 1 }} />
           {category ? (
             <View
               style={{
@@ -76,88 +75,44 @@ export function FeedPostCard({ post }: { post: FeedPostListItem }) {
           ) : null}
         </View>
 
-        {/* Question */}
-        <View style={{ marginTop: 12, gap: 4 }}>
-          <Text variant="headingSm" numberOfLines={2}>
-            {title}
-          </Text>
-          {body ? (
-            <Text variant="bodyMuted" numberOfLines={2} style={{ fontSize: 14 }}>
-              {body}
-            </Text>
-          ) : null}
-        </View>
+        {/* Question title only — details and the answer live on the post screen */}
+        <Text variant="headingSm" numberOfLines={2} style={{ marginTop: 10 }}>
+          {title}
+        </Text>
 
         {/* Media preview (question media preferred, else the answer's) */}
         {media ? (
-          <View style={{ marginTop: 12 }}>
+          <View style={{ marginTop: 10 }}>
             <MediaThumb
               attachment={media}
               onPress={open}
-              style={{ width: '100%', aspectRatio: 16 / 9 }}
+              style={{ width: '100%', aspectRatio: 4 / 5 }}
             />
           </View>
         ) : null}
-
-        {/* Answer highlight or awaiting-status */}
-        <View style={{ marginTop: 12 }}>
-          {isAnswered ? (
-            <View
-              style={{
-                borderRadius: theme.radii.md,
-                backgroundColor: theme.colors.brandSoft,
-                paddingVertical: 10,
-                paddingHorizontal: 12,
-                gap: 6,
-                borderStartWidth: 3,
-                borderStartColor: theme.colors.brand,
-              }}
-            >
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                <Avatar name={post.sheikh_name} size={22} variant="sheikh" />
-                <Text
-                  variant="caption"
-                  color="brand"
-                  numberOfLines={1}
-                  style={{ fontWeight: '700', flex: 1 }}
-                >
-                  {post.sheikh_name}
-                </Text>
-              </View>
-              {post.answer_preview ? (
-                <Text variant="body" numberOfLines={2} style={{ fontSize: 14 }}>
-                  {post.answer_preview}
-                </Text>
-              ) : (
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                  <MaterialIcons name="graphic-eq" size={16} color={theme.colors.brand} />
-                  <Text variant="caption" color="brand" style={{ fontWeight: '600' }}>
-                    {t('card.voiceAnswer')}
-                  </Text>
-                </View>
-              )}
-            </View>
-          ) : (
-            <PostStatusBadge status={post.status} />
-          )}
-        </View>
 
         {/* Action bar */}
         <View
           style={{
             flexDirection: 'row',
             alignItems: 'center',
-            marginTop: 14,
-            paddingTop: 12,
+            marginTop: 12,
+            paddingTop: 10,
             borderTopWidth: 1,
             borderTopColor: theme.colors.border,
           }}
         >
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-            <MaterialIcons name="chat-bubble-outline" size={16} color={theme.colors.textMuted} />
-            <Text variant="caption" color="textMuted" style={{ fontWeight: '600' }}>
-              {post.comment_count > 0 ? String(post.comment_count) : t('card.comment')}
-            </Text>
+          <View
+            accessible
+            accessibilityLabel={t('card.comment')}
+            style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}
+          >
+            <MaterialIcons name="chat-bubble-outline" size={18} color={theme.colors.textMuted} />
+            {post.comment_count > 0 ? (
+              <Text variant="caption" color="textMuted" style={{ fontWeight: '600' }}>
+                {String(post.comment_count)}
+              </Text>
+            ) : null}
           </View>
 
           <View style={{ flex: 1 }} />
@@ -168,18 +123,11 @@ export function FeedPostCard({ post }: { post: FeedPostListItem }) {
             accessibilityRole="button"
             accessibilityLabel={t('card.share')}
             style={({ pressed }) => ({
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: 6,
-              paddingVertical: 4,
-              paddingHorizontal: 6,
+              padding: 4,
               opacity: pressed ? 0.6 : 1,
             })}
           >
-            <MaterialIcons name="share" size={16} color={theme.colors.textMuted} />
-            <Text variant="caption" color="textMuted" style={{ fontWeight: '600' }}>
-              {t('card.share')}
-            </Text>
+            <MaterialIcons name="share" size={18} color={theme.colors.textMuted} />
           </Pressable>
         </View>
       </Card>
