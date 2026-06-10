@@ -203,7 +203,7 @@ export default function SheikhApplyScreen() {
           <MaterialIcons
             name={isVerified ? 'verified' : isPending ? 'hourglass-top' : 'cancel'}
             size={60}
-            color={isVerified ? theme.colors.brand : isPending ? '#F59E0B' : theme.colors.danger}
+            color={isVerified ? theme.colors.brand : isPending ? theme.colors.warning : theme.colors.danger}
           />
           <Text variant="headingMd" style={{ textAlign: 'center' }}>
             {isVerified

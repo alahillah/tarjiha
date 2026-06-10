@@ -23,6 +23,7 @@ import { useAuth } from '@/hooks/use-auth';
 import { useAvailableSheikhs, useFeedCategories } from '@/hooks/use-feed';
 import { SheikhSelector } from '@/components/feed/SheikhSelector';
 import { MediaPickerRow } from '@/components/feed/MediaPickerRow';
+import { Chip } from '@/components/ui/Chip';
 import {
   createFeedPost,
   pickI18n,
@@ -114,7 +115,7 @@ export default function AskScreen() {
 
       <ScrollView
         style={{ flex: 1 }}
-        contentContainerStyle={{ padding: 20, gap: 20 }}
+        contentContainerStyle={{ padding: 16, gap: 20 }}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
@@ -243,7 +244,7 @@ export default function AskScreen() {
           <Switch
             value={!isPublic}
             onValueChange={(v) => setIsPublic(!v)}
-            trackColor={{ true: theme.colors.brand }}
+            trackColor={{ false: theme.colors.border, true: theme.colors.brand }}
           />
         </View>
       </ScrollView>
@@ -251,7 +252,7 @@ export default function AskScreen() {
       {/* Sticky submit */}
       <View
         style={{
-          paddingHorizontal: 20,
+          paddingHorizontal: 16,
           paddingTop: 12,
           paddingBottom: insets.bottom + 12,
           borderTopWidth: 1,
@@ -287,37 +288,3 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
   );
 }
 
-function Chip({ label, active, onPress }: { label: string; active: boolean; onPress: () => void }) {
-  const { theme } = useUnistyles();
-  return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="radio"
-      accessibilityState={{ selected: active }}
-      style={({ pressed }) => ({
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 6,
-        paddingHorizontal: 14,
-        paddingVertical: 9,
-        borderRadius: theme.radii.pill,
-        backgroundColor: active ? theme.colors.brand : theme.colors.surface,
-        borderWidth: 1,
-        borderColor: active ? theme.colors.brand : theme.colors.border,
-        opacity: pressed ? 0.85 : 1,
-      })}
-    >
-      {active ? <MaterialIcons name="check" size={15} color={theme.colors.textOnBrand} /> : null}
-      <Text
-        variant="caption"
-        style={{
-          fontSize: 13,
-          color: active ? theme.colors.textOnBrand : theme.colors.text,
-          fontWeight: active ? '700' : '500',
-        }}
-      >
-        {label}
-      </Text>
-    </Pressable>
-  );
-}

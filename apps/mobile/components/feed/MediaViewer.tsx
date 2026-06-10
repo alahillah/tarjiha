@@ -2,6 +2,7 @@ import { Modal, Pressable, StyleSheet, View } from 'react-native';
 import { Image } from 'expo-image';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useTranslation } from 'react-i18next';
 import { MaterialIcons } from '@expo/vector-icons';
 
 import { getPublicMediaUrl, type FeedAttachment } from '@/lib/feed';
@@ -33,6 +34,7 @@ function VideoStage({ uri }: { uri: string }) {
  * dismiss); videos play via expo-video with native controls.
  */
 export function MediaViewer({ attachment, onClose }: Props) {
+  const { t } = useTranslation('common');
   const insets = useSafeAreaInsets();
   const isVideo = attachment?.kind === 'video';
   const uri = attachment ? getPublicMediaUrl(attachment.storage_path) : null;
@@ -49,7 +51,7 @@ export function MediaViewer({ attachment, onClose }: Props) {
         <Pressable
           onPress={onClose}
           accessibilityRole="button"
-          accessibilityLabel="Close"
+          accessibilityLabel={t('actions.close')}
           style={{ position: 'absolute', top: insets.top + 8, right: 16, zIndex: 2, padding: 8 }}
         >
           <MaterialIcons name="close" size={30} color="#fff" />

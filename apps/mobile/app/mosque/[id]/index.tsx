@@ -102,7 +102,7 @@ export default function MosqueDetailScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
-      <NavStack.Screen options={{ title: title || 'Mosque', headerShown: true }} />
+      <NavStack.Screen options={{ title, headerShown: true }} />
       <ScrollView contentContainerStyle={{ padding: theme.spacing.xl, gap: theme.spacing.lg }}>
         {loading ? (
           <ActivityIndicator color={theme.colors.brand} />
@@ -111,7 +111,7 @@ export default function MosqueDetailScreen() {
             {error}
           </Text>
         ) : !mosque ? (
-          <Text variant="bodyMuted">Not found.</Text>
+          <Text variant="bodyMuted">{t('home.notFound')}</Text>
         ) : (
           <Stack gap="md">
             {mosque.banner_url ? (

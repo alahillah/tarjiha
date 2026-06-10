@@ -4,6 +4,7 @@ import { useFonts } from 'expo-font';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { AppState, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import * as Notifications from 'expo-notifications';
 import { setAudioModeAsync } from 'expo-audio';
 import 'react-native-reanimated';
@@ -19,7 +20,7 @@ void setAudioModeAsync({
 
 // Side-effect import: registers Tarjiha themes/breakpoints with Unistyles.
 // MUST run before any component that calls StyleSheet.create from @tarjiha/ui.
-import '@tarjiha/ui';
+import { themes as tarjihaThemes } from '@tarjiha/ui';
 
 import { I18nProvider } from '@/i18n/I18nProvider';
 import { ProfileLocaleSync } from '@/i18n/ProfileLocaleSync';
@@ -213,10 +214,40 @@ export default function RootLayout() {
   );
 }
 
+/**
+ * React Navigation theme derived from the Tarjiha palette so native chrome
+ * (stack headers, back buttons, tab bar background) matches the app instead
+ * of the stock iOS blue / plain white defaults.
+ */
+function buildNavTheme(scheme: 'light' | 'dark') {
+  const base = scheme === 'dark' ? DarkTheme : DefaultTheme;
+  const c = tarjihaThemes[scheme].colors;
+  return {
+    ...base,
+    colors: {
+      ...base.colors,
+      primary: c.brand,
+      background: c.background,
+      card: c.surface,
+      text: c.text,
+      border: c.border,
+      notification: c.danger,
+    },
+  };
+}
+
+const navThemes = {
+  light: buildNavTheme('light'),
+  dark: buildNavTheme('dark'),
+} as const;
+
 function ThemedRoot() {
   const { effective } = useThemePreference();
+  const { t } = useTranslation('feed');
+  const { t: tMosque } = useTranslation('mosque');
+  const { t: tMore } = useTranslation('more');
   return (
-    <ThemeProvider value={effective === 'dark' ? DarkTheme : DefaultTheme}>
+    <ThemeProvider value={navThemes[effective]}>
       <ProfileLocaleSync />
       <AuthGate>
         <Stack screenOptions={{ headerBackButtonDisplayMode: 'minimal', headerBackTitle: '' }}>
@@ -235,17 +266,17 @@ function ThemedRoot() {
           <Stack.Screen name="adhkar/[category]" options={{ headerShown: true }} />
           <Stack.Screen name="no-network" options={{ headerShown: false }} />
           <Stack.Screen name="mosque/[id]" options={{ headerShown: true }} />
-          <Stack.Screen name="mosque/[id]/iqamah" options={{ headerShown: true, title: 'Manage Iqamah' }} />
-          <Stack.Screen name="mosque/[id]/overrides" options={{ headerShown: true, title: 'Special day overrides' }} />
-          <Stack.Screen name="mosque/flag" options={{ headerShown: true, presentation: 'modal', title: 'Report mosque' }} />
-          <Stack.Screen name="feed/ask" options={{ headerShown: true, presentation: 'modal', title: 'Ask a question' }} />
-          <Stack.Screen name="feed/[postId]" options={{ headerShown: true, title: 'Question' }} />
-          <Stack.Screen name="feed/my-posts" options={{ headerShown: true, title: 'My questions' }} />
-          <Stack.Screen name="feed/sheikh-queue" options={{ headerShown: true, title: 'Sheikh queue' }} />
-          <Stack.Screen name="sheikh/apply" options={{ headerShown: true, presentation: 'modal', title: 'Apply to be a Sheikh' }} />
+          <Stack.Screen name="mosque/[id]/iqamah" options={{ headerShown: true, title: tMosque('iqamah.manage.title') }} />
+          <Stack.Screen name="mosque/[id]/overrides" options={{ headerShown: true, title: tMosque('overrides.manage.title') }} />
+          <Stack.Screen name="mosque/flag" options={{ headerShown: true, presentation: 'modal', title: tMosque('flag.title') }} />
+          <Stack.Screen name="feed/ask" options={{ headerShown: true, presentation: 'modal', title: t('askQuestion') }} />
+          <Stack.Screen name="feed/[postId]" options={{ headerShown: true, title: t('detail.question') }} />
+          <Stack.Screen name="feed/my-posts" options={{ headerShown: true, title: t('myQuestions') }} />
+          <Stack.Screen name="feed/sheikh-queue" options={{ headerShown: true, title: t('sheikh.queue') }} />
+          <Stack.Screen name="sheikh/apply" options={{ headerShown: true, presentation: 'modal', title: tMore('rows.applySheikh') }} />
         </Stack>
       </AuthGate>
-      <StatusBar style="auto" />
+      <StatusBar style={effective === 'dark' ? 'light' : 'dark'} />
     </ThemeProvider>
   );
 }

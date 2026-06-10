@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import { FlatList, Pressable, View } from 'react-native';
+import { FlatList, I18nManager, Pressable, View } from 'react-native';
 import { Stack, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
@@ -94,7 +94,11 @@ function QueueRow({ post }: { post: SheikhQueueItem }) {
           <Text variant="caption" color="brand" style={{ fontWeight: '700' }}>
             {t('sheikh.answerQuestion')}
           </Text>
-          <MaterialIcons name="arrow-forward" size={16} color={theme.colors.brand} />
+          <MaterialIcons
+            name={I18nManager.isRTL ? 'arrow-back' : 'arrow-forward'}
+            size={16}
+            color={theme.colors.brand}
+          />
         </View>
       </Card>
     </Pressable>

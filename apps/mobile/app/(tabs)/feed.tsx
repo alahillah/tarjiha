@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { FlatList, Pressable, View } from 'react-native';
+import { FlatList, I18nManager, Pressable, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
@@ -20,6 +20,7 @@ import { MyPostCard } from '@/components/feed/MyPostCard';
 import { FeedCategoryFilter } from '@/components/feed/FeedCategoryFilter';
 import { FeedListSkeleton } from '@/components/feed/FeedListSkeleton';
 import { FeedEmptyState } from '@/components/feed/FeedEmptyState';
+import { SegmentedControl } from '@/components/ui/SegmentedControl';
 
 type Segment = 'all' | 'mine';
 
@@ -50,7 +51,6 @@ export default function FeedScreen() {
   }, [router]);
 
   const selectSegment = useCallback((next: Segment) => {
-    Haptics.selectionAsync().catch(() => {});
     setSegment(next);
   }, []);
 
@@ -78,7 +78,11 @@ export default function FeedScreen() {
           >
             {t('banner.sheikhQueue', { count: pendingForSheikh })}
           </Text>
-          <MaterialIcons name="chevron-right" size={22} color={theme.colors.textOnBrand} />
+          <MaterialIcons
+            name={I18nManager.isRTL ? 'chevron-left' : 'chevron-right'}
+            size={22}
+            color={theme.colors.textOnBrand}
+          />
         </Pressable>
       ) : null}
 
@@ -152,55 +156,15 @@ export default function FeedScreen() {
       </View>
 
       {/* Segmented control */}
-      <View
-        style={{
-          flexDirection: 'row',
-          marginHorizontal: 16,
-          marginBottom: 8,
-          padding: 4,
-          borderRadius: theme.radii.pill,
-          backgroundColor: theme.colors.surfaceMuted,
-        }}
-      >
-        {(['all', 'mine'] as Segment[]).map((seg) => {
-          const active = seg === segment;
-          return (
-            <Pressable
-              key={seg}
-              onPress={() => selectSegment(seg)}
-              accessibilityRole="tab"
-              accessibilityState={{ selected: active }}
-              style={{
-                flex: 1,
-                paddingVertical: 8,
-                borderRadius: theme.radii.pill,
-                alignItems: 'center',
-                backgroundColor: active ? theme.colors.surface : 'transparent',
-                ...(active
-                  ? {
-                      shadowColor: '#000',
-                      shadowOpacity: 0.08,
-                      shadowRadius: 4,
-                      shadowOffset: { width: 0, height: 1 },
-                      elevation: 1,
-                    }
-                  : {}),
-              }}
-            >
-              <Text
-                variant="caption"
-                style={{
-                  fontSize: 14,
-                  fontWeight: active ? '700' : '500',
-                  color: active ? theme.colors.text : theme.colors.textMuted,
-                }}
-              >
-                {t(`segments.${seg}`)}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </View>
+      <SegmentedControl
+        options={[
+          { value: 'all', label: t('segments.all') },
+          { value: 'mine', label: t('segments.mine') },
+        ]}
+        value={segment}
+        onChange={selectSegment}
+        style={{ marginHorizontal: 16, marginBottom: 8 }}
+      />
 
       {/* List */}
       {isAll ? (

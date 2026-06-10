@@ -3,50 +3,48 @@ import React from 'react';
 import { Alert } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
+import { useUnistyles } from 'react-native-unistyles';
 
 import { HapticTab } from '@/components/haptic-tab';
-import { IconSymbol } from '@/components/ui/icon-symbol';
-import { Colors } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useNetworkStatus } from '@/hooks/use-network-status';
 
 export default function TabLayout() {
-  const colorScheme = useColorScheme();
+  const { theme } = useUnistyles();
   const { isOnline } = useNetworkStatus();
   const { t } = useTranslation('feed');
+  const { t: tCommon } = useTranslation('common');
+
+  const requireNetwork = (e: { preventDefault: () => void }) => {
+    if (!isOnline) {
+      e.preventDefault();
+      Alert.alert(tCommon('offline.title'), tCommon('offline.message'));
+    }
+  };
 
   return (
     <Tabs
       screenOptions={{
-        tabBarActiveTintColor: Colors[colorScheme ?? 'light'].tint,
+        tabBarActiveTintColor: theme.colors.brand,
+        tabBarInactiveTintColor: theme.colors.textMuted,
         headerShown: false,
         tabBarButton: HapticTab,
       }}>
       <Tabs.Screen
         name="index"
         options={{
-          title: 'Home',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="house.fill" color={color} />,
+          title: tCommon('tabs.home'),
+          tabBarIcon: ({ color }) => <MaterialIcons size={28} name="home" color={color} />,
         }}
       />
       <Tabs.Screen
         name="explore"
         options={{
-          title: 'Discover',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="paperplane.fill" color={color} />,
+          title: tCommon('tabs.discover'),
+          tabBarIcon: ({ color }) => (
+            <MaterialIcons size={28} name="travel-explore" color={color} />
+          ),
         }}
-        listeners={{
-          tabPress: (e) => {
-            if (!isOnline) {
-              e.preventDefault();
-              Alert.alert(
-                'No Internet Connection',
-                'Connect to the internet to discover mosques.',
-                [{ text: 'OK' }],
-              );
-            }
-          },
-        }}
+        listeners={{ tabPress: requireNetwork }}
       />
       <Tabs.Screen
         name="feed"
@@ -54,23 +52,12 @@ export default function TabLayout() {
           title: t('tab'),
           tabBarIcon: ({ color }) => <MaterialIcons size={28} name="forum" color={color} />,
         }}
-        listeners={{
-          tabPress: (e) => {
-            if (!isOnline) {
-              e.preventDefault();
-              Alert.alert(
-                'No Internet Connection',
-                'Connect to the internet to view the feed.',
-                [{ text: 'OK' }],
-              );
-            }
-          },
-        }}
+        listeners={{ tabPress: requireNetwork }}
       />
       <Tabs.Screen
         name="more"
         options={{
-          title: 'More',
+          title: tCommon('tabs.more'),
           tabBarIcon: ({ color }) => <MaterialIcons size={28} name="more-horiz" color={color} />,
         }}
       />

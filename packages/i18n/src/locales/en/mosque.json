@@ -29,7 +29,8 @@
       "quran": "Quran",
       "adhkar": "Adhkar",
       "qibla": "Qibla"
-    }
+    },
+    "notFound": "Mosque not found."
   },
   "add": {
     "title": "Add a mosque",

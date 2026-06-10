@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ActivityIndicator, Modal, Pressable, View } from 'react-native';
+import { ActivityIndicator, I18nManager, Modal, Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useUnistyles } from 'react-native-unistyles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -40,7 +40,7 @@ export function ReportSheet({ target, onClose, onReported }: Props) {
 
   return (
     <Modal visible={!!target} transparent animationType="slide" onRequestClose={onClose}>
-      <Pressable style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.45)' }} onPress={onClose} />
+      <Pressable style={{ flex: 1, backgroundColor: theme.colors.overlay }} onPress={onClose} />
       <View
         style={{
           backgroundColor: theme.colors.background,
@@ -89,7 +89,11 @@ export function ReportSheet({ target, onClose, onReported }: Props) {
             {submitting === r ? (
               <ActivityIndicator size="small" color={theme.colors.brand} />
             ) : (
-              <MaterialIcons name="chevron-right" size={20} color={theme.colors.textMuted} />
+              <MaterialIcons
+                name={I18nManager.isRTL ? 'chevron-left' : 'chevron-right'}
+                size={20}
+                color={theme.colors.textMuted}
+              />
             )}
           </Pressable>
         ))}

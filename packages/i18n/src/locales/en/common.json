@@ -2,6 +2,11 @@
   "appName": "Tarjiha",
   "tagline": "Your mosque, in your pocket",
   "or": "or",
+  "tabs": {
+    "home": "Home",
+    "discover": "Discover",
+    "more": "More"
+  },
   "actions": {
     "continue": "Continue",
     "cancel": "Cancel",
@@ -12,7 +17,8 @@
     "retry": "Try again",
     "join": "Join",
     "leave": "Leave",
-    "confirm": "Confirm"
+    "confirm": "Confirm",
+    "close": "Close"
   },
   "language": {
     "label": "Language",
@@ -40,5 +46,9 @@
       "isha": "Isha",
       "jumuah": "Jumu'ah"
     }
+  },
+  "media": {
+    "play": "Play",
+    "pause": "Pause"
   }
 }

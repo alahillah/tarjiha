@@ -11,6 +11,7 @@ import { Box, Button, Card, Stack, Text } from '@tarjiha/ui';
 
 import { fetchNearbyMosques, pickLocalizedName, type NearbyMosque } from '@/lib/mosques';
 import { openDirectionsTo } from '@/lib/maps/directions';
+import { SegmentedControl } from '@/components/ui/SegmentedControl';
 
 type Coords = { lat: number; lng: number };
 type Mode = 'find' | 'add';
@@ -32,7 +33,7 @@ function PlanBadge({ tier }: { tier: NearbyMosque['plan_tier'] }) {
       style={{
         paddingHorizontal: 8,
         paddingVertical: 2,
-        borderRadius: 999,
+        borderRadius: theme.radii.pill,
         backgroundColor: theme.colors.brand,
       }}
     >
@@ -52,7 +53,7 @@ function VerifiedBadge({ status }: { status: NearbyMosque['claim_status'] }) {
       style={{
         paddingHorizontal: 8,
         paddingVertical: 2,
-        borderRadius: 999,
+        borderRadius: theme.radii.pill,
         borderWidth: 1,
         borderColor: theme.colors.brand,
       }}
@@ -133,56 +134,20 @@ export default function DiscoverScreen() {
     if (coords) void load(coords);
   }, [coords, load]);
 
-  const Segment = ({ value, label, icon }: { value: Mode; label: string; icon: 'search' | 'add-location-alt' }) => {
-    const active = mode === value;
-    return (
-      <Pressable
-        onPress={() => setMode(value)}
-        accessibilityRole="button"
-        accessibilityState={{ selected: active }}
-        style={{
-          flex: 1,
-          flexDirection: 'row',
-          alignItems: 'center',
-          justifyContent: 'center',
-          gap: 6,
-          paddingVertical: 10,
-          borderRadius: 10,
-          backgroundColor: active ? theme.colors.surface : 'transparent',
-        }}
-      >
-        <MaterialIcons
-          name={icon}
-          size={18}
-          color={active ? theme.colors.brand : theme.colors.textMuted}
-        />
-        <Text
-          variant="label"
-          style={{ color: active ? theme.colors.text : theme.colors.textMuted }}
-        >
-          {label}
-        </Text>
-      </Pressable>
-    );
-  };
-
   const renderHeader = () => (
     <Box paddingX="xl" paddingY="lg" gap="md">
       <Stack gap="xs">
         <Text variant="displayMd">{t('nearby.title')}</Text>
         <Text variant="bodyMuted">{t('nearby.subtitle')}</Text>
       </Stack>
-      <View
-        style={{
-          flexDirection: 'row',
-          padding: 4,
-          borderRadius: 12,
-          backgroundColor: theme.colors.brandSoft,
-        }}
-      >
-        <Segment value="find" label={t('nearby.tabFind')} icon="search" />
-        <Segment value="add" label={t('nearby.tabAdd')} icon="add-location-alt" />
-      </View>
+      <SegmentedControl
+        options={[
+          { value: 'find', label: t('nearby.tabFind'), icon: 'search' },
+          { value: 'add', label: t('nearby.tabAdd'), icon: 'add-location-alt' },
+        ]}
+        value={mode}
+        onChange={setMode}
+      />
       {mode === 'find' ? (
         <>
           <View style={{ flexDirection: 'row', gap: theme.spacing.sm, flexWrap: 'wrap' }}>

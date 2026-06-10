@@ -1,5 +1,6 @@
 import { useCallback } from 'react';
 import { Pressable, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { useUnistyles } from 'react-native-unistyles';
 import { MaterialIcons } from '@expo/vector-icons';
 import { useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
@@ -19,6 +20,7 @@ function formatTime(seconds: number): string {
  * "Play audio" pill with something that actually shows playback state.
  */
 export function AudioPlayer({ url }: { url: string }) {
+  const { t } = useTranslation('common');
   const { theme } = useUnistyles();
   const player = useAudioPlayer(url);
   const status = useAudioPlayerStatus(player);
@@ -51,7 +53,7 @@ export function AudioPlayer({ url }: { url: string }) {
       <Pressable
         onPress={toggle}
         accessibilityRole="button"
-        accessibilityLabel={status.playing ? 'Pause' : 'Play'}
+        accessibilityLabel={status.playing ? t('media.pause') : t('media.play')}
         hitSlop={8}
         style={{
           width: 40,
