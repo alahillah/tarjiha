@@ -85,6 +85,11 @@
     "deletedByAuthor": "[Deleted]",
     "commentFailed": "Could not send. Check your connection and try again.",
     "deleteFailed": "Could not delete. Try again.",
+    "edited": "edited",
+    "editQuestion": "Edit question",
+    "editAnswer": "Edit answer",
+    "editComment": "Edit comment",
+    "editFailed": "Could not save your changes. Try again.",
     "notFoundTitle": "Question unavailable",
     "notFoundSubtitle": "It may have been removed or made private.",
     "viewReplies_one": "View 1 reply",
@@ -175,5 +180,11 @@
     "dAgo": "{{d}}d ago",
     "moAgo": "{{mo}}mo ago",
     "yAgo": "{{y}}y ago"
+  },
+  "inbox": {
+    "title": "Notifications",
+    "emptyTitle": "No notifications yet",
+    "emptySubtitle": "Answers, comments and replies on your questions will appear here.",
+    "markAllRead": "Mark all read"
   }
 }

@@ -6,7 +6,12 @@ import { MaterialIcons } from '@expo/vector-icons';
 
 import { Text } from '@tarjiha/ui';
 
-import { deleteFeedComment, type FeedAttachment, type ThreadNode as TNode } from '@/lib/feed';
+import {
+  deleteFeedComment,
+  updateFeedComment,
+  type FeedAttachment,
+  type ThreadNode as TNode,
+} from '@/lib/feed';
 import { ThreadNode } from './ThreadNode';
 import { CommentComposer } from './CommentComposer';
 
@@ -32,6 +37,10 @@ interface Props {
   highlightId?: string | null;
   /** Reports the anchored row's Y offset (within this tree) for scroll-to. */
   onAnchorLayout?: (y: number) => void;
+  /** Comment ids with unread notifications — their rows report layout too. */
+  watchedIds?: Set<string>;
+  /** Reports a watched row's Y offset (within this tree) for seen-receipts. */
+  onWatchedRowLayout?: (id: string, y: number) => void;
 }
 
 /**
@@ -78,6 +87,8 @@ export function ThreadTree({
   anchorId,
   highlightId,
   onAnchorLayout,
+  watchedIds,
+  onWatchedRowLayout,
 }: Props) {
   const { t } = useTranslation('feed');
   const { theme } = useUnistyles();
@@ -87,6 +98,39 @@ export function ThreadTree({
   // The single top-level composer. Opens on tap (like the inline reply box) so
   // only one input is ever visible — no always-on sticky footer field.
   const [composingTop, setComposingTop] = useState(false);
+
+  // Which node is being edited in place. Editing and replying are mutually
+  // exclusive so only one input is ever on screen.
+  const [editingId, setEditingId] = useState<string | null>(null);
+
+  const handleReply = useCallback(
+    (node: TNode) => {
+      setEditingId(null);
+      onReplyingToChange(node.id);
+    },
+    [onReplyingToChange],
+  );
+
+  const handleEditStart = useCallback(
+    (node: TNode) => {
+      onReplyingToChange(null);
+      setEditingId(node.id);
+    },
+    [onReplyingToChange],
+  );
+
+  const handleEditSave = useCallback(
+    async (node: TNode, body: string) => {
+      try {
+        await updateFeedComment(node.id, body || null);
+        setEditingId(null);
+        onChanged();
+      } catch {
+        Alert.alert(t('detail.editFailed'));
+      }
+    },
+    [onChanged, t],
+  );
 
   const handleDelete = useCallback(
     (node: TNode) => {
@@ -165,8 +209,12 @@ export function ThreadTree({
         <View
           key={node.id}
           onLayout={
-            anchorId === node.id && onAnchorLayout
-              ? (e) => onAnchorLayout(e.nativeEvent.layout.y)
+            (anchorId === node.id && onAnchorLayout) || watchedIds?.has(node.id)
+              ? (e) => {
+                  if (anchorId === node.id) onAnchorLayout?.(e.nativeEvent.layout.y);
+                  if (watchedIds?.has(node.id))
+                    onWatchedRowLayout?.(node.id, e.nativeEvent.layout.y);
+                }
               : undefined
           }
         >
@@ -175,9 +223,13 @@ export function ThreadTree({
             indent={Math.min(node.depth, INDENT_CAP) * INDENT_STEP}
             isOwn={!!currentUserId && node.user_id === currentUserId}
             isHighlighted={node.id === highlightId}
-            onReply={(n) => onReplyingToChange(n.id)}
+            isEditing={node.id === editingId}
+            onReply={handleReply}
             onDelete={handleDelete}
             onReport={onReport}
+            onEditStart={handleEditStart}
+            onEditCancel={() => setEditingId(null)}
+            onEditSave={handleEditSave}
             onOpenMedia={onOpenMedia}
           />
           {replyingTo === node.id ? (

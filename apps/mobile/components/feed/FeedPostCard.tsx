@@ -57,6 +57,7 @@ export function FeedPostCard({ post }: { post: FeedPostListItem }) {
           </Text>
           <Text variant="caption" color="textMuted" numberOfLines={1} style={{ fontSize: 12 }}>
             {t(ago.key, ago.vars)}
+            {post.edited_at ? ` · ${t('detail.edited')}` : ''}
           </Text>
           <View style={{ flex: 1 }} />
           {category ? (

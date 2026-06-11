@@ -135,7 +135,9 @@ export default function DiscoverScreen() {
   }, [coords, load]);
 
   const renderHeader = () => (
-    <Box paddingX="xl" paddingY="lg" gap="md">
+    // Top inset already comes from the list's contentContainerStyle — no extra
+    // top padding here so the title lines up with the Q&A feed header.
+    <Box paddingX="xl" paddingY="lg" gap="md" style={{ paddingTop: 0 }}>
       <Stack gap="xs">
         <Text variant="displayMd">{t('nearby.title')}</Text>
         <Text variant="bodyMuted">{t('nearby.subtitle')}</Text>

@@ -71,6 +71,7 @@ export interface ThreadNode {
   created_at: string;
   reply_count: number;
   attachments: FeedAttachment[];
+  edited_at: string | null;
 }
 
 export type FeedContentType = 'post' | 'answer' | 'comment';
@@ -109,6 +110,7 @@ export interface FeedPostListItem {
   language: AppLocale;
   created_at: string;
   answered_at: string | null;
+  edited_at: string | null;
 }
 
 export interface FeedPostDetail {
@@ -136,6 +138,9 @@ export interface FeedPostDetail {
   answer_is_deleted: boolean;
   post_attachments: FeedAttachment[];
   answer_attachments: FeedAttachment[];
+  edited_at: string | null;
+  answer_sheikh_id: string | null;
+  answer_edited_at: string | null;
 }
 
 export interface FeedCategory {
@@ -192,6 +197,7 @@ export interface MyFeedPost {
   language: AppLocale;
   created_at: string;
   answered_at: string | null;
+  edited_at: string | null;
 }
 
 export interface SheikhQueueItem {
@@ -274,6 +280,25 @@ export async function createFeedPost(input: {
   return data;
 }
 
+/**
+ * Author-only edit of the question's title/body. Replaces the whole i18n blob
+ * (questions are authored in a single language, mirroring createFeedPost) and
+ * stamps edited_at server-side so the post is marked as edited.
+ */
+export async function updateFeedPost(postId: string, title: I18nText, body?: I18nText) {
+  // Name cast needed until types.gen.ts is regenerated after `db push`.
+  const { data, error } = await supabase.rpc(
+    'update_feed_post' as never,
+    {
+      p_post_id: postId,
+      p_title: title,
+      p_body: body ?? {},
+    } as never,
+  );
+  if (error) throw error;
+  return data;
+}
+
 export async function togglePostVisibility(postId: string, isPublic: boolean) {
   const { error } = await supabase.rpc('toggle_post_visibility', {
     p_post_id: postId,
@@ -312,6 +337,24 @@ export async function submitFeedAnswer(
     p_audio_path: audioPath ?? null,
     p_attachments: attachments,
   } as never);
+  if (error) throw error;
+  return data;
+}
+
+/**
+ * Edit the written body of an answer (answering sheikh only). Audio, the
+ * transcript and attachments are untouched; the server keeps the answer
+ * non-empty and stamps edited_at.
+ */
+export async function updateFeedAnswer(answerId: string, body: string | null) {
+  // Name cast needed until types.gen.ts is regenerated after `db push`.
+  const { data, error } = await supabase.rpc(
+    'update_feed_answer' as never,
+    {
+      p_answer_id: answerId,
+      p_body: body,
+    } as never,
+  );
   if (error) throw error;
   return data;
 }
@@ -492,6 +535,20 @@ export async function createFeedComment(
     p_parent_comment_id: parentCommentId ?? null,
     p_attachments: attachments,
   } as never);
+  if (error) throw error;
+  return data;
+}
+
+/** Author-only edit of a reply's body; the server stamps edited_at. */
+export async function updateFeedComment(commentId: string, body: string | null) {
+  // Name cast needed until types.gen.ts is regenerated after `db push`.
+  const { data, error } = await supabase.rpc(
+    'update_feed_comment' as never,
+    {
+      p_comment_id: commentId,
+      p_body: body,
+    } as never,
+  );
   if (error) throw error;
   return data;
 }

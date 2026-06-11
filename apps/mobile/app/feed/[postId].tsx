@@ -7,6 +7,7 @@ import {
   Pressable,
   ScrollView,
   Share,
+  TextInput,
   View,
 } from 'react-native';
 import { Stack, useLocalSearchParams } from 'expo-router';
@@ -20,6 +21,7 @@ import { Button, Stack as VStack, Text } from '@tarjiha/ui';
 
 import { useAuth } from '@/hooks/use-auth';
 import { useFeedPostDetail, useSheikhProfile } from '@/hooks/use-feed';
+import { useThreadReadReceipts } from '@/hooks/use-inbox';
 import { Avatar } from '@/components/ui/Avatar';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { FeedEmptyState } from '@/components/feed/FeedEmptyState';
@@ -34,6 +36,7 @@ import {
   pickI18n,
   timeAgo,
   togglePostVisibility,
+  updateFeedPost,
   type FeedAttachment,
   type FeedContentType,
 } from '@/lib/feed';
@@ -58,6 +61,17 @@ export default function PostDetailScreen() {
     null,
   );
 
+  // Author edit of the question's title/body, in place of the static text.
+  const [editingQuestion, setEditingQuestion] = useState(false);
+  const [titleDraft, setTitleDraft] = useState('');
+  const [bodyDraft, setBodyDraft] = useState('');
+  const [savingQuestion, setSavingQuestion] = useState(false);
+
+  // WhatsApp-style seen-receipts: unread notifications for this post are
+  // marked read only when their node (answer / comment row) scrolls into
+  // view. The screen feeds scroll + layout geometry into the hook below.
+  const receipts = useThreadReadReceipts(postId);
+
   // Deep-link (search result / notification tap): scroll to the anchored comment
   // and flash a highlight. We add the tree's offset within the scroll content to
   // the anchored row's offset within the tree, then scroll once both are known.
@@ -80,8 +94,9 @@ export default function PostDetailScreen() {
       treeOffsetRef.current = e.nativeEvent.layout.y;
       treeLaidOutRef.current = true;
       tryScrollToAnchor();
+      receipts.onTreeLayout(e.nativeEvent.layout.y);
     },
-    [tryScrollToAnchor],
+    [tryScrollToAnchor, receipts],
   );
 
   const onAnchorRowLayout = useCallback(
@@ -134,6 +149,33 @@ export default function PostDetailScreen() {
     }
   }, [post, refresh, t]);
 
+  // Drafts start from the post's own language (the one it was authored in),
+  // and the whole title/body i18n blob is replaced on save — mirroring ask.tsx.
+  const startEditingQuestion = useCallback(() => {
+    if (!post) return;
+    setTitleDraft(pickI18n(post.title, post.language));
+    setBodyDraft(pickI18n(post.body, post.language));
+    setEditingQuestion(true);
+  }, [post]);
+
+  const saveQuestionEdit = useCallback(async () => {
+    if (!post || !titleDraft.trim()) return;
+    setSavingQuestion(true);
+    try {
+      await updateFeedPost(
+        post.id,
+        { [post.language]: titleDraft.trim() },
+        bodyDraft.trim() ? { [post.language]: bodyDraft.trim() } : {},
+      );
+      setEditingQuestion(false);
+      refresh();
+    } catch (err) {
+      Alert.alert(t('detail.editFailed'), err instanceof Error ? err.message : String(err));
+    } finally {
+      setSavingQuestion(false);
+    }
+  }, [post, titleDraft, bodyDraft, refresh, t]);
+
   if (isLoading) {
     return (
       <View style={{ flex: 1, backgroundColor: theme.colors.background, padding: 24, gap: 16 }}>
@@ -164,6 +206,16 @@ export default function PostDetailScreen() {
   const body = pickI18n(post.body, i18n.language);
   const category = pickI18n(post.category_name, i18n.language);
   const ago = timeAgo(post.created_at);
+
+  const editInputStyle = {
+    backgroundColor: theme.colors.surface,
+    borderColor: theme.colors.border,
+    borderWidth: 1,
+    borderRadius: theme.radii.md,
+    color: theme.colors.text,
+    padding: 14,
+    fontSize: 16,
+  } as const;
 
   return (
     <KeyboardAvoidingView
@@ -197,6 +249,9 @@ export default function PostDetailScreen() {
         }}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
+        onLayout={(e) => receipts.onViewportLayout(e.nativeEvent.layout.height)}
+        onScroll={(e) => receipts.onScroll(e.nativeEvent.contentOffset.y)}
+        scrollEventThrottle={64}
       >
         {/* Question */}
         <VStack gap="md">
@@ -218,13 +273,54 @@ export default function PostDetailScreen() {
             <PostStatusBadge status={post.status} size="sm" />
           </View>
 
-          <Text variant="headingLg">{title}</Text>
+          {editingQuestion ? (
+            <VStack gap="sm">
+              <TextInput
+                value={titleDraft}
+                onChangeText={setTitleDraft}
+                autoFocus
+                maxLength={200}
+                placeholder={t('post.titlePlaceholder')}
+                placeholderTextColor={theme.colors.textMuted}
+                style={[editInputStyle, { fontWeight: '600' }]}
+              />
+              <TextInput
+                value={bodyDraft}
+                onChangeText={setBodyDraft}
+                multiline
+                maxLength={2000}
+                placeholder={t('post.bodyPlaceholder')}
+                placeholderTextColor={theme.colors.textMuted}
+                style={[editInputStyle, { minHeight: 120, textAlignVertical: 'top' }]}
+              />
+              <View style={{ flexDirection: 'row', gap: 8 }}>
+                <Button
+                  label={tCommon('actions.cancel')}
+                  onPress={() => setEditingQuestion(false)}
+                  variant="secondary"
+                  size="sm"
+                  disabled={savingQuestion}
+                />
+                <Button
+                  label={tCommon('actions.save')}
+                  onPress={saveQuestionEdit}
+                  size="sm"
+                  disabled={!titleDraft.trim() || savingQuestion}
+                  loading={savingQuestion}
+                />
+              </View>
+            </VStack>
+          ) : (
+            <>
+              <Text variant="headingLg">{title}</Text>
 
-          {body ? (
-            <Text variant="body" style={{ lineHeight: 24 }}>
-              {body}
-            </Text>
-          ) : null}
+              {body ? (
+                <Text variant="body" style={{ lineHeight: 24 }}>
+                  {body}
+                </Text>
+              ) : null}
+            </>
+          )}
 
           {post.post_attachments?.length ? (
             <AttachmentGrid attachments={post.post_attachments} onOpen={setViewerMedia} />
@@ -234,33 +330,49 @@ export default function PostDetailScreen() {
             <Avatar name={post.author_name} size={28} />
             <Text variant="caption" color="textMuted">
               {t('detail.askedBy', { name: post.author_name })} · {t(ago.key, ago.vars)}
+              {post.edited_at ? ` · ${t('detail.edited')}` : ''}
             </Text>
           </View>
 
-          {isAuthor && hasAnswer ? (
-            <Button
-              label={post.is_public ? t('detail.makePrivate') : t('detail.makePublic')}
-              onPress={handleToggleVisibility}
-              variant="secondary"
-              size="sm"
-              leftIcon={
-                <MaterialIcons
-                  name={post.is_public ? 'lock-outline' : 'public'}
-                  size={16}
-                  color={theme.colors.text}
+          {isAuthor && !editingQuestion ? (
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+              <Button
+                label={t('detail.editQuestion')}
+                onPress={startEditingQuestion}
+                variant="secondary"
+                size="sm"
+                leftIcon={<MaterialIcons name="edit" size={16} color={theme.colors.text} />}
+              />
+              {hasAnswer ? (
+                <Button
+                  label={post.is_public ? t('detail.makePrivate') : t('detail.makePublic')}
+                  onPress={handleToggleVisibility}
+                  variant="secondary"
+                  size="sm"
+                  leftIcon={
+                    <MaterialIcons
+                      name={post.is_public ? 'lock-outline' : 'public'}
+                      size={16}
+                      color={theme.colors.text}
+                    />
+                  }
                 />
-              }
-            />
+              ) : null}
+            </View>
           ) : null}
         </VStack>
 
         {/* Answer */}
         {hasAnswer ? (
-          <VStack gap="sm">
+          <VStack gap="sm" onLayout={(e) => receipts.onAnswerLayout(e.nativeEvent.layout.y)}>
             <Text variant="headingSm">{t('detail.answer')}</Text>
             <FeedAnswerView
               post={post}
               onOpenMedia={setViewerMedia}
+              canEdit={
+                !post.answer_is_deleted && !!post.answer_id && post.answer_sheikh_id === user?.id
+              }
+              onEdited={refresh}
               onReport={() => {
                 if (post.answer_id) setReportTarget({ type: 'answer', id: post.answer_id });
               }}
@@ -303,6 +415,8 @@ export default function PostDetailScreen() {
               anchorId={anchor ?? null}
               highlightId={highlightId}
               onAnchorLayout={onAnchorRowLayout}
+              watchedIds={receipts.watchedIds}
+              onWatchedRowLayout={receipts.onWatchedRowLayout}
             />
           </View>
         ) : null}

@@ -3,7 +3,7 @@ import { Stack, useRouter, useSegments, type Href } from 'expo-router';
 import { useFonts } from 'expo-font';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef } from 'react';
-import { AppState, View } from 'react-native';
+import { AppState, Platform, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import * as Notifications from 'expo-notifications';
 import { setAudioModeAsync } from 'expo-audio';
@@ -39,6 +39,7 @@ const NETWORK_REQUIRED_ROOTS = new Set([
   'mosque',
   'my-mosques',
   'notifications',
+  'inbox',
   'invites',
   'profile',
   'staff',
@@ -57,6 +58,13 @@ function routeRequiresNetwork(segments: string[]) {
   }
   return NETWORK_REQUIRED_ROOTS.has(group);
 }
+
+// expo-notifications has no web support: its hooks hit the native module and
+// throw an UnavailabilityError at mount, taking down the whole tree. Platform
+// is fixed for the app's lifetime, so swapping in a no-op keeps hook order
+// stable while letting web render with notifications disabled.
+const useLastNotificationResponse: typeof Notifications.useLastNotificationResponse =
+  Platform.OS === 'web' ? () => null : Notifications.useLastNotificationResponse;
 
 /** Maps a push-notification payload to its in-app destination. */
 function notificationTarget(data: Record<string, unknown>): Href | null {
@@ -139,7 +147,7 @@ function AuthGate({ children }: { children: React.ReactNode }) {
   // the tap launched a killed app, losing the deep link). Navigation waits until
   // the auth/onboarding gate has settled so its redirects don't stomp the push;
   // the handled-id ref keeps one response from routing twice.
-  const lastNotificationResponse = Notifications.useLastNotificationResponse();
+  const lastNotificationResponse = useLastNotificationResponse();
   const handledNotificationRef = useRef<string | null>(null);
   useEffect(() => {
     if (!lastNotificationResponse) return;
@@ -269,6 +277,7 @@ function ThemedRoot() {
           <Stack.Screen name="profile" options={{ headerShown: true }} />
           <Stack.Screen name="my-mosques" options={{ headerShown: true }} />
           <Stack.Screen name="notifications" options={{ headerShown: true }} />
+          <Stack.Screen name="inbox" options={{ headerShown: true, title: t('inbox.title') }} />
           <Stack.Screen name="language" options={{ headerShown: true }} />
           <Stack.Screen name="appearance" options={{ headerShown: true }} />
           <Stack.Screen name="qibla" options={{ headerShown: false }} />

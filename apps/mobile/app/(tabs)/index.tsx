@@ -13,6 +13,7 @@ import { useMyMosques } from '@/hooks/use-my-mosques';
 import { HomePrayerTimes } from '@/components/home/HomePrayerTimes';
 import { HomeFeed } from '@/components/home/HomeFeed';
 import { QuickActions } from '@/components/home/QuickActions';
+import { NotificationBell } from '@/components/home/NotificationBell';
 
 export default function HomeScreen() {
   const { t } = useTranslation('mosque');
@@ -69,7 +70,9 @@ export default function HomeScreen() {
         />
       }
     >
-      <Box paddingX="xl" paddingY="md" gap="md">
+      {/* Top inset already comes from the ScrollView's contentContainerStyle —
+          no extra top padding here so the header lines up with the Q&A feed. */}
+      <Box paddingX="xl" paddingY="md" gap="md" style={{ paddingTop: 0 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           {/* The real app icon (ink square, cream ت, green dots) — never tint
               the brand mark, it flattens the two-tone identity. */}
@@ -84,6 +87,8 @@ export default function HomeScreen() {
               {t('home.greeting')}
             </Text>
           </View>
+          {/* Last child of the flex row → top-right in LTR, top-left in RTL. */}
+          <NotificationBell />
         </View>
 
         <HomePrayerTimes

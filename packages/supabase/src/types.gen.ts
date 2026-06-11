@@ -236,6 +236,7 @@ export type Database = {
           created_at: string
           deleted_at: string | null
           deleted_by: string | null
+          edited_at: string | null
           id: string
           post_id: string
           removed_reason: string | null
@@ -253,6 +254,7 @@ export type Database = {
           created_at?: string
           deleted_at?: string | null
           deleted_by?: string | null
+          edited_at?: string | null
           id?: string
           post_id: string
           removed_reason?: string | null
@@ -270,6 +272,7 @@ export type Database = {
           created_at?: string
           deleted_at?: string | null
           deleted_by?: string | null
+          edited_at?: string | null
           id?: string
           post_id?: string
           removed_reason?: string | null
@@ -375,10 +378,11 @@ export type Database = {
       }
       feed_comments: {
         Row: {
-          body: string
+          body: string | null
           created_at: string
           deleted_at: string | null
           deleted_by: string | null
+          edited_at: string | null
           id: string
           parent_comment_id: string | null
           post_id: string
@@ -387,10 +391,11 @@ export type Database = {
           user_id: string
         }
         Insert: {
-          body: string
+          body?: string | null
           created_at?: string
           deleted_at?: string | null
           deleted_by?: string | null
+          edited_at?: string | null
           id?: string
           parent_comment_id?: string | null
           post_id: string
@@ -399,10 +404,11 @@ export type Database = {
           user_id: string
         }
         Update: {
-          body?: string
+          body?: string | null
           created_at?: string
           deleted_at?: string | null
           deleted_by?: string | null
+          edited_at?: string | null
           id?: string
           parent_comment_id?: string | null
           post_id?: string
@@ -434,9 +440,12 @@ export type Database = {
           body: Json
           category_id: string | null
           created_at: string
+          edited_at: string | null
           id: string
           is_public: boolean
           language: Database["public"]["Enums"]["app_locale"]
+          removed_at: string | null
+          removed_by: string | null
           search_doc: unknown
           status: Database["public"]["Enums"]["feed_post_status"]
           title: Json
@@ -449,9 +458,12 @@ export type Database = {
           body?: Json
           category_id?: string | null
           created_at?: string
+          edited_at?: string | null
           id?: string
           is_public?: boolean
           language?: Database["public"]["Enums"]["app_locale"]
+          removed_at?: string | null
+          removed_by?: string | null
           search_doc?: unknown
           status?: Database["public"]["Enums"]["feed_post_status"]
           title: Json
@@ -464,9 +476,12 @@ export type Database = {
           body?: Json
           category_id?: string | null
           created_at?: string
+          edited_at?: string | null
           id?: string
           is_public?: boolean
           language?: Database["public"]["Enums"]["app_locale"]
+          removed_at?: string | null
+          removed_by?: string | null
           search_doc?: unknown
           status?: Database["public"]["Enums"]["feed_post_status"]
           title?: Json
@@ -1315,6 +1330,50 @@ export type Database = {
           },
         ]
       }
+      user_notifications: {
+        Row: {
+          body: Json
+          created_at: string
+          data: Json
+          id: string
+          kind: Database["public"]["Enums"]["notif_kind"]
+          post_id: string | null
+          read_at: string | null
+          title: Json
+          user_id: string
+        }
+        Insert: {
+          body?: Json
+          created_at?: string
+          data?: Json
+          id?: string
+          kind: Database["public"]["Enums"]["notif_kind"]
+          post_id?: string | null
+          read_at?: string | null
+          title: Json
+          user_id: string
+        }
+        Update: {
+          body?: Json
+          created_at?: string
+          data?: Json
+          id?: string
+          kind?: Database["public"]["Enums"]["notif_kind"]
+          post_id?: string | null
+          read_at?: string | null
+          title?: Json
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_notifications_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "feed_posts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
@@ -1533,10 +1592,11 @@ export type Database = {
           p_post_id: string
         }
         Returns: {
-          body: string
+          body: string | null
           created_at: string
           deleted_at: string | null
           deleted_by: string | null
+          edited_at: string | null
           id: string
           parent_comment_id: string | null
           post_id: string
@@ -1567,9 +1627,12 @@ export type Database = {
           body: Json
           category_id: string | null
           created_at: string
+          edited_at: string | null
           id: string
           is_public: boolean
           language: Database["public"]["Enums"]["app_locale"]
+          removed_at: string | null
+          removed_by: string | null
           search_doc: unknown
           status: Database["public"]["Enums"]["feed_post_status"]
           title: Json
@@ -1597,8 +1660,10 @@ export type Database = {
           answer_audio_path: string
           answer_body: string
           answer_created_at: string
+          answer_edited_at: string
           answer_id: string
           answer_is_deleted: boolean
+          answer_sheikh_id: string
           answer_transcript: string
           answer_transcript_status: Database["public"]["Enums"]["transcript_status"]
           answered_at: string
@@ -1608,6 +1673,7 @@ export type Database = {
           category_id: string
           category_name: Json
           created_at: string
+          edited_at: string
           id: string
           is_public: boolean
           language: Database["public"]["Enums"]["app_locale"]
@@ -1650,6 +1716,7 @@ export type Database = {
           website_url: string
         }[]
       }
+      get_unread_thread_count: { Args: never; Returns: number }
       has_mosque_permission: {
         Args: { p_mosque: string; p_perm: string; p_user: string }
         Returns: boolean
@@ -1699,7 +1766,12 @@ export type Database = {
         }[]
       }
       list_feed_posts: {
-        Args: { p_category_id?: string; p_cursor?: string; p_limit?: number }
+        Args: {
+          p_category_id?: string
+          p_cursor?: string
+          p_cursor_id?: string
+          p_limit?: number
+        }
         Returns: {
           answer_media: Json
           answer_preview: string
@@ -1711,6 +1783,7 @@ export type Database = {
           category_name: Json
           comment_count: number
           created_at: string
+          edited_at: string
           id: string
           language: Database["public"]["Enums"]["app_locale"]
           post_media: Json
@@ -1806,6 +1879,7 @@ export type Database = {
           category_name: Json
           comment_count: number
           created_at: string
+          edited_at: string
           id: string
           is_public: boolean
           language: Database["public"]["Enums"]["app_locale"]
@@ -1824,6 +1898,18 @@ export type Database = {
           mosque_id: string
           mosque_name: string
           role: Database["public"]["Enums"]["mosque_role"]
+        }[]
+      }
+      list_notification_threads: {
+        Args: { p_before?: string; p_limit?: number }
+        Returns: {
+          first_unread_anchor: string
+          latest_created_at: string
+          latest_kind: Database["public"]["Enums"]["notif_kind"]
+          latest_title: Json
+          post_id: string
+          post_title: Json
+          unread_count: number
         }[]
       }
       list_post_comments: {
@@ -1846,6 +1932,7 @@ export type Database = {
           body: string
           created_at: string
           depth: number
+          edited_at: string
           id: string
           is_deleted: boolean
           parent_comment_id: string
@@ -1868,6 +1955,8 @@ export type Database = {
           user_id: string
         }[]
       }
+      mark_all_notifications_read: { Args: never; Returns: undefined }
+      mark_notifications_read: { Args: { p_ids: string[] }; Returns: undefined }
       mosque_admin_overview: {
         Args: { p_mosque: string }
         Returns: {
@@ -2120,6 +2209,7 @@ export type Database = {
           created_at: string
           deleted_at: string | null
           deleted_by: string | null
+          edited_at: string | null
           id: string
           post_id: string
           removed_reason: string | null
@@ -2146,9 +2236,12 @@ export type Database = {
           body: Json
           category_id: string | null
           created_at: string
+          edited_at: string | null
           id: string
           is_public: boolean
           language: Database["public"]["Enums"]["app_locale"]
+          removed_at: string | null
+          removed_by: string | null
           search_doc: unknown
           status: Database["public"]["Enums"]["feed_post_status"]
           title: Json
@@ -2225,6 +2318,82 @@ export type Database = {
         SetofOptions: {
           from: "*"
           to: "events"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      update_feed_answer: {
+        Args: { p_answer_id: string; p_body: string }
+        Returns: {
+          audio_path: string | null
+          body: string | null
+          created_at: string
+          deleted_at: string | null
+          deleted_by: string | null
+          edited_at: string | null
+          id: string
+          post_id: string
+          removed_reason: string | null
+          search_doc: unknown
+          sheikh_id: string
+          transcript: string | null
+          transcript_status:
+            | Database["public"]["Enums"]["transcript_status"]
+            | null
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "feed_answers"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      update_feed_comment: {
+        Args: { p_body: string; p_comment_id: string }
+        Returns: {
+          body: string | null
+          created_at: string
+          deleted_at: string | null
+          deleted_by: string | null
+          edited_at: string | null
+          id: string
+          parent_comment_id: string | null
+          post_id: string
+          removed_reason: string | null
+          search_doc: unknown
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "feed_comments"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      update_feed_post: {
+        Args: { p_body?: Json; p_post_id: string; p_title: Json }
+        Returns: {
+          answered_at: string | null
+          assigned_sheikh_id: string | null
+          body: Json
+          category_id: string | null
+          created_at: string
+          edited_at: string | null
+          id: string
+          is_public: boolean
+          language: Database["public"]["Enums"]["app_locale"]
+          removed_at: string | null
+          removed_by: string | null
+          search_doc: unknown
+          status: Database["public"]["Enums"]["feed_post_status"]
+          title: Json
+          updated_at: string
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "feed_posts"
           isOneToOne: true
           isSetofReturn: false
         }

@@ -107,7 +107,9 @@ export default function MoreScreen() {
       style={{ flex: 1, backgroundColor: theme.colors.background }}
       contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: 32 }}
     >
-      <Box paddingX="xl" paddingY="lg" gap="lg">
+      {/* Top inset already comes from the ScrollView's contentContainerStyle —
+          no extra top padding here so the title lines up with the Q&A feed. */}
+      <Box paddingX="xl" paddingY="lg" gap="lg" style={{ paddingTop: 0 }}>
         <Stack gap="xs">
           <Text variant="displayMd">{t('title')}</Text>
           <Text variant="bodyMuted">{displayName}</Text>
