@@ -501,10 +501,86 @@
     }
   },
   "quran": {
-    "intro": "اضغط على أي سورة لفتحها في quran.com.",
     "searchPlaceholder": "ابحث بالاسم أو الرقم",
     "verses_one": "آية",
-    "verses_other": "آيات"
+    "verses_other": "آيات",
+    "continueReading": "تابع القراءة",
+    "position": "صفحة {{page}} · الجزء {{juz}}",
+    "pageN": "صفحة {{page}}",
+    "juzN": "الجزء {{n}}",
+    "goToPage": "الانتقال إلى صفحة",
+    "open": "فتح",
+    "tabs": {
+      "surahs": "السور",
+      "juz": "الأجزاء",
+      "bookmarks": "العلامات"
+    },
+    "reader": {
+      "notDownloadedTitle": "سورة {{surah}} لم تُنزَّل بعد",
+      "notDownloadedBody": "نزّلها مرة واحدة ({{size}} ك.ب) واقرأها دون اتصال دائمًا.",
+      "downloadSurah": "تنزيل السورة"
+    },
+    "downloads": {
+      "title": "تنزيلات القرآن",
+      "storageUsed": "المساحة المستخدمة",
+      "textSection": "نص المصحف",
+      "translationsSection": "الترجمات",
+      "audioSection": "التلاوات الصوتية",
+      "completeText": "نص القرآن كاملًا",
+      "chaptersOf": "{{downloaded}} من {{total}} سورة",
+      "downloadAll": "تنزيل الكل",
+      "download": "تنزيل",
+      "remove": "إزالة",
+      "removeAll": "إزالة جميع التنزيلات",
+      "removeAllConfirm": "سيُحذف كل ما نُزِّل من نص القرآن والترجمات والتلاوات من هذا الجهاز. ويبقى القرآن على بُعد تنزيلة واحدة.",
+      "cancel": "إلغاء",
+      "queued_one": "عنصر واحد في قائمة الانتظار",
+      "queued_two": "عنصران في قائمة الانتظار",
+      "queued_few": "{{count}} عناصر في قائمة الانتظار",
+      "queued_many": "{{count}} عنصرًا في قائمة الانتظار",
+      "queued_other": "{{count}} عنصر في قائمة الانتظار",
+      "downloading": "جارٍ التنزيل…",
+      "requiresConnection": "اتصل بالإنترنت للتنزيل",
+      "notEnoughSpace": "لا توجد مساحة كافية على هذا الجهاز",
+      "failedRetry": "فشل التنزيل — اضغط لإعادة المحاولة",
+      "updateAvailable": "يتوفر محتوى قرآني محدَّث",
+      "updateNow": "تحديث التنزيلات"
+    },
+    "settings": {
+      "title": "إعدادات القراءة",
+      "readingTheme": "نمط القراءة",
+      "theme_auto": "تلقائي",
+      "theme_light": "فاتح",
+      "theme_sepia": "ورقي",
+      "theme_dark": "ليلي",
+      "fontSize": "حجم الخط",
+      "fontSmaller": "تصغير الخط",
+      "fontBigger": "تكبير الخط",
+      "reciter": "القارئ",
+      "translationLang": "الترجمة"
+    },
+    "ayah": {
+      "play": "تشغيل من هنا",
+      "bookmark": "إضافة علامة",
+      "removeBookmark": "إزالة العلامة",
+      "copy": "نسخ",
+      "copied": "نُسخت الآية",
+      "share": "مشاركة",
+      "translation": "الترجمة",
+      "downloadTranslation": "نزّل الترجمات لقراءتها هنا"
+    },
+    "audio": {
+      "husary": "محمود خليل الحصري",
+      "abdulbasit": "عبد الباسط عبد الصمد",
+      "downloadSurahAudio": "تنزيل التلاوة للاستماع دون اتصال",
+      "streaming": "بث مباشر",
+      "returnToPlayback": "العودة إلى التلاوة"
+    },
+    "a11y": {
+      "back": "رجوع",
+      "play": "تشغيل",
+      "pause": "إيقاف مؤقت"
+    }
   },
   "adhkar": {
     "intro": "أذكار صحيحة من الكتاب والسنة. المصادر: البخاري، مسلم، أبو داود، الترمذي، وابن ماجه بتصحيح/تحسين الألباني.",

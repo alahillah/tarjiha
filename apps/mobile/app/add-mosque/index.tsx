@@ -58,7 +58,7 @@ export default function LocationStep() {
         <MapPicker value={current} onChange={({ lat, lng }) => patch({ lat, lng })} />
       </View>
       <ScrollView style={{ maxHeight: 320 }} contentContainerStyle={{ paddingBottom: 24 }}>
-        <Box padding="xl" gap="md">
+        <Box paddingX="lg" paddingY="xl" gap="md">
           <Text variant="bodyMuted">{t('add.locationHelp')}</Text>
 
           {denied ? (

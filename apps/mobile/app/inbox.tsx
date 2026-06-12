@@ -49,7 +49,7 @@ export default function InboxScreen() {
             flexDirection: 'row',
             alignItems: 'center',
             gap: 12,
-            paddingHorizontal: 20,
+            paddingHorizontal: 16,
             paddingVertical: 14,
             backgroundColor: pressed ? theme.colors.surfaceMuted : 'transparent',
           })}

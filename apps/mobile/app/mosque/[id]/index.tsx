@@ -103,7 +103,7 @@ export default function MosqueDetailScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
       <NavStack.Screen options={{ title, headerShown: true }} />
-      <ScrollView contentContainerStyle={{ padding: theme.spacing.xl, gap: theme.spacing.lg }}>
+      <ScrollView contentContainerStyle={{ paddingHorizontal: theme.spacing.lg, paddingVertical: theme.spacing.xl, gap: theme.spacing.lg }}>
         {loading ? (
           <ActivityIndicator color={theme.colors.brand} />
         ) : error ? (

@@ -173,7 +173,7 @@ export default function AdhkarCategoryScreen() {
           accessibilityLabel={t('adhkar.a11y.counter', { count, total: item.count })}
           style={{ flex: 1 }}
         >
-          <Box paddingX="xl" paddingY="lg" gap="lg">
+          <Box paddingX="lg" paddingY="lg" gap="lg">
             <View
               style={{
                 flexDirection: 'row',

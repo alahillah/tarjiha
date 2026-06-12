@@ -51,7 +51,7 @@ export default function DetailsStep() {
       contentContainerStyle={{ paddingBottom: 64 }}
       keyboardShouldPersistTaps="handled"
     >
-      <Box padding="xl" gap="lg">
+      <Box paddingX="lg" paddingY="xl" gap="lg">
         <Stack gap="sm">
           <Text variant="label">{t('add.nameEn')}</Text>
           <TextInput

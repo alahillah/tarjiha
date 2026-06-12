@@ -199,7 +199,7 @@ export default function SheikhApplyScreen() {
         style={{ flex: 1, backgroundColor: theme.colors.background }}
         contentContainerStyle={{ paddingBottom: insets.bottom + 32 }}
       >
-        <Box paddingX="xl" paddingY="lg" gap="lg" style={{ alignItems: 'center', paddingTop: 60 }}>
+        <Box paddingX="lg" paddingY="lg" gap="lg" style={{ alignItems: 'center', paddingTop: 60 }}>
           <MaterialIcons
             name={isVerified ? 'verified' : isPending ? 'hourglass-top' : 'cancel'}
             size={60}
@@ -224,7 +224,7 @@ export default function SheikhApplyScreen() {
       contentContainerStyle={{ paddingBottom: insets.bottom + 32 }}
       keyboardShouldPersistTaps="handled"
     >
-      <Box paddingX="xl" paddingY="lg" gap="lg">
+      <Box paddingX="lg" paddingY="lg" gap="lg">
         <Text variant="displayMd">{t('sheikh.apply')}</Text>
         <Text variant="bodyMuted">{t('sheikh.applyIntro')}</Text>
 

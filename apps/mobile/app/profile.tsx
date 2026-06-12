@@ -43,7 +43,7 @@ export default function ProfileScreen() {
   return (
     <ScrollView style={{ flex: 1, backgroundColor: theme.colors.background }}>
       <NavStack.Screen options={{ title: t('rows.profile'), headerShown: true }} />
-      <Box paddingX="xl" paddingY="lg" gap="lg">
+      <Box paddingX="lg" paddingY="lg" gap="lg">
         {isLoading ? (
           <ActivityIndicator />
         ) : (

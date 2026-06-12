@@ -243,7 +243,8 @@ export default function PostDetailScreen() {
         ref={scrollRef}
         style={{ flex: 1 }}
         contentContainerStyle={{
-          padding: 20,
+          paddingHorizontal: 16,
+          paddingVertical: 20,
           gap: 20,
           paddingBottom: insets.bottom + 32,
         }}

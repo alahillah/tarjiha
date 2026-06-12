@@ -501,10 +501,83 @@
     }
   },
   "quran": {
-    "intro": "کسی بھی سورت پر دبائیں تاکہ quran.com پر کھل جائے۔",
     "searchPlaceholder": "نام یا نمبر سے تلاش کریں",
     "verses_one": "آیت",
-    "verses_other": "آیات"
+    "verses_other": "آیات",
+    "continueReading": "پڑھنا جاری رکھیں",
+    "position": "صفحہ {{page}} · پارہ {{juz}}",
+    "pageN": "صفحہ {{page}}",
+    "juzN": "پارہ {{n}}",
+    "goToPage": "صفحے پر جائیں",
+    "open": "کھولیں",
+    "tabs": {
+      "surahs": "سورتیں",
+      "juz": "پارے",
+      "bookmarks": "نشانیاں"
+    },
+    "reader": {
+      "notDownloadedTitle": "سورہ {{surah}} ابھی ڈاؤن لوڈ نہیں ہوئی",
+      "notDownloadedBody": "ایک بار ڈاؤن لوڈ کریں ({{size}} KB) اور ہمیشہ آف لائن پڑھیں۔",
+      "downloadSurah": "سورت ڈاؤن لوڈ کریں"
+    },
+    "downloads": {
+      "title": "قرآن ڈاؤن لوڈز",
+      "storageUsed": "استعمال شدہ جگہ",
+      "textSection": "مصحف کا متن",
+      "translationsSection": "تراجم",
+      "audioSection": "تلاوت کی آڈیو",
+      "completeText": "مکمل قرآنی متن",
+      "chaptersOf": "{{total}} میں سے {{downloaded}} سورتیں",
+      "downloadAll": "سب ڈاؤن لوڈ کریں",
+      "download": "ڈاؤن لوڈ",
+      "remove": "ہٹائیں",
+      "removeAll": "تمام ڈاؤن لوڈز ہٹائیں",
+      "removeAllConfirm": "اس سے ڈاؤن لوڈ شدہ قرآنی متن، تراجم اور آڈیو اس آلے سے حذف ہو جائیں گے۔ قرآن ہمیشہ صرف ایک ڈاؤن لوڈ کی دوری پر رہے گا۔",
+      "cancel": "منسوخ",
+      "queued_one": "{{count}} آئٹم قطار میں",
+      "queued_other": "{{count}} آئٹمز قطار میں",
+      "downloading": "ڈاؤن لوڈ ہو رہا ہے…",
+      "requiresConnection": "ڈاؤن لوڈ کے لیے انٹرنیٹ سے جڑیں",
+      "notEnoughSpace": "آلے پر کافی جگہ نہیں ہے",
+      "failedRetry": "ڈاؤن لوڈ ناکام — دوبارہ کوشش کے لیے دبائیں",
+      "updateAvailable": "قرآنی مواد کی نئی اپ ڈیٹ دستیاب ہے",
+      "updateNow": "ڈاؤن لوڈز اپ ڈیٹ کریں"
+    },
+    "settings": {
+      "title": "مطالعے کی ترتیبات",
+      "readingTheme": "مطالعے کا انداز",
+      "theme_auto": "خودکار",
+      "theme_light": "روشن",
+      "theme_sepia": "کاغذی",
+      "theme_dark": "شب",
+      "fontSize": "متن کا سائز",
+      "fontSmaller": "چھوٹا متن",
+      "fontBigger": "بڑا متن",
+      "reciter": "قاری",
+      "translationLang": "ترجمہ"
+    },
+    "ayah": {
+      "play": "یہاں سے چلائیں",
+      "bookmark": "نشانی لگائیں",
+      "removeBookmark": "نشانی ہٹائیں",
+      "copy": "نقل کریں",
+      "copied": "آیت نقل ہو گئی",
+      "share": "شیئر کریں",
+      "translation": "ترجمہ",
+      "downloadTranslation": "تراجم یہاں پڑھنے کے لیے ڈاؤن لوڈ کریں"
+    },
+    "audio": {
+      "husary": "محمود خلیل الحصری",
+      "abdulbasit": "عبد الباسط عبد الصمد",
+      "downloadSurahAudio": "آف لائن سننے کے لیے تلاوت ڈاؤن لوڈ کریں",
+      "streaming": "سٹریمنگ",
+      "returnToPlayback": "تلاوت پر واپس جائیں"
+    },
+    "a11y": {
+      "back": "واپس",
+      "play": "چلائیں",
+      "pause": "روکیں"
+    }
   },
   "adhkar": {
     "intro": "قرآن و سنت سے مستند اذکار۔ مآخذ: بخاری، مسلم، ابو داؤد، ترمذی، اور ابن ماجہ — البانیؒ کی تصحیح کے ساتھ۔",

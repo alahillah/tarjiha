@@ -55,7 +55,7 @@ export default function FlagMosqueScreen() {
   return (
     <ScrollView
       style={{ flex: 1, backgroundColor: theme.colors.background }}
-      contentContainerStyle={{ padding: theme.spacing.xl }}
+      contentContainerStyle={{ paddingHorizontal: theme.spacing.lg, paddingVertical: theme.spacing.xl }}
     >
       <Box>
         <Stack gap="lg">

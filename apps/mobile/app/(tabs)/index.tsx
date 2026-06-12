@@ -72,7 +72,7 @@ export default function HomeScreen() {
     >
       {/* Top inset already comes from the ScrollView's contentContainerStyle —
           no extra top padding here so the header lines up with the Q&A feed. */}
-      <Box paddingX="xl" paddingY="md" gap="md" style={{ paddingTop: 0 }}>
+      <Box paddingX="lg" paddingY="md" gap="md" style={{ paddingTop: 0 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           {/* The real app icon (ink square, cream ت, green dots) — never tint
               the brand mark, it flattens the two-tone identity. */}

@@ -82,7 +82,7 @@ export default function ReviewStep() {
       style={{ flex: 1, backgroundColor: theme.colors.background }}
       contentContainerStyle={{ paddingBottom: 64 }}
     >
-      <Box padding="xl" gap="lg">
+      <Box paddingX="lg" paddingY="xl" gap="lg">
         <Text variant="bodyMuted">{t('add.reviewHelp')}</Text>
 
         <Card>

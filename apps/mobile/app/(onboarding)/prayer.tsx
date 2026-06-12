@@ -44,7 +44,7 @@ export default function PrayerStep() {
   return (
     <View style={{ flex: 1, backgroundColor: theme.colors.background, paddingTop: 64 }}>
       <ScrollView contentContainerStyle={{ paddingBottom: 32 }}>
-        <Box padding="xl" gap="xl">
+        <Box paddingX="lg" paddingY="xl" gap="xl">
           <Stack gap="sm">
             <Text variant="caption" color="textMuted">
               {t('step', { current: 2, total: 3 })}

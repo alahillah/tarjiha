@@ -501,10 +501,83 @@
     }
   },
   "quran": {
-    "intro": "Tap any surah to open it on quran.com.",
     "searchPlaceholder": "Search by name or number",
     "verses_one": "verse",
-    "verses_other": "verses"
+    "verses_other": "verses",
+    "continueReading": "Continue reading",
+    "position": "Page {{page}} · Juz {{juz}}",
+    "pageN": "Page {{page}}",
+    "juzN": "Juz {{n}}",
+    "goToPage": "Go to page",
+    "open": "Open",
+    "tabs": {
+      "surahs": "Surahs",
+      "juz": "Juz",
+      "bookmarks": "Bookmarks"
+    },
+    "reader": {
+      "notDownloadedTitle": "{{surah}} isn't downloaded yet",
+      "notDownloadedBody": "Download it once ({{size}} KB) and read it offline, always.",
+      "downloadSurah": "Download surah"
+    },
+    "downloads": {
+      "title": "Quran downloads",
+      "storageUsed": "Storage used",
+      "textSection": "Mushaf text",
+      "translationsSection": "Translations",
+      "audioSection": "Recitation audio",
+      "completeText": "Complete Quran text",
+      "chaptersOf": "{{downloaded}} of {{total}} surahs",
+      "downloadAll": "Download all",
+      "download": "Download",
+      "remove": "Remove",
+      "removeAll": "Remove all downloads",
+      "removeAllConfirm": "This removes all downloaded Quran text, translations and audio from this device. The Quran itself is never further than one download away.",
+      "cancel": "Cancel",
+      "queued_one": "{{count}} item queued",
+      "queued_other": "{{count}} items queued",
+      "downloading": "Downloading…",
+      "requiresConnection": "Connect to the internet to download",
+      "notEnoughSpace": "Not enough free space on this device",
+      "failedRetry": "Download failed — tap to retry",
+      "updateAvailable": "Updated Quran content is available",
+      "updateNow": "Update downloads"
+    },
+    "settings": {
+      "title": "Reading settings",
+      "readingTheme": "Reading theme",
+      "theme_auto": "Auto",
+      "theme_light": "Light",
+      "theme_sepia": "Sepia",
+      "theme_dark": "Night",
+      "fontSize": "Text size",
+      "fontSmaller": "Smaller text",
+      "fontBigger": "Bigger text",
+      "reciter": "Reciter",
+      "translationLang": "Translation"
+    },
+    "ayah": {
+      "play": "Play from here",
+      "bookmark": "Bookmark",
+      "removeBookmark": "Remove bookmark",
+      "copy": "Copy",
+      "copied": "Ayah copied",
+      "share": "Share",
+      "translation": "Translation",
+      "downloadTranslation": "Download translations to read them here"
+    },
+    "audio": {
+      "husary": "Mahmoud Khalil Al-Husary",
+      "abdulbasit": "AbdulBaset AbdulSamad",
+      "downloadSurahAudio": "Download audio for offline",
+      "streaming": "Streaming",
+      "returnToPlayback": "Return to recitation"
+    },
+    "a11y": {
+      "back": "Back",
+      "play": "Play",
+      "pause": "Pause"
+    }
   },
   "adhkar": {
     "intro": "Authentic adhkar from the Qur'an and Sunnah. Sources cite Bukhari, Muslim, Abu Dawud, Tirmidhi and Ibn Majah with sahih/hasan gradings.",

@@ -70,7 +70,7 @@ export default function LanguageScreen() {
   return (
     <ScrollView style={{ flex: 1, backgroundColor: theme.colors.background }}>
       <NavStack.Screen options={{ title: t('rows.language'), headerShown: true }} />
-      <Box paddingX="xl" paddingY="lg" gap="lg">
+      <Box paddingX="lg" paddingY="lg" gap="lg">
         <Text variant="bodyMuted">{t('language.intro')}</Text>
         <Card>
           <Stack gap="none">

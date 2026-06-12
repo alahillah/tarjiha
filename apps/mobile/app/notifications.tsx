@@ -64,7 +64,7 @@ export default function NotificationsScreen() {
   return (
     <ScrollView style={{ flex: 1, backgroundColor: theme.colors.background }}>
       <NavStack.Screen options={{ title: t('rows.notifications'), headerShown: true }} />
-      <Box paddingX="xl" paddingY="lg" gap="lg">
+      <Box paddingX="lg" paddingY="lg" gap="lg">
         <Text variant="bodyMuted">{t('notifications.intro')}</Text>
 
         <Card>

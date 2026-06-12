@@ -27,6 +27,9 @@ cloudflare-env.d.ts
 supabase/.branches/
 supabase/.temp/
 
+# Quran content pipeline staging (dist/ is covered globally above)
+scripts/quran/.cache/
+
 # Logs
 *.log
 npm-debug.log*

@@ -63,7 +63,7 @@ export default function PhotosStep() {
       style={{ flex: 1, backgroundColor: theme.colors.background }}
       contentContainerStyle={{ paddingBottom: 32 }}
     >
-      <Box padding="xl" gap="lg">
+      <Box paddingX="lg" paddingY="xl" gap="lg">
         <Text variant="bodyMuted">{t('add.photosHelp')}</Text>
 
         <Stack direction="row" gap="md" style={styles.grid}>

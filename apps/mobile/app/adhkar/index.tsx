@@ -68,7 +68,7 @@ export default function AdhkarIndexScreen() {
   return (
     <ScrollView style={{ flex: 1, backgroundColor: theme.colors.background }}>
       <NavStack.Screen options={{ title: t('home.quickActions.adhkar'), headerShown: true }} />
-      <Box paddingX="xl" paddingY="lg" gap="lg">
+      <Box paddingX="lg" paddingY="lg" gap="lg">
         <Text variant="bodyMuted">{t('adhkar.intro')}</Text>
         <MenuSection>
           {ORDER.map((key, idx) => {

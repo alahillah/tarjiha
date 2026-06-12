@@ -26,7 +26,7 @@ export function ProGate({
   if (!mosqueId) return null;
   if (!isPro(entitlement)) {
     return (
-      <View style={{ padding: theme.spacing.xl }}>
+      <View style={{ paddingHorizontal: theme.spacing.lg, paddingVertical: theme.spacing.xl }}>
         <Paywall mosqueId={mosqueId} feature={feature} />
       </View>
     );

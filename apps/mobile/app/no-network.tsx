@@ -20,7 +20,7 @@ export default function NoNetworkScreen() {
   };
 
   return (
-    <Box flex={1} padding="xl" bg="background">
+    <Box flex={1} paddingX="lg" paddingY="xl" bg="background">
       <Stack flex={1} justify="center" gap="lg">
         <Text variant="headingLg">{t('offline.title')}</Text>
         <Text variant="bodyMuted">{t('offline.message')}</Text>

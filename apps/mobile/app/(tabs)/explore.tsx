@@ -137,7 +137,7 @@ export default function DiscoverScreen() {
   const renderHeader = () => (
     // Top inset already comes from the list's contentContainerStyle — no extra
     // top padding here so the title lines up with the Q&A feed header.
-    <Box paddingX="xl" paddingY="lg" gap="md" style={{ paddingTop: 0 }}>
+    <Box paddingX="lg" paddingY="lg" gap="md" style={{ paddingTop: 0 }}>
       <Stack gap="xs">
         <Text variant="displayMd">{t('nearby.title')}</Text>
         <Text variant="bodyMuted">{t('nearby.subtitle')}</Text>
@@ -182,7 +182,7 @@ export default function DiscoverScreen() {
   );
 
   const renderAddPanel = () => (
-    <Box paddingX="xl" paddingY="md" gap="md">
+    <Box paddingX="lg" paddingY="md" gap="md">
       <Card>
         <Stack gap="md">
           <Text variant="bodyMuted">{t('nearby.addIntro')}</Text>
@@ -204,7 +204,7 @@ export default function DiscoverScreen() {
     return (
       <Link href={{ pathname: '/mosque/[id]', params: { id: item.id } }} asChild>
         <Pressable>
-          <Box paddingX="xl" paddingY="sm">
+          <Box paddingX="lg" paddingY="sm">
             <Card>
               <Stack gap="sm">
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: theme.spacing.sm }}>
@@ -255,7 +255,7 @@ export default function DiscoverScreen() {
   const renderEmpty = () => {
     if (loading || locating || !coords) return null;
     return (
-      <Box padding="xl" gap="md">
+      <Box paddingX="lg" paddingY="xl" gap="md">
         <Text variant="bodyMuted">
           {t('nearby.empty', { km: Math.round(DEFAULT_RADIUS_M / 1000) })}
         </Text>

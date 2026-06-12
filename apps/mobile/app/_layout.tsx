@@ -281,7 +281,9 @@ function ThemedRoot() {
           <Stack.Screen name="language" options={{ headerShown: true }} />
           <Stack.Screen name="appearance" options={{ headerShown: true }} />
           <Stack.Screen name="qibla" options={{ headerShown: false }} />
-          <Stack.Screen name="quran" options={{ headerShown: true }} />
+          <Stack.Screen name="quran/index" options={{ headerShown: true }} />
+          <Stack.Screen name="quran/reader" options={{ headerShown: false }} />
+          <Stack.Screen name="quran/downloads" options={{ headerShown: true }} />
           <Stack.Screen name="adhkar/index" options={{ headerShown: true }} />
           <Stack.Screen name="adhkar/[category]" options={{ headerShown: true }} />
           <Stack.Screen name="no-network" options={{ headerShown: false }} />

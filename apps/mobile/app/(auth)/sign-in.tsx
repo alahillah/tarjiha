@@ -83,7 +83,7 @@ export default function SignInScreen() {
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
       <View style={{ flex: 1, paddingTop: 64 }}>
-        <Box padding="xl" gap="xl" flex={1}>
+        <Box paddingX="lg" paddingY="xl" gap="xl" flex={1}>
           <Stack gap="sm">
             <Text variant="caption" color="brand">
               {tCommon('appName')}

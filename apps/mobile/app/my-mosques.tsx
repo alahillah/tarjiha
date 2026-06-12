@@ -55,7 +55,7 @@ export default function MyMosquesScreen() {
   return (
     <ScrollView style={{ flex: 1, backgroundColor: theme.colors.background }}>
       <NavStack.Screen options={{ title: t('rows.myMosques'), headerShown: true }} />
-      <Box paddingX="xl" paddingY="lg" gap="lg">
+      <Box paddingX="lg" paddingY="lg" gap="lg">
         {isLoading ? (
           <ActivityIndicator />
         ) : mosques.length === 0 ? (

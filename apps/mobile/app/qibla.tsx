@@ -277,7 +277,7 @@ export default function QiblaScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
       <NavStack.Screen options={{ title: t('title'), headerShown: true }} />
-      <Box padding="xl" gap="md">
+      <Box paddingX="lg" paddingY="xl" gap="md">
         <Card>
           <Stack gap="xs">
             <Text variant="label" color="textMuted">
