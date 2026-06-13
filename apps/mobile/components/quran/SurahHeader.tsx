@@ -25,7 +25,10 @@ export function SurahHeader({
   fontSize: number;
   palette: ReadingPalette;
 }) {
-  const name = surahs.find((s) => s.id === surah)?.nameArabic ?? '';
+  // Fully vocalised name so it matches the harakat on the "سُورَةُ" prefix
+  // (the genitive form is correct in idafa after سورة); plain name as fallback.
+  const meta = surahs.find((s) => s.id === surah);
+  const name = meta?.nameArabicVowelled ?? meta?.nameArabic ?? '';
   const title = `سُورَةُ ${name}`;
   const em = useLineEm(title);
   const frameHeight = Math.min(height - 4, 44);

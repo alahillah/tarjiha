@@ -2,6 +2,7 @@
   {
     "id": 1,
     "nameArabic": "الفاتحة",
+    "nameArabicVowelled": "الْفَاتِحَةِ",
     "nameTransliteration": "Al-Fatihah",
     "translatedName": "The Opener",
     "versesCount": 7,
@@ -10,6 +11,7 @@
   {
     "id": 2,
     "nameArabic": "البقرة",
+    "nameArabicVowelled": "البَقَرَةِ",
     "nameTransliteration": "Al-Baqarah",
     "translatedName": "The Cow",
     "versesCount": 286,
@@ -18,6 +20,7 @@
   {
     "id": 3,
     "nameArabic": "آل عمران",
+    "nameArabicVowelled": "اٰلِ عِمْرٰنَ",
     "nameTransliteration": "Ali 'Imran",
     "translatedName": "Family of Imran",
     "versesCount": 200,
@@ -26,6 +29,7 @@
   {
     "id": 4,
     "nameArabic": "النساء",
+    "nameArabicVowelled": "النِّسَآءِ",
     "nameTransliteration": "An-Nisa",
     "translatedName": "The Women",
     "versesCount": 176,
@@ -34,6 +38,7 @@
   {
     "id": 5,
     "nameArabic": "المائدة",
+    "nameArabicVowelled": "المَآئِدَةِ",
     "nameTransliteration": "Al-Ma'idah",
     "translatedName": "The Table Spread",
     "versesCount": 120,
@@ -42,6 +47,7 @@
   {
     "id": 6,
     "nameArabic": "الأنعام",
+    "nameArabicVowelled": "الْاَنْعَامِ",
     "nameTransliteration": "Al-An'am",
     "translatedName": "The Cattle",
     "versesCount": 165,
@@ -50,6 +56,7 @@
   {
     "id": 7,
     "nameArabic": "الأعراف",
+    "nameArabicVowelled": "الْاَعْرَافِ",
     "nameTransliteration": "Al-A'raf",
     "translatedName": "The Heights",
     "versesCount": 206,
@@ -58,6 +65,7 @@
   {
     "id": 8,
     "nameArabic": "الأنفال",
+    "nameArabicVowelled": "الْاَنْفَالِ",
     "nameTransliteration": "Al-Anfal",
     "translatedName": "The Spoils of War",
     "versesCount": 75,
@@ -66,6 +74,7 @@
   {
     "id": 9,
     "nameArabic": "التوبة",
+    "nameArabicVowelled": "التَّوْبَةِ",
     "nameTransliteration": "At-Tawbah",
     "translatedName": "The Repentance",
     "versesCount": 129,
@@ -74,6 +83,7 @@
   {
     "id": 10,
     "nameArabic": "يونس",
+    "nameArabicVowelled": "يُوْنُسَ",
     "nameTransliteration": "Yunus",
     "translatedName": "Jonah",
     "versesCount": 109,
@@ -82,6 +92,7 @@
   {
     "id": 11,
     "nameArabic": "هود",
+    "nameArabicVowelled": "هُوْدٍ",
     "nameTransliteration": "Hud",
     "translatedName": "Hud",
     "versesCount": 123,
@@ -90,6 +101,7 @@
   {
     "id": 12,
     "nameArabic": "يوسف",
+    "nameArabicVowelled": "يُوسُفَ",
     "nameTransliteration": "Yusuf",
     "translatedName": "Joseph",
     "versesCount": 111,
@@ -98,6 +110,7 @@
   {
     "id": 13,
     "nameArabic": "الرعد",
+    "nameArabicVowelled": "الرَّعْدِ",
     "nameTransliteration": "Ar-Ra'd",
     "translatedName": "The Thunder",
     "versesCount": 43,
@@ -106,6 +119,7 @@
   {
     "id": 14,
     "nameArabic": "ابراهيم",
+    "nameArabicVowelled": "اِبْرَاهِيْمَ",
     "nameTransliteration": "Ibrahim",
     "translatedName": "Abraham",
     "versesCount": 52,
@@ -114,6 +128,7 @@
   {
     "id": 15,
     "nameArabic": "الحجر",
+    "nameArabicVowelled": "الْحِجْرِ",
     "nameTransliteration": "Al-Hijr",
     "translatedName": "The Rocky Tract",
     "versesCount": 99,
@@ -122,6 +137,7 @@
   {
     "id": 16,
     "nameArabic": "النحل",
+    "nameArabicVowelled": "النَّحْلِ",
     "nameTransliteration": "An-Nahl",
     "translatedName": "The Bee",
     "versesCount": 128,
@@ -130,6 +146,7 @@
   {
     "id": 17,
     "nameArabic": "الإسراء",
+    "nameArabicVowelled": "الإِسۡرَاءِ",
     "nameTransliteration": "Al-Isra",
     "translatedName": "The Night Journey",
     "versesCount": 111,
@@ -138,6 +155,7 @@
   {
     "id": 18,
     "nameArabic": "الكهف",
+    "nameArabicVowelled": "الْكَهْفِ",
     "nameTransliteration": "Al-Kahf",
     "translatedName": "The Cave",
     "versesCount": 110,
@@ -146,6 +164,7 @@
   {
     "id": 19,
     "nameArabic": "مريم",
+    "nameArabicVowelled": "مَرْيَمَ",
     "nameTransliteration": "Maryam",
     "translatedName": "Mary",
     "versesCount": 98,
@@ -154,6 +173,7 @@
   {
     "id": 20,
     "nameArabic": "طه",
+    "nameArabicVowelled": "طٰهٰ",
     "nameTransliteration": "Taha",
     "translatedName": "Ta-Ha",
     "versesCount": 135,
@@ -162,6 +182,7 @@
   {
     "id": 21,
     "nameArabic": "الأنبياء",
+    "nameArabicVowelled": "الْاَنْۣبِيَآءِ",
     "nameTransliteration": "Al-Anbya",
     "translatedName": "The Prophets",
     "versesCount": 112,
@@ -170,6 +191,7 @@
   {
     "id": 22,
     "nameArabic": "الحج",
+    "nameArabicVowelled": "الْحَجِّ",
     "nameTransliteration": "Al-Hajj",
     "translatedName": "The Pilgrimage",
     "versesCount": 78,
@@ -178,6 +200,7 @@
   {
     "id": 23,
     "nameArabic": "المؤمنون",
+    "nameArabicVowelled": "الْمُؤْمِنُوْنَ",
     "nameTransliteration": "Al-Mu'minun",
     "translatedName": "The Believers",
     "versesCount": 118,
@@ -186,6 +209,7 @@
   {
     "id": 24,
     "nameArabic": "النور",
+    "nameArabicVowelled": "النُّوْرِ",
     "nameTransliteration": "An-Nur",
     "translatedName": "The Light",
     "versesCount": 64,
@@ -194,6 +218,7 @@
   {
     "id": 25,
     "nameArabic": "الفرقان",
+    "nameArabicVowelled": "الْفُرْقَانِ",
     "nameTransliteration": "Al-Furqan",
     "translatedName": "The Criterion",
     "versesCount": 77,
@@ -202,6 +227,7 @@
   {
     "id": 26,
     "nameArabic": "الشعراء",
+    "nameArabicVowelled": "الشُّعَرَآءِ",
     "nameTransliteration": "Ash-Shu'ara",
     "translatedName": "The Poets",
     "versesCount": 227,
@@ -210,6 +236,7 @@
   {
     "id": 27,
     "nameArabic": "النمل",
+    "nameArabicVowelled": "النَّمْلِ",
     "nameTransliteration": "An-Naml",
     "translatedName": "The Ant",
     "versesCount": 93,
@@ -218,6 +245,7 @@
   {
     "id": 28,
     "nameArabic": "القصص",
+    "nameArabicVowelled": "الْقَصَصِ",
     "nameTransliteration": "Al-Qasas",
     "translatedName": "The Stories",
     "versesCount": 88,
@@ -226,6 +254,7 @@
   {
     "id": 29,
     "nameArabic": "العنكبوت",
+    "nameArabicVowelled": "الْعَنْكَبُوْتِ",
     "nameTransliteration": "Al-'Ankabut",
     "translatedName": "The Spider",
     "versesCount": 69,
@@ -234,6 +263,7 @@
   {
     "id": 30,
     "nameArabic": "الروم",
+    "nameArabicVowelled": "الرُّوْمِ",
     "nameTransliteration": "Ar-Rum",
     "translatedName": "The Romans",
     "versesCount": 60,
@@ -242,6 +272,7 @@
   {
     "id": 31,
     "nameArabic": "لقمان",
+    "nameArabicVowelled": "لُقْمَانَ",
     "nameTransliteration": "Luqman",
     "translatedName": "Luqman",
     "versesCount": 34,
@@ -250,6 +281,7 @@
   {
     "id": 32,
     "nameArabic": "السجدة",
+    "nameArabicVowelled": "السَّجْدَةِ",
     "nameTransliteration": "As-Sajdah",
     "translatedName": "The Prostration",
     "versesCount": 30,
@@ -258,6 +290,7 @@
   {
     "id": 33,
     "nameArabic": "الأحزاب",
+    "nameArabicVowelled": "الْاَحْزَابِ",
     "nameTransliteration": "Al-Ahzab",
     "translatedName": "The Combined Forces",
     "versesCount": 73,
@@ -266,6 +299,7 @@
   {
     "id": 34,
     "nameArabic": "سبإ",
+    "nameArabicVowelled": "سَبَاٍ",
     "nameTransliteration": "Saba",
     "translatedName": "Sheba",
     "versesCount": 54,
@@ -274,6 +308,7 @@
   {
     "id": 35,
     "nameArabic": "فاطر",
+    "nameArabicVowelled": "فَاطِرٍ",
     "nameTransliteration": "Fatir",
     "translatedName": "Originator",
     "versesCount": 45,
@@ -282,6 +317,7 @@
   {
     "id": 36,
     "nameArabic": "يس",
+    "nameArabicVowelled": "يٰسٓ",
     "nameTransliteration": "Ya-Sin",
     "translatedName": "Ya Sin",
     "versesCount": 83,
@@ -290,6 +326,7 @@
   {
     "id": 37,
     "nameArabic": "الصافات",
+    "nameArabicVowelled": "الصَّافَّاتِ",
     "nameTransliteration": "As-Saffat",
     "translatedName": "Those who set the Ranks",
     "versesCount": 182,
@@ -298,6 +335,7 @@
   {
     "id": 38,
     "nameArabic": "ص",
+    "nameArabicVowelled": "صٓ",
     "nameTransliteration": "Sad",
     "translatedName": "The Letter \"Saad\"",
     "versesCount": 88,
@@ -306,6 +344,7 @@
   {
     "id": 39,
     "nameArabic": "الزمر",
+    "nameArabicVowelled": "الزُّمَرِ",
     "nameTransliteration": "Az-Zumar",
     "translatedName": "The Troops",
     "versesCount": 75,
@@ -314,6 +353,7 @@
   {
     "id": 40,
     "nameArabic": "غافر",
+    "nameArabicVowelled": "الْمُؤْمِنِ",
     "nameTransliteration": "Ghafir",
     "translatedName": "The Forgiver",
     "versesCount": 85,
@@ -322,6 +362,7 @@
   {
     "id": 41,
     "nameArabic": "فصلت",
+    "nameArabicVowelled": "فُصِّلَتۡ",
     "nameTransliteration": "Fussilat",
     "translatedName": "Explained in Detail",
     "versesCount": 54,
@@ -330,6 +371,7 @@
   {
     "id": 42,
     "nameArabic": "الشورى",
+    "nameArabicVowelled": "الشُّوْرٰي",
     "nameTransliteration": "Ash-Shuraa",
     "translatedName": "The Consultation",
     "versesCount": 53,
@@ -338,6 +380,7 @@
   {
     "id": 43,
     "nameArabic": "الزخرف",
+    "nameArabicVowelled": "الزُّخْرُفِ",
     "nameTransliteration": "Az-Zukhruf",
     "translatedName": "The Ornaments of Gold",
     "versesCount": 89,
@@ -346,6 +389,7 @@
   {
     "id": 44,
     "nameArabic": "الدخان",
+    "nameArabicVowelled": "الدُّخَانِ",
     "nameTransliteration": "Ad-Dukhan",
     "translatedName": "The Smoke",
     "versesCount": 59,
@@ -354,6 +398,7 @@
   {
     "id": 45,
     "nameArabic": "الجاثية",
+    "nameArabicVowelled": "الْجَاثِيَةِ",
     "nameTransliteration": "Al-Jathiyah",
     "translatedName": "The Crouching",
     "versesCount": 37,
@@ -362,6 +407,7 @@
   {
     "id": 46,
     "nameArabic": "الأحقاف",
+    "nameArabicVowelled": "الْاَحْقَافِ",
     "nameTransliteration": "Al-Ahqaf",
     "translatedName": "The Wind-Curved Sandhills",
     "versesCount": 35,
@@ -370,6 +416,7 @@
   {
     "id": 47,
     "nameArabic": "محمد",
+    "nameArabicVowelled": "مُحَمَّدٍ",
     "nameTransliteration": "Muhammad",
     "translatedName": "Muhammad",
     "versesCount": 38,
@@ -378,6 +425,7 @@
   {
     "id": 48,
     "nameArabic": "الفتح",
+    "nameArabicVowelled": "الْفَتْحِ",
     "nameTransliteration": "Al-Fath",
     "translatedName": "The Victory",
     "versesCount": 29,
@@ -386,6 +434,7 @@
   {
     "id": 49,
     "nameArabic": "الحجرات",
+    "nameArabicVowelled": "الْحُجُراتِ",
     "nameTransliteration": "Al-Hujurat",
     "translatedName": "The Rooms",
     "versesCount": 18,
@@ -394,6 +443,7 @@
   {
     "id": 50,
     "nameArabic": "ق",
+    "nameArabicVowelled": "قٓ",
     "nameTransliteration": "Qaf",
     "translatedName": "The Letter \"Qaf\"",
     "versesCount": 45,
@@ -402,6 +452,7 @@
   {
     "id": 51,
     "nameArabic": "الذاريات",
+    "nameArabicVowelled": "الذَّارِياتِ",
     "nameTransliteration": "Adh-Dhariyat",
     "translatedName": "The Winnowing Winds",
     "versesCount": 60,
@@ -410,6 +461,7 @@
   {
     "id": 52,
     "nameArabic": "الطور",
+    "nameArabicVowelled": "الطُّوْرِ",
     "nameTransliteration": "At-Tur",
     "translatedName": "The Mount",
     "versesCount": 49,
@@ -418,6 +470,7 @@
   {
     "id": 53,
     "nameArabic": "النجم",
+    "nameArabicVowelled": "النَّجْمِ",
     "nameTransliteration": "An-Najm",
     "translatedName": "The Star",
     "versesCount": 62,
@@ -426,6 +479,7 @@
   {
     "id": 54,
     "nameArabic": "القمر",
+    "nameArabicVowelled": "الْقَمَرِ",
     "nameTransliteration": "Al-Qamar",
     "translatedName": "The Moon",
     "versesCount": 55,
@@ -434,6 +488,7 @@
   {
     "id": 55,
     "nameArabic": "الرحمن",
+    "nameArabicVowelled": "الرَّحْمٰنِ",
     "nameTransliteration": "Ar-Rahman",
     "translatedName": "The Beneficent",
     "versesCount": 78,
@@ -442,6 +497,7 @@
   {
     "id": 56,
     "nameArabic": "الواقعة",
+    "nameArabicVowelled": "الْوَاقِعَةِ",
     "nameTransliteration": "Al-Waqi'ah",
     "translatedName": "The Inevitable",
     "versesCount": 96,
@@ -450,6 +506,7 @@
   {
     "id": 57,
     "nameArabic": "الحديد",
+    "nameArabicVowelled": "الْحَدِيْدِ",
     "nameTransliteration": "Al-Hadid",
     "translatedName": "The Iron",
     "versesCount": 29,
@@ -458,6 +515,7 @@
   {
     "id": 58,
     "nameArabic": "المجادلة",
+    "nameArabicVowelled": "الْمُجَادَلَةِ",
     "nameTransliteration": "Al-Mujadila",
     "translatedName": "The Pleading Woman",
     "versesCount": 22,
@@ -466,6 +524,7 @@
   {
     "id": 59,
     "nameArabic": "الحشر",
+    "nameArabicVowelled": "الْحَشْرِ",
     "nameTransliteration": "Al-Hashr",
     "translatedName": "The Exile",
     "versesCount": 24,
@@ -474,6 +533,7 @@
   {
     "id": 60,
     "nameArabic": "الممتحنة",
+    "nameArabicVowelled": "الْمُمْتَحِنَةِ",
     "nameTransliteration": "Al-Mumtahanah",
     "translatedName": "She that is to be examined",
     "versesCount": 13,
@@ -482,6 +542,7 @@
   {
     "id": 61,
     "nameArabic": "الصف",
+    "nameArabicVowelled": "الصَّفِّ",
     "nameTransliteration": "As-Saf",
     "translatedName": "The Ranks",
     "versesCount": 14,
@@ -490,6 +551,7 @@
   {
     "id": 62,
     "nameArabic": "الجمعة",
+    "nameArabicVowelled": "الْجُمُعَةِ",
     "nameTransliteration": "Al-Jumu'ah",
     "translatedName": "The Congregation, Friday",
     "versesCount": 11,
@@ -498,6 +560,7 @@
   {
     "id": 63,
     "nameArabic": "المنافقون",
+    "nameArabicVowelled": "الْمُنَافِقُوْنَ",
     "nameTransliteration": "Al-Munafiqun",
     "translatedName": "The Hypocrites",
     "versesCount": 11,
@@ -506,6 +569,7 @@
   {
     "id": 64,
     "nameArabic": "التغابن",
+    "nameArabicVowelled": "التَّغَابُنِ",
     "nameTransliteration": "At-Taghabun",
     "translatedName": "The Mutual Disillusion",
     "versesCount": 18,
@@ -514,6 +578,7 @@
   {
     "id": 65,
     "nameArabic": "الطلاق",
+    "nameArabicVowelled": "الطَّلَاقِ",
     "nameTransliteration": "At-Talaq",
     "translatedName": "The Divorce",
     "versesCount": 12,
@@ -522,6 +587,7 @@
   {
     "id": 66,
     "nameArabic": "التحريم",
+    "nameArabicVowelled": "التَّحْرِيْمِ",
     "nameTransliteration": "At-Tahrim",
     "translatedName": "The Prohibition",
     "versesCount": 12,
@@ -530,6 +596,7 @@
   {
     "id": 67,
     "nameArabic": "الملك",
+    "nameArabicVowelled": "الْمُلْكِ",
     "nameTransliteration": "Al-Mulk",
     "translatedName": "The Sovereignty",
     "versesCount": 30,
@@ -538,6 +605,7 @@
   {
     "id": 68,
     "nameArabic": "القلم",
+    "nameArabicVowelled": "الْقَلَمِ",
     "nameTransliteration": "Al-Qalam",
     "translatedName": "The Pen",
     "versesCount": 52,
@@ -546,6 +614,7 @@
   {
     "id": 69,
     "nameArabic": "الحاقة",
+    "nameArabicVowelled": "الْحَآقَّةِ",
     "nameTransliteration": "Al-Haqqah",
     "translatedName": "The Reality",
     "versesCount": 52,
@@ -554,6 +623,7 @@
   {
     "id": 70,
     "nameArabic": "المعارج",
+    "nameArabicVowelled": "الْمَعَارِجِ",
     "nameTransliteration": "Al-Ma'arij",
     "translatedName": "The Ascending Stairways",
     "versesCount": 44,
@@ -562,6 +632,7 @@
   {
     "id": 71,
     "nameArabic": "نوح",
+    "nameArabicVowelled": "نُوْحٍ",
     "nameTransliteration": "Nuh",
     "translatedName": "Noah",
     "versesCount": 28,
@@ -570,6 +641,7 @@
   {
     "id": 72,
     "nameArabic": "الجن",
+    "nameArabicVowelled": "الْجِنِّ",
     "nameTransliteration": "Al-Jinn",
     "translatedName": "The Jinn",
     "versesCount": 28,
@@ -578,6 +650,7 @@
   {
     "id": 73,
     "nameArabic": "المزمل",
+    "nameArabicVowelled": "الْمُزَّمِّلِ",
     "nameTransliteration": "Al-Muzzammil",
     "translatedName": "The Enshrouded One",
     "versesCount": 20,
@@ -586,6 +659,7 @@
   {
     "id": 74,
     "nameArabic": "المدثر",
+    "nameArabicVowelled": "الْمُدَّثِّرِ",
     "nameTransliteration": "Al-Muddaththir",
     "translatedName": "The Cloaked One",
     "versesCount": 56,
@@ -594,6 +668,7 @@
   {
     "id": 75,
     "nameArabic": "القيامة",
+    "nameArabicVowelled": "الْقِيَامَةِ",
     "nameTransliteration": "Al-Qiyamah",
     "translatedName": "The Resurrection",
     "versesCount": 40,
@@ -602,6 +677,7 @@
   {
     "id": 76,
     "nameArabic": "الانسان",
+    "nameArabicVowelled": "الدَّهْرِ",
     "nameTransliteration": "Al-Insan",
     "translatedName": "The Man",
     "versesCount": 31,
@@ -610,6 +686,7 @@
   {
     "id": 77,
     "nameArabic": "المرسلات",
+    "nameArabicVowelled": "الْمُرْسَلَاتِ",
     "nameTransliteration": "Al-Mursalat",
     "translatedName": "The Emissaries",
     "versesCount": 50,
@@ -618,6 +695,7 @@
   {
     "id": 78,
     "nameArabic": "النبإ",
+    "nameArabicVowelled": "النَّبَاِ",
     "nameTransliteration": "An-Naba",
     "translatedName": "The Tidings",
     "versesCount": 40,
@@ -626,6 +704,7 @@
   {
     "id": 79,
     "nameArabic": "النازعات",
+    "nameArabicVowelled": "النَّازِعَاتِ",
     "nameTransliteration": "An-Nazi'at",
     "translatedName": "Those who drag forth",
     "versesCount": 46,
@@ -634,6 +713,7 @@
   {
     "id": 80,
     "nameArabic": "عبس",
+    "nameArabicVowelled": "عَبَسَ",
     "nameTransliteration": "'Abasa",
     "translatedName": "He Frowned",
     "versesCount": 42,
@@ -642,6 +722,7 @@
   {
     "id": 81,
     "nameArabic": "التكوير",
+    "nameArabicVowelled": "التَّكْوِيْرِ",
     "nameTransliteration": "At-Takwir",
     "translatedName": "The Overthrowing",
     "versesCount": 29,
@@ -650,6 +731,7 @@
   {
     "id": 82,
     "nameArabic": "الإنفطار",
+    "nameArabicVowelled": "الْاِنْفِطَارِ",
     "nameTransliteration": "Al-Infitar",
     "translatedName": "The Cleaving",
     "versesCount": 19,
@@ -658,6 +740,7 @@
   {
     "id": 83,
     "nameArabic": "المطففين",
+    "nameArabicVowelled": "المُطَفِّفِيْنَ",
     "nameTransliteration": "Al-Mutaffifin",
     "translatedName": "The Defrauding",
     "versesCount": 36,
@@ -666,6 +749,7 @@
   {
     "id": 84,
     "nameArabic": "الإنشقاق",
+    "nameArabicVowelled": "الاِنْشِقَاقِ",
     "nameTransliteration": "Al-Inshiqaq",
     "translatedName": "The Sundering",
     "versesCount": 25,
@@ -674,6 +758,7 @@
   {
     "id": 85,
     "nameArabic": "البروج",
+    "nameArabicVowelled": "الْبُرُوْجِ",
     "nameTransliteration": "Al-Buruj",
     "translatedName": "The Mansions of the Stars",
     "versesCount": 22,
@@ -682,6 +767,7 @@
   {
     "id": 86,
     "nameArabic": "الطارق",
+    "nameArabicVowelled": "الطَّارِقِ",
     "nameTransliteration": "At-Tariq",
     "translatedName": "The Nightcommer",
     "versesCount": 17,
@@ -690,6 +776,7 @@
   {
     "id": 87,
     "nameArabic": "الأعلى",
+    "nameArabicVowelled": "الْاَعْلٰي",
     "nameTransliteration": "Al-A'la",
     "translatedName": "The Most High",
     "versesCount": 19,
@@ -698,6 +785,7 @@
   {
     "id": 88,
     "nameArabic": "الغاشية",
+    "nameArabicVowelled": "الْغَاشِيَةِ",
     "nameTransliteration": "Al-Ghashiyah",
     "translatedName": "The Overwhelming",
     "versesCount": 26,
@@ -706,6 +794,7 @@
   {
     "id": 89,
     "nameArabic": "الفجر",
+    "nameArabicVowelled": "الْفَجْرِ",
     "nameTransliteration": "Al-Fajr",
     "translatedName": "The Dawn",
     "versesCount": 30,
@@ -714,6 +803,7 @@
   {
     "id": 90,
     "nameArabic": "البلد",
+    "nameArabicVowelled": "الْبَلَدِ",
     "nameTransliteration": "Al-Balad",
     "translatedName": "The City",
     "versesCount": 20,
@@ -722,6 +812,7 @@
   {
     "id": 91,
     "nameArabic": "الشمس",
+    "nameArabicVowelled": "الشَّمْسِ",
     "nameTransliteration": "Ash-Shams",
     "translatedName": "The Sun",
     "versesCount": 15,
@@ -730,6 +821,7 @@
   {
     "id": 92,
     "nameArabic": "الليل",
+    "nameArabicVowelled": "الَّيْلِ",
     "nameTransliteration": "Al-Layl",
     "translatedName": "The Night",
     "versesCount": 21,
@@ -738,6 +830,7 @@
   {
     "id": 93,
     "nameArabic": "الضحى",
+    "nameArabicVowelled": "الضُّحٰي",
     "nameTransliteration": "Ad-Duhaa",
     "translatedName": "The Morning Hours",
     "versesCount": 11,
@@ -746,6 +839,7 @@
   {
     "id": 94,
     "nameArabic": "الشرح",
+    "nameArabicVowelled": "الشَّرْحِ",
     "nameTransliteration": "Ash-Sharh",
     "translatedName": "The Relief",
     "versesCount": 8,
@@ -754,6 +848,7 @@
   {
     "id": 95,
     "nameArabic": "التين",
+    "nameArabicVowelled": "التِّيْنِ",
     "nameTransliteration": "At-Tin",
     "translatedName": "The Fig",
     "versesCount": 8,
@@ -762,6 +857,7 @@
   {
     "id": 96,
     "nameArabic": "العلق",
+    "nameArabicVowelled": "الْعَلَقِ",
     "nameTransliteration": "Al-'Alaq",
     "translatedName": "The Clot",
     "versesCount": 19,
@@ -770,6 +866,7 @@
   {
     "id": 97,
     "nameArabic": "القدر",
+    "nameArabicVowelled": "الْقَدْرِ",
     "nameTransliteration": "Al-Qadr",
     "translatedName": "The Power",
     "versesCount": 5,
@@ -778,6 +875,7 @@
   {
     "id": 98,
     "nameArabic": "البينة",
+    "nameArabicVowelled": "الْبَيِّنَةِ",
     "nameTransliteration": "Al-Bayyinah",
     "translatedName": "The Clear Proof",
     "versesCount": 8,
@@ -786,6 +884,7 @@
   {
     "id": 99,
     "nameArabic": "الزلزلة",
+    "nameArabicVowelled": "الزِّلْزَالِ",
     "nameTransliteration": "Az-Zalzalah",
     "translatedName": "The Earthquake",
     "versesCount": 8,
@@ -794,6 +893,7 @@
   {
     "id": 100,
     "nameArabic": "العاديات",
+    "nameArabicVowelled": "العٰدِيٰتِ",
     "nameTransliteration": "Al-'Adiyat",
     "translatedName": "The Courser",
     "versesCount": 11,
@@ -802,6 +902,7 @@
   {
     "id": 101,
     "nameArabic": "القارعة",
+    "nameArabicVowelled": "الْقَارِعَةِ",
     "nameTransliteration": "Al-Qari'ah",
     "translatedName": "The Calamity",
     "versesCount": 11,
@@ -810,6 +911,7 @@
   {
     "id": 102,
     "nameArabic": "التكاثر",
+    "nameArabicVowelled": "التَّكَاثُرِ",
     "nameTransliteration": "At-Takathur",
     "translatedName": "The Rivalry in world increase",
     "versesCount": 8,
@@ -818,6 +920,7 @@
   {
     "id": 103,
     "nameArabic": "العصر",
+    "nameArabicVowelled": "الْعَصْرِ",
     "nameTransliteration": "Al-'Asr",
     "translatedName": "The Declining Day",
     "versesCount": 3,
@@ -826,6 +929,7 @@
   {
     "id": 104,
     "nameArabic": "الهمزة",
+    "nameArabicVowelled": "الْهُمَزَةِ",
     "nameTransliteration": "Al-Humazah",
     "translatedName": "The Traducer",
     "versesCount": 9,
@@ -834,6 +938,7 @@
   {
     "id": 105,
     "nameArabic": "الفيل",
+    "nameArabicVowelled": "الْفِيْلِ",
     "nameTransliteration": "Al-Fil",
     "translatedName": "The Elephant",
     "versesCount": 5,
@@ -842,6 +947,7 @@
   {
     "id": 106,
     "nameArabic": "قريش",
+    "nameArabicVowelled": "قُرَيْشٍ",
     "nameTransliteration": "Quraysh",
     "translatedName": "Quraysh",
     "versesCount": 4,
@@ -850,6 +956,7 @@
   {
     "id": 107,
     "nameArabic": "الماعون",
+    "nameArabicVowelled": "الْمَاعُوْنِ",
     "nameTransliteration": "Al-Ma'un",
     "translatedName": "The Small kindnesses",
     "versesCount": 7,
@@ -858,6 +965,7 @@
   {
     "id": 108,
     "nameArabic": "الكوثر",
+    "nameArabicVowelled": "الْكَوْثَرِ",
     "nameTransliteration": "Al-Kawthar",
     "translatedName": "The Abundance",
     "versesCount": 3,
@@ -866,6 +974,7 @@
   {
     "id": 109,
     "nameArabic": "الكافرون",
+    "nameArabicVowelled": "الْكَافِرُوْنَ",
     "nameTransliteration": "Al-Kafirun",
     "translatedName": "The Disbelievers",
     "versesCount": 6,
@@ -874,6 +983,7 @@
   {
     "id": 110,
     "nameArabic": "النصر",
+    "nameArabicVowelled": "النَّصْرِ",
     "nameTransliteration": "An-Nasr",
     "translatedName": "The Divine Support",
     "versesCount": 3,
@@ -882,6 +992,7 @@
   {
     "id": 111,
     "nameArabic": "المسد",
+    "nameArabicVowelled": "المَسَدِ",
     "nameTransliteration": "Al-Masad",
     "translatedName": "The Palm Fiber",
     "versesCount": 5,
@@ -890,6 +1001,7 @@
   {
     "id": 112,
     "nameArabic": "الإخلاص",
+    "nameArabicVowelled": "الْاِخْلَاصِ",
     "nameTransliteration": "Al-Ikhlas",
     "translatedName": "The Sincerity",
     "versesCount": 4,
@@ -898,6 +1010,7 @@
   {
     "id": 113,
     "nameArabic": "الفلق",
+    "nameArabicVowelled": "الْفَلَقِ",
     "nameTransliteration": "Al-Falaq",
     "translatedName": "The Daybreak",
     "versesCount": 5,
@@ -906,6 +1019,7 @@
   {
     "id": 114,
     "nameArabic": "الناس",
+    "nameArabicVowelled": "النَّاسِ",
     "nameTransliteration": "An-Nas",
     "translatedName": "Mankind",
     "versesCount": 6,
