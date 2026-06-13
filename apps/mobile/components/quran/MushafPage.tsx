@@ -6,7 +6,7 @@ import { MarginMarker } from '@/components/quran/MarginMarker';
 import { MushafLineView, type WordPressHandler } from '@/components/quran/MushafLine';
 import type { ReadingPalette } from '@/components/quran/reading-theme';
 import surahs from '@/data/surahs.json';
-import type { PageData } from '@/lib/quran/types';
+import type { PageData, PageMark } from '@/lib/quran/types';
 import {
   BASE_LINE_EM,
   LINES_PER_MUSHAF_PAGE,
@@ -23,6 +23,21 @@ import {
 const HEADER_HEIGHT = 26;
 const FOOTER_HEIGHT = 30;
 const PAGE_PADDING_X = 14;
+
+// The KFGQPC text already prints these glyphs inline at quarter / sajdah
+// boundaries, so the matching margin medallion would be a second copy on the
+// same line. Drawing it is only correct where the inline glyph is absent
+// (e.g. quarters that fall on a surah's opening line). juz/hizb markers carry
+// a number, not a glyph, so they always render alongside the inline sign.
+const RUB_EL_HIZB = '۞'; // ۞
+const SAJDAH_SIGN = '۩'; // ۩
+
+function markDuplicatesInlineGlyph(mark: PageMark, lines: PageData['lines']): boolean {
+  const glyph = mark.kind === 'rub' ? RUB_EL_HIZB : mark.kind === 'sajdah' ? SAJDAH_SIGN : null;
+  if (!glyph) return false;
+  const line = lines.find((l) => l.n === mark.line);
+  return !!(line && line.t === 'ayah' && line.w.some((w) => w.x.includes(glyph)));
+}
 
 export function baseFontSize(pageWidth: number): number {
   return (pageWidth - PAGE_PADDING_X * 2) / BASE_LINE_EM;
@@ -110,6 +125,10 @@ export const MushafPageView = memo(function MushafPageView({
       </View>
 
       {data.marks?.map((mark, i) => {
+        // Skip the medallion when its sign is already printed inline on the
+        // line (otherwise the rub/sajdah glyph shows twice — once in the text,
+        // once in the gutter).
+        if (markDuplicatesInlineGlyph(mark, data.lines)) return null;
         const markerSize = 16;
         // Reading-start gutter: visually right in LTR layout, left when the
         // whole UI is RTL-mirrored by I18nManager.
