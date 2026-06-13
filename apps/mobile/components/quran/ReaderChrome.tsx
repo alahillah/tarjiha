@@ -1,11 +1,12 @@
 import { useEffect, useRef } from 'react';
-import { Animated, Modal, Pressable, View } from 'react-native';
+import { Animated, Modal, Platform, Pressable, Text as RNText, View } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import type { EdgeInsets } from 'react-native-safe-area-context';
 
 import { Text } from '@tarjiha/ui';
 
+import { toArabicIndicDigits } from '@/components/quran/format';
 import type { ReadingPalette } from '@/components/quran/reading-theme';
 import {
   FONT_SCALE_MAX,
@@ -23,6 +24,10 @@ import type { QuranReadingTheme } from '@/lib/quran/types';
 const READING_THEMES: QuranReadingTheme[] = ['auto', 'light', 'sepia', 'dark'];
 const RECITERS = ['husary', 'abdulbasit'];
 const FONT_SCALE_STEP = 0.05;
+
+// The KFGQPC font renders U+066A (٪) as an ornamental medallion, not a clean
+// percent sign, so the symbol is drawn in the system Arabic font instead.
+const SYSTEM_ARABIC_FONT = Platform.select({ ios: 'Geeza Pro', android: 'sans-serif', default: 'System' });
 
 export function ReaderChrome({
   visible,
@@ -294,9 +299,20 @@ function ReaderSettingsSheet({
             >
               <MaterialIcons name="remove" size={20} color={palette.ink} />
             </Pressable>
-            <Text style={{ fontFamily: 'UthmanicHafs', fontSize: 22, color: palette.ink }}>
-              {`${Math.round(settings.fontScale * 100)}٪`}
-            </Text>
+            {/* RNText: the ui Text lineHeight clips the KFGQPC ascenders. */}
+            <RNText
+              allowFontScaling={false}
+              style={{
+                fontFamily: 'UthmanicHafs',
+                fontSize: 22,
+                color: palette.ink,
+                minWidth: 64,
+                textAlign: 'center',
+              }}
+            >
+              {toArabicIndicDigits(Math.round(settings.fontScale * 100))}
+              <RNText style={{ fontFamily: SYSTEM_ARABIC_FONT, fontSize: 17 }}>٪</RNText>
+            </RNText>
             <Pressable
               onPress={() => stepFont(1)}
               hitSlop={8}

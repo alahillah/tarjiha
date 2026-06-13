@@ -8,8 +8,7 @@ import type { ReadingPalette } from '@/components/quran/reading-theme';
 import surahs from '@/data/surahs.json';
 import type { PageData } from '@/lib/quran/types';
 import {
-  COMFORT_LINE_LETTERS,
-  EM_PER_LETTER,
+  BASE_LINE_EM,
   LINES_PER_MUSHAF_PAGE,
   toArabicIndicDigits,
 } from '@/components/quran/format';
@@ -26,7 +25,7 @@ const FOOTER_HEIGHT = 30;
 const PAGE_PADDING_X = 14;
 
 export function baseFontSize(pageWidth: number): number {
-  return (pageWidth - PAGE_PADDING_X * 2) / (COMFORT_LINE_LETTERS * EM_PER_LETTER);
+  return (pageWidth - PAGE_PADDING_X * 2) / BASE_LINE_EM;
 }
 
 export const MushafPageView = memo(function MushafPageView({
@@ -71,12 +70,14 @@ export const MushafPageView = memo(function MushafPageView({
         }}
       >
         <RNText
+          allowFontScaling={false}
           style={{ fontFamily: 'UthmanicHafs', fontSize: 13, color: palette.muted }}
           numberOfLines={1}
         >
           {headerSurah}
         </RNText>
         <RNText
+          allowFontScaling={false}
           style={{ fontFamily: 'UthmanicHafs', fontSize: 13, color: palette.muted }}
           numberOfLines={1}
         >
@@ -100,7 +101,10 @@ export const MushafPageView = memo(function MushafPageView({
       </View>
 
       <View style={{ height: FOOTER_HEIGHT, alignItems: 'center', justifyContent: 'center' }}>
-        <RNText style={{ fontFamily: 'UthmanicHafs', fontSize: 14, color: palette.muted }}>
+        <RNText
+          allowFontScaling={false}
+          style={{ fontFamily: 'UthmanicHafs', fontSize: 14, color: palette.muted }}
+        >
           {toArabicIndicDigits(data.p)}
         </RNText>
       </View>

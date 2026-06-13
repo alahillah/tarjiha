@@ -4,7 +4,6 @@ import {
   KeyboardAvoidingView,
   type LayoutChangeEvent,
   Platform,
-  Pressable,
   ScrollView,
   Share,
   TextInput,
@@ -23,6 +22,7 @@ import { useAuth } from '@/hooks/use-auth';
 import { useFeedPostDetail, useSheikhProfile } from '@/hooks/use-feed';
 import { useThreadReadReceipts } from '@/hooks/use-inbox';
 import { Avatar } from '@/components/ui/Avatar';
+import { HeaderIconButton } from '@/components/ui/HeaderIconButton';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { FeedEmptyState } from '@/components/feed/FeedEmptyState';
 import { FeedAnswerView } from '@/components/feed/FeedAnswerView';
@@ -227,14 +227,12 @@ export default function PostDetailScreen() {
         options={{
           title: t('detail.question'),
           headerRight: () => (
-            <Pressable
+            <HeaderIconButton
+              icon="share"
+              color={theme.colors.text}
               onPress={onShare}
-              hitSlop={12}
-              accessibilityRole="button"
-              accessibilityLabel={t('card.share')}
-            >
-              <MaterialIcons name="share" size={22} color={theme.colors.text} />
-            </Pressable>
+              label={t('card.share')}
+            />
           ),
         }}
       />

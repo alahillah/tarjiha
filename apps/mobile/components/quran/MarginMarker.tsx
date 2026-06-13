@@ -28,6 +28,7 @@ export function MarginMarker({
           <EightPointStar color={palette.marker} filled={mark.kind === 'juz'} />
         </Svg>
         <RNText
+          allowFontScaling={false}
           style={{
             fontFamily: 'UthmanicHafs',
             fontSize: size * 0.42,
@@ -43,7 +44,7 @@ export function MarginMarker({
   // rub (quarter/half/three-quarter of hizb) and sajdah: glyph markers.
   return (
     <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
-      <RNText style={{ fontSize: size * 0.8, color: palette.marker }}>
+      <RNText allowFontScaling={false} style={{ fontSize: size * 0.8, color: palette.marker }}>
         {mark.kind === 'sajdah' ? '۩' : '۞'}
       </RNText>
     </View>

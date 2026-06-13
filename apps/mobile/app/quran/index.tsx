@@ -8,7 +8,9 @@ import { useUnistyles } from 'react-native-unistyles';
 import { Box, Stack, Text } from '@tarjiha/ui';
 
 import { QuranicText } from '@/components/adhkar/QuranicText';
+import { HeaderIconButton } from '@/components/ui/HeaderIconButton';
 import surahs from '@/data/surahs.json';
+import { useQuranDownloads } from '@/hooks/use-quran-downloads';
 import { useBookmarks, useLastRead } from '@/hooks/use-quran-position';
 import {
   JUZ_PAGES,
@@ -32,6 +34,10 @@ export default function QuranHomeScreen() {
   const [pageInput, setPageInput] = useState('');
   const { lastRead } = useLastRead();
   const { bookmarks } = useBookmarks();
+  // Subscribing re-renders the list rows (downloaded checkmarks) the moment
+  // a chapter download completes — even while this screen sits under the
+  // pushed reader.
+  const { state: downloadState } = useQuranDownloads();
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -183,15 +189,12 @@ export default function QuranHomeScreen() {
           title: t('home.quickActions.quran'),
           headerShown: true,
           headerRight: () => (
-            <Pressable
+            <HeaderIconButton
+              icon="download"
+              color={theme.colors.brand}
               onPress={() => router.push('/quran/downloads')}
-              accessibilityRole="button"
-              accessibilityLabel={t('quran.downloads.title')}
-              hitSlop={8}
-              style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1 })}
-            >
-              <MaterialIcons name="download" size={22} color={theme.colors.brand} />
-            </Pressable>
+              label={t('quran.downloads.title')}
+            />
           ),
         }}
       />
@@ -200,6 +203,7 @@ export default function QuranHomeScreen() {
         <FlatList
           data={filtered}
           keyExtractor={(s) => String(s.id)}
+          extraData={downloadState.completions}
           ListHeaderComponent={header}
           contentContainerStyle={{ paddingBottom: 32 }}
           ItemSeparatorComponent={() => (

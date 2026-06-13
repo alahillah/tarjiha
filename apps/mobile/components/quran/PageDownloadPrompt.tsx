@@ -1,4 +1,4 @@
-import { Pressable, View } from 'react-native';
+import { Pressable, Text as RNText, View } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 
@@ -57,7 +57,9 @@ export function PageDownloadPrompt({
     >
       <MaterialIcons name="cloud-download" size={40} color={palette.muted} />
       {surah ? (
-        <Text
+        // RNText: ui Text variants pin Latin lineHeights that clip the tall
+        // KFGQPC ascenders; the font's own metrics size the box correctly.
+        <RNText
           style={{
             fontFamily: 'UthmanicHafs',
             fontSize: 28,
@@ -66,7 +68,7 @@ export function PageDownloadPrompt({
           }}
         >
           {surah.nameArabic}
-        </Text>
+        </RNText>
       ) : null}
       <Text variant="body" style={{ color: palette.ink, textAlign: 'center', fontWeight: '600' }}>
         {t('quran.reader.notDownloadedTitle', { surah: surah?.nameTransliteration ?? '' })}
@@ -111,9 +113,9 @@ export function PageDownloadPrompt({
         </Text>
       ) : null}
 
-      <Text style={{ fontFamily: 'UthmanicHafs', fontSize: 13, color: palette.muted }}>
+      <RNText style={{ fontFamily: 'UthmanicHafs', fontSize: 13, color: palette.muted }}>
         {toArabicIndicDigits(page)}
-      </Text>
+      </RNText>
     </View>
   );
 }

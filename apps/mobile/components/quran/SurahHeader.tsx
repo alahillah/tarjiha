@@ -1,29 +1,41 @@
-import { View } from 'react-native';
+import { Text as RNText, View } from 'react-native';
 import Svg, { Path, Rect } from 'react-native-svg';
 
-import { Text } from '@tarjiha/ui';
-
+import { MeasureLine, useLineEm } from '@/components/quran/line-metrics';
 import type { ReadingPalette } from '@/components/quran/reading-theme';
 import surahs from '@/data/surahs.json';
 
 /**
  * Ornamental surah-name banner, drawn (not bitmapped) so it themes with the
  * reading palette: a double-ruled frame with diamond finials, the surah name
- * centered in the mushaf font.
+ * centered in the mushaf font. Plain RNText on purpose — the ui Text variants
+ * carry Latin lineHeights that clip the tall KFGQPC ascenders.
  */
 export function SurahHeader({
   surah,
   height,
+  width,
   fontSize,
   palette,
 }: {
   surah: number;
   height: number;
+  /** Usable line width, for fitting the title inside the frame. */
+  width: number;
   fontSize: number;
   palette: ReadingPalette;
 }) {
   const name = surahs.find((s) => s.id === surah)?.nameArabic ?? '';
+  const title = `سُورَةُ ${name}`;
+  const em = useLineEm(title);
   const frameHeight = Math.min(height - 4, 44);
+  // Keep the title clear of the frame rules and corner finials, and keep its
+  // ink (≈1.5 em top to bottom in this font) inside the frame height.
+  const fittedSize = Math.min(
+    fontSize,
+    em ? (width - 64) / em : fontSize,
+    (frameHeight - 6) / 1.5,
+  );
 
   return (
     <View style={{ height, alignItems: 'center', justifyContent: 'center' }}>
@@ -66,18 +78,20 @@ export function SurahHeader({
             transform="translate(9, 0)"
           />
         </Svg>
-        <Text
+        {em == null ? <MeasureLine text={title} /> : null}
+        <RNText
+          allowFontScaling={false}
           style={{
             fontFamily: 'UthmanicHafs',
-            fontSize,
+            fontSize: fittedSize,
             color: palette.ink,
             textAlign: 'center',
             writingDirection: 'rtl',
           }}
           numberOfLines={1}
         >
-          {`سُورَةُ ${name}`}
-        </Text>
+          {title}
+        </RNText>
       </View>
     </View>
   );
