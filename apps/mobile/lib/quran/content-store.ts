@@ -19,7 +19,16 @@ import { ayahOfKey, surahOfKey } from '@/lib/quran/types';
 
 const MAX_CACHED_CHAPTERS = 8;
 
-type SurahPageRange = { id: number; pageStart: number; pageEnd: number };
+type SurahPageRange = {
+  id: number;
+  /** First page the surah covers — may be the page that only carries its
+   *  ornamental banner (shared with the previous surah's last verses). */
+  pageStart: number;
+  pageEnd: number;
+  /** First page bearing an actual verse of the surah. Equals pageStart except
+   *  for the 18 surahs whose banner sits at the foot of the previous page. */
+  versePage: number;
+};
 
 /** Static facts emitted by the content pipeline — available offline, always. */
 export const SURAH_PAGES = quranNav.surahPages as SurahPageRange[];
@@ -46,8 +55,15 @@ export function pageRangeForSurah(surah: number): SurahPageRange | null {
   return SURAH_PAGES.find((s) => s.id === surah) ?? null;
 }
 
+/**
+ * Page to open when the reader jumps to a surah: the first page bearing its
+ * verses, so e.g. tapping An-Nisa lands on its opening verses (page 77) rather
+ * than the previous page that only carries its banner under Ali 'Imran's end.
+ * (`versePage` falls back to `pageStart` for older bundles without the field.)
+ */
 export function pageForSurah(surah: number): number {
-  return pageRangeForSurah(surah)?.pageStart ?? 1;
+  const range = pageRangeForSurah(surah);
+  return range?.versePage ?? range?.pageStart ?? 1;
 }
 
 export function pageForJuz(juz: number): number {

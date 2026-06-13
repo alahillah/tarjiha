@@ -529,7 +529,19 @@ async function main() {
     for (let p = r.start; p <= r.end; p += 1) bundle.pages.push(pages.get(p));
     const file = `text/${String(s).padStart(3, '0')}.json`;
     const info = await writeJson(path.join(DIST, file), bundle);
-    manifest.chapters.push({ id: s, file, ...info, pageStart: r.start, pageEnd: r.end });
+    // First page carrying an actual verse of this surah — differs from
+    // pageStart for the surahs whose banner sits at the foot of the previous
+    // page (so the reader can open on the verses, not the shared banner page).
+    let versePage = r.start;
+    outer: for (const pg of bundle.pages) {
+      for (const line of pg.lines) {
+        if (line.t === 'ayah' && line.w.some((w) => surahOf(w.k) === s)) {
+          versePage = pg.p;
+          break outer;
+        }
+      }
+    }
+    manifest.chapters.push({ id: s, file, ...info, pageStart: r.start, pageEnd: r.end, versePage });
   }
 
   for (const t of translations) {
@@ -574,7 +586,12 @@ async function main() {
       );
     }
     await writeFile(path.join(APP_DATA, 'fatiha-translations.json'), JSON.stringify(fatihaTr));
-    const surahPages = manifest.chapters.map((c) => ({ id: c.id, pageStart: c.pageStart, pageEnd: c.pageEnd }));
+    const surahPages = manifest.chapters.map((c) => ({
+      id: c.id,
+      pageStart: c.pageStart,
+      pageEnd: c.pageEnd,
+      versePage: c.versePage,
+    }));
     await writeFile(
       path.join(APP_DATA, 'nav.json'),
       JSON.stringify({ juzPages: manifest.juzPages, surahPages }),
