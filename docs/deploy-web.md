@@ -15,12 +15,18 @@ the app works in a browser; a few device-only features degrade (see
 pnpm --filter @tarjiha/mobile build:web   # → apps/mobile/dist
 ```
 
-This runs `expo export --platform web`, producing a static SPA in
-`apps/mobile/dist/` (per-route HTML + the `_expo/` JS bundle + `assets/`).
+This runs `expo export --platform web`, producing a single-page app in
+`apps/mobile/dist/` (`index.html` shell + the `_expo/` JS bundle + `assets/`).
 `apps/mobile/public/` is copied to the output root, so
 [`public/_redirects`](../apps/mobile/public/_redirects) ships the SPA fallback
-(`/* /index.html 200`) that lets deep links / dynamic routes (e.g.
-`/mosque/<id>`) resolve client-side.
+(`/* /index.html 200`) that lets every route (e.g. `/feed`, `/mosque/<id>`)
+resolve client-side.
+
+> `app.json` sets `web.output: "single"` (SPA), **not** `"static"`. Static mode
+> server-renders every route in Node at build time, which runs `lib/supabase.ts`
+> → the Supabase realtime client → a `WebSocket` global that doesn't exist on
+> Node < 22, crashing the build. SPA mode skips Node rendering entirely and is
+> the correct mode for this client/native-heavy app.
 
 `dist/` is gitignored — Cloudflare rebuilds it in CI on every push.
 
@@ -54,9 +60,12 @@ Git**, pick this repo, then set:
 ### Environment variables
 
 Add these under **Settings → Environment variables** for **both** Production and
-Preview. `EXPO_PUBLIC_*` values are inlined into the JS bundle at build time, so
-they must be present when Cloudflare builds. Copy the values from your local
-`apps/mobile/.env` (they are all client-safe — anon key, public URLs).
+Preview. `EXPO_PUBLIC_*` values are inlined into the JS bundle **at build time**,
+so they must be present when Cloudflare builds — set them *before* triggering a
+build. If they're missing, the build logs warn
+`EXPO_PUBLIC_SUPABASE_URL ... is not set` and the deployed app can't reach
+Supabase. Copy the values from your local `apps/mobile/.env` (they are all
+client-safe — anon key, public URLs).
 
 Build toolchain:
 
