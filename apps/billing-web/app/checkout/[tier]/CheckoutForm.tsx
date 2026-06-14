@@ -237,7 +237,7 @@ export function CheckoutForm({
       <button
         type="submit"
         disabled={loading || paddleStatus === 'loading'}
-        className="inline-flex items-center justify-center gap-2 rounded-full bg-neutral-900 px-5 py-3 text-sm font-medium text-white transition-colors hover:bg-neutral-800 disabled:opacity-60 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200"
+        className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand px-5 py-3 text-sm font-semibold text-white shadow-sm shadow-brand-900/20 transition-colors hover:bg-brand-600 disabled:opacity-60"
       >
         {loading
           ? 'Loading…'

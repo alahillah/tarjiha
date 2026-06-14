@@ -11,10 +11,7 @@ export default function CheckoutSuccess() {
         app the next time you open it. You can manage billing anytime from
         the customer portal link in the app.
       </p>
-      <Link
-        href="/"
-        className="mt-8 inline-flex items-center gap-2 rounded-full bg-neutral-900 px-5 py-3 text-sm font-medium text-white transition-colors hover:bg-neutral-800 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200"
-      >
+      <Link href="/" className="tj-btn-primary mt-8">
         Back to Tarjiha
       </Link>
     </section>

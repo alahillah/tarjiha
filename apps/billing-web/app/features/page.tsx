@@ -220,11 +220,11 @@ function FeatureCard({ f }: { f: Feature }) {
   return (
     <div className="rounded-2xl border border-neutral-200/70 bg-white p-7 dark:border-white/10 dark:bg-neutral-950">
       <div className="flex items-center justify-between">
-        <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700 ring-1 ring-emerald-100 dark:bg-emerald-950/40 dark:text-emerald-300 dark:ring-emerald-900/40">
+        <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-brand-50 text-brand ring-1 ring-brand-100 dark:bg-brand-900/40 dark:text-brand-300 dark:ring-brand-800/50">
           <f.icon className="h-5 w-5" />
         </span>
         {f.pro && (
-          <span className="rounded-full bg-emerald-600 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white">
+          <span className="rounded-full bg-gold-500 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-brand-900">
             Masjid Pro
           </span>
         )}
@@ -251,7 +251,7 @@ export default function FeaturesPage() {
   return (
     <>
       <section className="mx-auto max-w-6xl px-6 pt-20 pb-12 text-center">
-        <p className="text-xs font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-gold-700 dark:text-gold-400">
           Features
         </p>
         <h1 className="mx-auto mt-3 max-w-3xl text-balance text-4xl font-semibold tracking-tight text-neutral-950 sm:text-5xl dark:text-white">
@@ -321,30 +321,34 @@ export default function FeaturesPage() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-5xl px-6 py-16">
-        <div className="relative overflow-hidden rounded-3xl bg-neutral-950 px-8 py-12 text-center sm:px-12">
+      <section className="mx-auto max-w-5xl px-5 py-16 sm:px-6">
+        <div className="relative overflow-hidden rounded-3xl bg-brand-900 px-6 py-12 text-center sm:px-12">
           <div
             aria-hidden
-            className="absolute inset-0 -z-10 bg-[radial-gradient(60%_60%_at_50%_0%,theme(colors.emerald.500/.25),transparent_70%)]"
+            className="absolute inset-0 -z-10 bg-[radial-gradient(60%_60%_at_50%_0%,theme(colors.brand.500/.35),transparent_70%)]"
+          />
+          <div
+            aria-hidden
+            className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-gold-400/50 to-transparent"
           />
           <h2 className="text-balance text-2xl font-semibold tracking-tight text-white sm:text-3xl">
             See it all in action.
           </h2>
-          <p className="mx-auto mt-3 max-w-xl text-sm text-neutral-300">
+          <p className="mx-auto mt-3 max-w-xl text-sm text-brand-100">
             Download Tarjiha free for iOS and Android, or bring your committee
             on board with Masjid Pro.
           </p>
-          <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
+          <div className="mt-7 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
             <Link
               href="/download"
-              className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-medium text-neutral-900 transition-colors hover:bg-neutral-200"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-6 py-3 text-sm font-semibold text-brand-900 transition-colors hover:bg-gold-50"
             >
               Get the free app
               <ArrowRightIcon className="h-4 w-4" />
             </Link>
             <Link
               href="/pricing"
-              className="inline-flex items-center rounded-full border border-white/20 px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-white/10"
+              className="inline-flex items-center justify-center rounded-xl border border-white/20 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-white/10"
             >
               Compare plans
             </Link>

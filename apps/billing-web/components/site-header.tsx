@@ -19,11 +19,11 @@ export function SiteHeader() {
   const pathname = usePathname();
 
   return (
-    <header className="sticky top-0 z-30 border-b border-neutral-200/70 bg-white/80 backdrop-blur-md dark:border-white/10 dark:bg-neutral-950/70">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
+    <header className="sticky top-0 z-30 border-b border-neutral-200/80 bg-[--background]/85 backdrop-blur-md dark:border-white/10">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:px-6">
         <Link
           href="/"
-          className="flex items-center"
+          className="flex items-center rounded-lg"
           aria-label="Tarjiha home"
           onClick={() => setOpen(false)}
         >
@@ -32,8 +32,7 @@ export function SiteHeader() {
 
         <nav className="hidden gap-7 text-sm md:flex" aria-label="Main">
           {navItems.map((item) => {
-            const active =
-              item.href !== "/" && pathname?.startsWith(item.href);
+            const active = item.href !== "/" && pathname?.startsWith(item.href);
             return (
               <Link
                 key={item.href}
@@ -41,7 +40,7 @@ export function SiteHeader() {
                 aria-current={active ? "page" : undefined}
                 className={`transition-colors ${
                   active
-                    ? "font-medium text-neutral-950 dark:text-white"
+                    ? "font-semibold text-neutral-900 dark:text-white"
                     : "text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white"
                 }`}
               >
@@ -54,13 +53,13 @@ export function SiteHeader() {
         <div className="flex items-center gap-2">
           <Link
             href="/download"
-            className="hidden rounded-full px-3 py-1.5 text-sm text-neutral-700 transition-colors hover:text-neutral-900 sm:inline-flex dark:text-neutral-300 dark:hover:text-white"
+            className="hidden text-sm font-medium text-neutral-700 transition-colors hover:text-neutral-900 sm:inline-flex dark:text-neutral-300 dark:hover:text-white"
           >
             Get the app
           </Link>
           <Link
             href="/pricing"
-            className="inline-flex items-center rounded-full bg-neutral-900 px-4 py-1.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-neutral-800 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200"
+            className="hidden rounded-xl bg-brand px-4 py-2 text-sm font-semibold text-white shadow-sm shadow-brand-900/20 transition-colors hover:bg-brand-600 sm:inline-flex"
           >
             Get started
           </Link>
@@ -69,9 +68,13 @@ export function SiteHeader() {
             onClick={() => setOpen((v) => !v)}
             aria-expanded={open}
             aria-label={open ? "Close menu" : "Open menu"}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full text-neutral-700 transition-colors hover:bg-neutral-100 md:hidden dark:text-neutral-300 dark:hover:bg-white/10"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-xl text-neutral-700 transition-colors hover:bg-neutral-100 md:hidden dark:text-neutral-300 dark:hover:bg-white/10"
           >
-            {open ? <CloseIcon className="h-5 w-5" /> : <MenuIcon className="h-5 w-5" />}
+            {open ? (
+              <CloseIcon className="h-5 w-5" />
+            ) : (
+              <MenuIcon className="h-5 w-5" />
+            )}
           </button>
         </div>
       </div>
@@ -79,23 +82,37 @@ export function SiteHeader() {
       {open && (
         <nav
           aria-label="Mobile"
-          className="border-t border-neutral-200/70 bg-white px-6 py-4 md:hidden dark:border-white/10 dark:bg-neutral-950"
+          className="border-t border-neutral-200/80 bg-[--surface] px-5 py-4 md:hidden dark:border-white/10"
         >
           <ul className="space-y-1">
-            {[...navItems, { href: "/download", label: "Get the app" }].map(
-              (item) => (
-                <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    onClick={() => setOpen(false)}
-                    className="block rounded-lg px-3 py-2.5 text-sm font-medium text-neutral-800 transition-colors hover:bg-neutral-100 dark:text-neutral-200 dark:hover:bg-white/10"
-                  >
-                    {item.label}
-                  </Link>
-                </li>
-              ),
-            )}
+            {navItems.map((item) => (
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  onClick={() => setOpen(false)}
+                  className="block rounded-xl px-3 py-2.5 text-base font-medium text-neutral-800 transition-colors hover:bg-neutral-100 dark:text-neutral-200 dark:hover:bg-white/10"
+                >
+                  {item.label}
+                </Link>
+              </li>
+            ))}
           </ul>
+          <div className="mt-3 grid grid-cols-2 gap-2 border-t border-neutral-200/80 pt-3 dark:border-white/10">
+            <Link
+              href="/download"
+              onClick={() => setOpen(false)}
+              className="tj-btn-secondary"
+            >
+              Get the app
+            </Link>
+            <Link
+              href="/pricing"
+              onClick={() => setOpen(false)}
+              className="tj-btn-primary"
+            >
+              Get started
+            </Link>
+          </div>
         </nav>
       )}
     </header>

@@ -9,10 +9,7 @@ export default function CheckoutCancelled() {
       <p className="mx-auto mt-4 max-w-md text-neutral-600 dark:text-neutral-400">
         No charge was made. Come back whenever you&apos;re ready.
       </p>
-      <Link
-        href="/pricing"
-        className="mt-8 inline-flex items-center gap-2 rounded-full bg-neutral-900 px-5 py-3 text-sm font-medium text-white transition-colors hover:bg-neutral-800 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200"
-      >
+      <Link href="/pricing" className="tj-btn-primary mt-8">
         Back to pricing
       </Link>
     </section>

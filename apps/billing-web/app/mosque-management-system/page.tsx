@@ -118,7 +118,7 @@ export default function MosqueManagementSystemPage() {
     <>
       <article>
         <section className="mx-auto max-w-3xl px-6 pt-20 pb-12">
-          <p className="text-xs font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-gold-700 dark:text-gold-400">
             Guide
           </p>
           <h1 className="mt-3 text-balance text-4xl font-semibold tracking-tight text-neutral-950 sm:text-5xl dark:text-white">
@@ -231,17 +231,11 @@ export default function MosqueManagementSystemPage() {
             </p>
           </div>
           <div className="mt-8 flex flex-wrap gap-3">
-            <Link
-              href="/features"
-              className="inline-flex items-center gap-2 rounded-full bg-neutral-900 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-neutral-800 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200"
-            >
+            <Link href="/features" className="tj-btn-primary">
               Explore all features
               <ArrowRightIcon className="h-4 w-4" />
             </Link>
-            <Link
-              href="/pricing"
-              className="inline-flex items-center rounded-full border border-neutral-200 bg-white px-5 py-2.5 text-sm font-medium text-neutral-800 transition-colors hover:bg-neutral-50 dark:border-white/10 dark:bg-neutral-900 dark:text-neutral-200 dark:hover:bg-neutral-800"
-            >
+            <Link href="/pricing" className="tj-btn-secondary">
               See pricing
             </Link>
           </div>

@@ -1,12 +1,78 @@
 @import "tailwindcss";
 
+/*
+ * Tarjiha web palette — a faithful port of the mobile app's design system
+ * (packages/ui/src/theme/tokens.ts). We override Tailwind's default `emerald`
+ * and `neutral` scales so the brand-green and warm green-slate neutrals flow
+ * through the whole site automatically, and add the signature `gold` accent.
+ *
+ *   brand green : #0f7d5e   (logo, primary actions, links)
+ *   gold accent : #c9a227   (calligraphy / highlights, "Pro")
+ *   neutrals    : warm slate, faintly green-tinted (not cool gray)
+ */
+@theme {
+  /* Brand green → remaps Tailwind `emerald` + adds `brand` */
+  --color-emerald-50: #e8f5ef;
+  --color-emerald-100: #c5e6d4;
+  --color-emerald-200: #9fd5b7;
+  --color-emerald-300: #74c298;
+  --color-emerald-400: #4eb37f;
+  --color-emerald-500: #0f7d5e;
+  --color-emerald-600: #0c6a4f;
+  --color-emerald-700: #09543f;
+  --color-emerald-800: #073f30;
+  --color-emerald-900: #042920;
+  --color-emerald-950: #03201a;
+
+  --color-brand: #0f7d5e;
+  --color-brand-50: #e8f5ef;
+  --color-brand-100: #c5e6d4;
+  --color-brand-200: #9fd5b7;
+  --color-brand-300: #74c298;
+  --color-brand-400: #4eb37f;
+  --color-brand-500: #0f7d5e;
+  --color-brand-600: #0c6a4f;
+  --color-brand-700: #09543f;
+  --color-brand-800: #073f30;
+  --color-brand-900: #042920;
+
+  /* Gold accent — calligraphy / highlights */
+  --color-gold: #c9a227;
+  --color-gold-50: #fbf6e6;
+  --color-gold-100: #f4e6b3;
+  --color-gold-200: #ecd585;
+  --color-gold-300: #e0c054;
+  --color-gold-400: #d4af3d;
+  --color-gold-500: #c9a227;
+  --color-gold-600: #a9851f;
+  --color-gold-700: #8f7218;
+
+  /* Warm green-slate neutrals → remaps Tailwind `neutral` */
+  --color-neutral-50: #f7f8f7;
+  --color-neutral-100: #eef0ef;
+  --color-neutral-200: #dadedc;
+  --color-neutral-300: #b9bfbd;
+  --color-neutral-400: #8b9290;
+  --color-neutral-500: #666c6a;
+  --color-neutral-600: #4a504e;
+  --color-neutral-700: #343837;
+  --color-neutral-800: #222625;
+  --color-neutral-900: #0e1110;
+  --color-neutral-950: #070908;
+
+  /* Parchment — the app icon's cream */
+  --color-paper: #faf6ee;
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f7f8f7;
+  --surface: #ffffff;
+  --foreground: #0e1110;
 }
 
 @theme inline {
   --color-background: var(--background);
+  --color-surface: var(--surface);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
@@ -14,8 +80,9 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --background: #070908;
+    --surface: #0e1110;
+    --foreground: #f7f8f7;
   }
 }
 
@@ -34,7 +101,36 @@ body {
 }
 
 ::selection {
-  background: rgb(16 185 129 / 0.25);
+  background: rgb(15 125 94 / 0.18);
+}
+
+/* Brand-tinted focus ring for keyboard users. */
+:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}
+
+/* ---- Reusable, app-faithful components ---------------------------------- */
+@layer components {
+  /* Small uppercase section label, gold to echo the app's accent. */
+  .tj-eyebrow {
+    @apply inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-gold-700 dark:text-gold-400;
+  }
+
+  /* Primary action — brand green, app's 12px radius, comfortable tap target. */
+  .tj-btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-brand px-5 py-3 text-sm font-semibold text-white shadow-sm shadow-brand-900/20 transition-[background-color,transform] hover:bg-brand-600 active:translate-y-px disabled:opacity-50;
+  }
+
+  /* Secondary action — bordered surface. */
+  .tj-btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-neutral-200 bg-white px-5 py-3 text-sm font-semibold text-neutral-800 transition-colors hover:bg-neutral-50 dark:border-white/10 dark:bg-neutral-900 dark:text-neutral-100 dark:hover:bg-neutral-800;
+  }
+
+  /* Surface card — white, soft border + shadow, app's 16px radius. */
+  .tj-card {
+    @apply rounded-2xl border border-neutral-200 bg-white shadow-sm shadow-neutral-900/[0.04] dark:border-white/10 dark:bg-neutral-900 dark:shadow-none;
+  }
 }
 
 /* Subtle entrance used on hero elements; respects reduced-motion. */

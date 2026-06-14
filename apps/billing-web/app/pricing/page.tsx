@@ -16,7 +16,10 @@ export const metadata: Metadata = {
   },
 };
 
-const marketing: Record<PlanTier, { displayName: string; period?: string; href: string }> = {
+const marketing: Record<
+  PlanTier,
+  { displayName: string; period?: string; href: string }
+> = {
   free: { displayName: "Community", href: "/download" },
   pro: { displayName: "Masjid Pro", period: "/ month", href: "/checkout/pro" },
   custom: { displayName: "Enterprise", href: "/contact" },
@@ -25,7 +28,9 @@ const marketing: Record<PlanTier, { displayName: string; period?: string; href: 
 type CellValue = boolean | string;
 // Rows mirror the app: free tier features, then the six Pro gates from
 // apps/mobile/lib/entitlements.ts, then Enterprise service commitments.
-const compareRows: ReadonlyArray<readonly [string, CellValue, CellValue, CellValue]> = [
+const compareRows: ReadonlyArray<
+  readonly [string, CellValue, CellValue, CellValue]
+> = [
   ["Prayer & iqamah timetable (13 calculation methods)", true, true, true],
   ["Location-aware adhan notifications", true, true, true],
   ["Qibla compass + Hijri calendar", true, true, true],
@@ -77,42 +82,50 @@ function priceLabel(p: (typeof PLANS)[number]) {
 export default function PricingPage() {
   return (
     <>
-      <section className="mx-auto max-w-6xl px-6 pt-20 pb-12 text-center">
-        <p className="text-xs font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
-          Pricing
-        </p>
+      <section className="mx-auto max-w-6xl px-5 pt-16 pb-10 text-center sm:px-6 sm:pt-20 sm:pb-12">
+        <p className="tj-eyebrow justify-center">Pricing</p>
         <h1 className="mt-3 text-balance text-4xl font-semibold tracking-tight text-neutral-950 sm:text-5xl dark:text-white">
           Simple pricing for every masjid.
         </h1>
         <p className="mx-auto mt-4 max-w-2xl text-neutral-600 dark:text-neutral-300">
-          The app is free forever for every Muslim and every mosque. Upgrade
-          to Masjid Pro when your committee wants the full toolkit. Cancel
-          anytime.
+          The app is free forever for every Muslim and every mosque. Upgrade to
+          Masjid Pro when your committee wants the full toolkit. Cancel anytime.
         </p>
       </section>
 
-      <section className="mx-auto max-w-6xl px-6 pb-20">
-        <div className="grid gap-6 lg:grid-cols-3">
+      <section className="mx-auto max-w-6xl px-5 pb-16 sm:px-6 sm:pb-20">
+        <div className="grid gap-5 sm:gap-6 lg:grid-cols-3">
           {PLANS.map((plan) => {
             const m = marketing[plan.tier];
+            const highlight = plan.highlight;
             return (
               <div
                 key={plan.tier}
-                className={`relative flex flex-col rounded-2xl border p-8 ${
-                  plan.highlight
-                    ? "border-neutral-900 bg-neutral-950 text-white shadow-2xl shadow-emerald-900/10 dark:border-white"
-                    : "border-neutral-200/80 bg-white dark:border-white/10 dark:bg-neutral-900"
+                className={`relative flex flex-col rounded-3xl p-7 sm:p-8 ${
+                  highlight
+                    ? "bg-brand-900 text-white shadow-2xl shadow-brand-900/25 ring-1 ring-brand-700"
+                    : "tj-card"
                 }`}
               >
-                {plan.highlight && (
-                  <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-emerald-500 px-3 py-1 text-xs font-medium text-white shadow">
+                {highlight && (
+                  <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-gold-500 px-3 py-1 text-xs font-semibold text-brand-900 shadow">
                     Most popular
                   </span>
                 )}
-                <h2 className={`text-base font-semibold ${plan.highlight ? "text-white" : ""}`}>
+                <h2
+                  className={`text-base font-semibold ${
+                    highlight ? "text-white" : ""
+                  }`}
+                >
                   {m.displayName}
                 </h2>
-                <p className={`mt-1 text-sm ${plan.highlight ? "text-neutral-400" : "text-neutral-600 dark:text-neutral-400"}`}>
+                <p
+                  className={`mt-1 text-sm ${
+                    highlight
+                      ? "text-brand-100"
+                      : "text-neutral-600 dark:text-neutral-400"
+                  }`}
+                >
                   {plan.tagline}
                 </p>
                 <div className="mt-6 flex items-baseline gap-1">
@@ -120,22 +133,32 @@ export default function PricingPage() {
                     {priceLabel(plan)}
                   </span>
                   {m.period && (
-                    <span className={`text-sm ${plan.highlight ? "text-neutral-400" : "text-neutral-500"}`}>
+                    <span
+                      className={`text-sm ${
+                        highlight ? "text-brand-100" : "text-neutral-500"
+                      }`}
+                    >
                       {m.period}
                     </span>
                   )}
                 </div>
                 {plan.priceYearly && plan.priceYearly > 0 ? (
-                  <p className={`mt-1 text-xs ${plan.highlight ? "text-neutral-400" : "text-neutral-500"}`}>
+                  <p
+                    className={`mt-1 text-xs ${
+                      highlight ? "text-brand-100" : "text-neutral-500"
+                    }`}
+                  >
                     or ${plan.priceYearly}/year — two months free
                   </p>
-                ) : null}
+                ) : (
+                  <p className="mt-1 h-4 text-xs" aria-hidden />
+                )}
                 <Link
                   href={m.href}
-                  className={`mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-medium transition-colors ${
-                    plan.highlight
-                      ? "bg-white text-neutral-900 hover:bg-neutral-200"
-                      : "bg-neutral-900 text-white hover:bg-neutral-800 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200"
+                  className={`mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold transition-colors ${
+                    highlight
+                      ? "bg-white text-brand-900 hover:bg-gold-50"
+                      : "bg-brand text-white shadow-sm shadow-brand-900/20 hover:bg-brand-600"
                   }`}
                 >
                   {plan.cta}
@@ -143,9 +166,19 @@ export default function PricingPage() {
                 </Link>
                 <ul className="mt-8 flex-1 space-y-3 text-sm">
                   {plan.features.map((f) => (
-                    <li key={f} className="flex items-start gap-2">
-                      <CheckIcon className={`mt-0.5 h-4 w-4 shrink-0 ${plan.highlight ? "text-emerald-400" : "text-emerald-600"}`} />
-                      <span className={plan.highlight ? "text-neutral-200" : "text-neutral-700 dark:text-neutral-300"}>
+                    <li key={f} className="flex items-start gap-2.5">
+                      <CheckIcon
+                        className={`mt-0.5 h-4 w-4 shrink-0 ${
+                          highlight ? "text-gold-300" : "text-brand"
+                        }`}
+                      />
+                      <span
+                        className={
+                          highlight
+                            ? "text-brand-50"
+                            : "text-neutral-700 dark:text-neutral-300"
+                        }
+                      >
                         {f}
                       </span>
                     </li>
@@ -161,7 +194,7 @@ export default function PricingPage() {
           the{" "}
           <Link
             href="/portal"
-            className="font-medium text-emerald-700 underline-offset-2 hover:underline dark:text-emerald-400"
+            className="font-medium text-brand underline-offset-2 hover:underline"
           >
             billing portal
           </Link>
@@ -169,25 +202,33 @@ export default function PricingPage() {
         </p>
       </section>
 
-      <section className="mx-auto max-w-6xl px-6 pb-20">
+      <section className="mx-auto max-w-6xl px-5 pb-16 sm:px-6 sm:pb-20">
         <h2 className="text-center text-2xl font-semibold tracking-tight text-neutral-950 dark:text-white">
           Compare plans in detail
         </h2>
-        <div className="mt-8 overflow-x-auto rounded-2xl border border-neutral-200/70 dark:border-white/10">
+        <div className="mt-8 overflow-x-auto rounded-2xl border border-neutral-200 dark:border-white/10">
           <table className="w-full min-w-[640px] text-sm">
             <thead className="bg-neutral-50 text-left dark:bg-neutral-950/40">
               <tr>
                 <th className="px-6 py-4 font-semibold">Feature</th>
-                <th className="px-6 py-4 text-center font-semibold">Community</th>
-                <th className="px-6 py-4 text-center font-semibold">Masjid Pro</th>
-                <th className="px-6 py-4 text-center font-semibold">Enterprise</th>
+                <th className="px-6 py-4 text-center font-semibold">
+                  Community
+                </th>
+                <th className="px-6 py-4 text-center font-semibold text-brand">
+                  Masjid Pro
+                </th>
+                <th className="px-6 py-4 text-center font-semibold">
+                  Enterprise
+                </th>
               </tr>
             </thead>
             <tbody>
               {compareRows.map(([label, a, b, c], i) => (
                 <tr
                   key={label}
-                  className={i % 2 === 1 ? "bg-neutral-50/50 dark:bg-neutral-950/30" : ""}
+                  className={
+                    i % 2 === 1 ? "bg-neutral-50/60 dark:bg-neutral-950/30" : ""
+                  }
                 >
                   <td className="px-6 py-3 text-neutral-700 dark:text-neutral-300">
                     {label}
@@ -195,11 +236,15 @@ export default function PricingPage() {
                   {[a, b, c].map((v, j) => (
                     <td key={j} className="px-6 py-3 text-center">
                       {v === true ? (
-                        <CheckIcon className="mx-auto h-4 w-4 text-emerald-600" />
+                        <CheckIcon className="mx-auto h-4 w-4 text-brand" />
                       ) : v === false ? (
-                        <span className="text-neutral-300 dark:text-neutral-700">—</span>
+                        <span className="text-neutral-300 dark:text-neutral-700">
+                          —
+                        </span>
                       ) : (
-                        <span className="text-sm text-neutral-700 dark:text-neutral-300">{v}</span>
+                        <span className="text-sm text-neutral-700 dark:text-neutral-300">
+                          {v}
+                        </span>
                       )}
                     </td>
                   ))}
@@ -210,16 +255,16 @@ export default function PricingPage() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-3xl px-6 pb-24">
+      <section className="mx-auto max-w-3xl px-5 pb-20 sm:px-6 sm:pb-24">
         <h2 className="text-center text-2xl font-semibold tracking-tight text-neutral-950 dark:text-white">
           Billing questions
         </h2>
-        <div className="mt-8 divide-y divide-neutral-200/70 dark:divide-white/10">
+        <div className="mt-8 divide-y divide-neutral-200 dark:divide-white/10">
           {billingFaqs.map((f) => (
             <details key={f.q} className="group py-5">
-              <summary className="flex cursor-pointer items-center justify-between text-base font-medium text-neutral-900 dark:text-neutral-50">
+              <summary className="flex cursor-pointer items-center justify-between gap-4 text-base font-medium text-neutral-900 dark:text-neutral-50">
                 {f.q}
-                <span className="ml-4 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-neutral-200 text-neutral-500 transition-transform group-open:rotate-45 dark:border-white/10">
+                <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-neutral-200 text-neutral-500 transition-transform group-open:rotate-45 dark:border-white/10">
                   +
                 </span>
               </summary>

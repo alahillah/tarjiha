@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 export default function PortalPage() {
   return (
     <section className="mx-auto max-w-2xl px-6 py-20">
-      <p className="text-xs font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+      <p className="text-xs font-semibold uppercase tracking-[0.14em] text-gold-700 dark:text-gold-400">
         Billing
       </p>
       <h1 className="mt-3 text-balance text-4xl font-semibold tracking-tight text-neutral-950 sm:text-5xl dark:text-white">
