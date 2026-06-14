@@ -24,6 +24,41 @@ declare global {
   }
 }
 
+function loadPaddleScript(): Promise<void> {
+  return new Promise((resolve, reject) => {
+    if (window.Paddle) {
+      resolve();
+      return;
+    }
+
+    const existing = document.querySelector(
+      'script[src*="paddle.js"]',
+    ) as HTMLScriptElement | null;
+
+    if (existing) {
+      if (existing.dataset.loaded === 'true') {
+        resolve();
+      } else {
+        existing.addEventListener('load', () => resolve());
+        existing.addEventListener('error', () =>
+          reject(new Error('Failed to load Paddle.js')),
+        );
+      }
+      return;
+    }
+
+    const script = document.createElement('script');
+    script.src = 'https://cdn.paddle.com/paddle/v2/paddle.js';
+    script.async = true;
+    script.onload = () => {
+      script.dataset.loaded = 'true';
+      resolve();
+    };
+    script.onerror = () => reject(new Error('Failed to load Paddle.js'));
+    document.head.appendChild(script);
+  });
+}
+
 export function CheckoutForm({
   tier,
   priceMonthly,
@@ -40,35 +75,28 @@ export function CheckoutForm({
   const [mosqueId, setMosqueId] = useState(defaultMosqueId);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [paddleStatus, setPaddleStatus] = useState<
+    'loading' | 'ready' | 'error'
+  >('loading');
   const paddleReady = useRef(false);
 
   useEffect(() => {
-    const token = PADDLE_CLIENT_TOKEN;
-    if (!token || paddleReady.current) return;
+    if (paddleReady.current) return;
 
-    const init = () => {
-      if (window.Paddle && !paddleReady.current) {
-        window.Paddle.Initialize({ token });
-        paddleReady.current = true;
+    (async () => {
+      try {
+        await loadPaddleScript();
+
+        if (window.Paddle && !paddleReady.current) {
+          window.Paddle.Initialize({ token: PADDLE_CLIENT_TOKEN });
+          paddleReady.current = true;
+          setPaddleStatus('ready');
+        }
+      } catch (err) {
+        console.error('Paddle init failed:', err);
+        setPaddleStatus('error');
       }
-    };
-
-    if (window.Paddle) {
-      init();
-      return;
-    }
-
-    const existing = document.querySelector('script[src*="paddle.js"]');
-    if (existing) {
-      existing.addEventListener('load', init);
-      return;
-    }
-
-    const script = document.createElement('script');
-    script.src = 'https://cdn.paddle.com/paddle/v2/paddle.js';
-    script.async = true;
-    script.onload = init;
-    document.head.appendChild(script);
+    })();
   }, []);
 
   const submit = async (e: React.FormEvent) => {
@@ -109,8 +137,10 @@ export function CheckoutForm({
         return;
       }
 
-      if (!window.Paddle) {
-        setError('Payment system is loading. Please try again in a moment.');
+      if (!window.Paddle || !paddleReady.current) {
+        setError(
+          'Payment system failed to load. Please refresh the page and try again.',
+        );
         return;
       }
 
@@ -140,7 +170,9 @@ export function CheckoutForm({
   return (
     <form onSubmit={submit} className="mt-8 grid gap-5">
       <fieldset className="rounded-xl border border-neutral-200 p-4 dark:border-white/10">
-        <legend className="px-2 text-sm font-semibold">Billing interval</legend>
+        <legend className="px-2 text-sm font-semibold">
+          Billing interval
+        </legend>
         <div className="grid gap-2">
           <label className="flex items-center gap-2 text-sm">
             <input
@@ -151,7 +183,9 @@ export function CheckoutForm({
               onChange={() => setInterval('monthly')}
               className="h-4 w-4 accent-emerald-600"
             />
-            <span>Monthly {priceMonthly != null ? `($${priceMonthly}/mo)` : ''}</span>
+            <span>
+              Monthly {priceMonthly != null ? `($${priceMonthly}/mo)` : ''}
+            </span>
           </label>
           <label className="flex items-center gap-2 text-sm">
             <input
@@ -162,7 +196,9 @@ export function CheckoutForm({
               onChange={() => setInterval('yearly')}
               className="h-4 w-4 accent-emerald-600"
             />
-            <span>Yearly {priceYearly != null ? `($${priceYearly}/yr)` : ''}</span>
+            <span>
+              Yearly {priceYearly != null ? `($${priceYearly}/yr)` : ''}
+            </span>
           </label>
         </div>
       </fieldset>
@@ -200,11 +236,22 @@ export function CheckoutForm({
 
       <button
         type="submit"
-        disabled={loading}
+        disabled={loading || paddleStatus === 'loading'}
         className="inline-flex items-center justify-center gap-2 rounded-full bg-neutral-900 px-5 py-3 text-sm font-medium text-white transition-colors hover:bg-neutral-800 disabled:opacity-60 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200"
       >
-        {loading ? 'Loading…' : 'Proceed to checkout'}
+        {loading
+          ? 'Loading…'
+          : paddleStatus === 'loading'
+            ? 'Loading payment system…'
+            : 'Proceed to checkout'}
       </button>
+
+      {paddleStatus === 'error' ? (
+        <p className="text-sm text-amber-600 dark:text-amber-400">
+          Payment system could not be loaded. Please refresh or try a
+          different browser.
+        </p>
+      ) : null}
 
       {error ? (
         <p className="text-sm text-red-600 dark:text-red-400">{error}</p>
