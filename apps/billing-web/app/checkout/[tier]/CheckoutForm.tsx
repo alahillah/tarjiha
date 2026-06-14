@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import type { BillingInterval, PlanTier } from '@/lib/plans';
+import { PADDLE_CLIENT_TOKEN } from '@/lib/paddle';
 
 declare global {
   interface Window {
@@ -42,7 +43,7 @@ export function CheckoutForm({
   const paddleReady = useRef(false);
 
   useEffect(() => {
-    const token = process.env.NEXT_PUBLIC_PADDLE_CLIENT_TOKEN;
+    const token = PADDLE_CLIENT_TOKEN;
     if (!token || paddleReady.current) return;
 
     const init = () => {
