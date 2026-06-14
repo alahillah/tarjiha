@@ -146,7 +146,7 @@ const faqs = [
   },
   {
     q: "What about privacy and payments?",
-    a: "We never sell community data, and notifications are sent on your mosque's behalf only. Subscriptions are processed by our PCI-compliant payment partner; card numbers never touch our servers.",
+    a: "We never sell community data, and notifications are sent on your mosque's behalf only. Subscriptions are processed by Paddle, our merchant of record — card numbers never touch our servers.",
   },
 ];
 

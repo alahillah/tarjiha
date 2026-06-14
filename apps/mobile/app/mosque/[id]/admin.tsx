@@ -115,7 +115,8 @@ export default function AdminDashboardScreen() {
                             body: { mosque_id: id! },
                           });
                           if (error) throw error;
-                          if (data?.url) await Linking.openURL(data.url);
+                          const url = (data as { cancel_url?: string })?.cancel_url ?? (data as { url?: string })?.url;
+                          if (url) await Linking.openURL(url);
                         } catch (e) {
                           await Linking.openURL(portalUrl(id!));
                         }

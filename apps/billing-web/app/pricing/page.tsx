@@ -52,7 +52,7 @@ const billingFaqs = [
   },
   {
     q: "Can we cancel anytime?",
-    a: "Yes. Manage or cancel your subscription any time from the billing portal. Your mosque keeps Pro features until the end of the paid period, then moves to the free Community plan.",
+    a: "Yes. Manage or cancel your subscription any time from the subscription management page. Your mosque keeps Pro features until the end of the paid period, then moves to the free Community plan.",
   },
   {
     q: "What happens to our data if we downgrade?",
@@ -60,7 +60,7 @@ const billingFaqs = [
   },
   {
     q: "How are payments processed?",
-    a: "Through our PCI-compliant payment partner. Card numbers never touch Tarjiha's servers, and you can update payment details from the billing portal.",
+    a: "Through Paddle, our merchant of record. Paddle handles tax, compliance and card details so they never touch Tarjiha's servers.",
   },
   {
     q: "Do you offer refunds?",

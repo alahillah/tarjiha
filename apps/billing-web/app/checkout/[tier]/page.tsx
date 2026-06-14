@@ -39,8 +39,8 @@ export default async function CheckoutPage({
         Checkout — {plan.name}
       </h1>
       <p className="mt-3 text-neutral-600 dark:text-neutral-400">
-        Subscribe your masjid to {plan.name}. You can cancel anytime from the
-        customer portal.
+        Subscribe your masjid to {plan.name}. You can cancel anytime from
+        your Paddle subscription page.
       </p>
       <CheckoutForm
         tier={plan.tier}

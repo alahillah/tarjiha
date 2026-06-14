@@ -1,7 +1,27 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { BillingInterval, PlanTier } from '@/lib/plans';
+
+declare global {
+  interface Window {
+    Paddle?: {
+      Initialize: (opts: { token: string; environment?: string }) => void;
+      Checkout: {
+        open: (opts: {
+          items: Array<{ priceId: string; quantity: number }>;
+          customData?: Record<string, string>;
+          customer?: { email?: string };
+          settings?: {
+            displayMode?: string;
+            theme?: string;
+            successUrl?: string;
+          };
+        }) => void;
+      };
+    };
+  }
+}
 
 export function CheckoutForm({
   tier,
@@ -19,11 +39,42 @@ export function CheckoutForm({
   const [mosqueId, setMosqueId] = useState(defaultMosqueId);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const paddleReady = useRef(false);
+
+  useEffect(() => {
+    const token = process.env.NEXT_PUBLIC_PADDLE_CLIENT_TOKEN;
+    if (!token || paddleReady.current) return;
+
+    const init = () => {
+      if (window.Paddle && !paddleReady.current) {
+        window.Paddle.Initialize({ token });
+        paddleReady.current = true;
+      }
+    };
+
+    if (window.Paddle) {
+      init();
+      return;
+    }
+
+    const existing = document.querySelector('script[src*="paddle.js"]');
+    if (existing) {
+      existing.addEventListener('load', init);
+      return;
+    }
+
+    const script = document.createElement('script');
+    script.src = 'https://cdn.paddle.com/paddle/v2/paddle.js';
+    script.async = true;
+    script.onload = init;
+    document.head.appendChild(script);
+  }, []);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
     setLoading(true);
+
     try {
       const res = await fetch('/api/checkout', {
         method: 'POST',
@@ -31,16 +82,50 @@ export function CheckoutForm({
         body: JSON.stringify({
           tier,
           interval,
-          email: email.trim() || undefined,
           mosqueId: mosqueId.trim(),
         }),
       });
-      const data = (await res.json()) as { url?: string; error?: string; message?: string };
-      if (!res.ok || !data.url) {
-        setError(data.message ?? data.error ?? 'Checkout failed.');
+      const data = (await res.json()) as {
+        priceId?: string;
+        mosqueId?: string;
+        url?: string;
+        error?: string;
+        message?: string;
+      };
+
+      if (!res.ok) {
+        setError(data.message ?? data.error ?? 'Validation failed.');
         return;
       }
-      window.location.href = data.url;
+
+      if (data.url) {
+        window.location.href = data.url;
+        return;
+      }
+
+      if (!data.priceId) {
+        setError('Price not configured. Please contact support.');
+        return;
+      }
+
+      if (!window.Paddle) {
+        setError('Payment system is loading. Please try again in a moment.');
+        return;
+      }
+
+      const origin =
+        process.env.NEXT_PUBLIC_SITE_URL ?? window.location.origin;
+
+      window.Paddle.Checkout.open({
+        items: [{ priceId: data.priceId, quantity: 1 }],
+        customData: { mosque_id: data.mosqueId! },
+        customer: email.trim() ? { email: email.trim() } : undefined,
+        settings: {
+          displayMode: 'overlay',
+          theme: 'light',
+          successUrl: `${origin}/checkout/success`,
+        },
+      });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Network error.');
     } finally {
@@ -117,7 +202,7 @@ export function CheckoutForm({
         disabled={loading}
         className="inline-flex items-center justify-center gap-2 rounded-full bg-neutral-900 px-5 py-3 text-sm font-medium text-white transition-colors hover:bg-neutral-800 disabled:opacity-60 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200"
       >
-        {loading ? 'Redirecting…' : 'Proceed to Stripe Checkout'}
+        {loading ? 'Loading…' : 'Proceed to checkout'}
       </button>
 
       {error ? (

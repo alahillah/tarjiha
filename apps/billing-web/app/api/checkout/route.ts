@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getPriceId, getStripe } from '@/lib/stripe';
+import { getPriceId } from '@/lib/paddle';
 import type { BillingInterval, PlanTier } from '@/lib/plans';
 
 export const runtime = 'nodejs';
@@ -8,15 +8,11 @@ type Body = {
   tier: PlanTier;
   interval?: BillingInterval;
   mosqueId?: string;
-  email?: string;
 };
 
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-// Confirms the mosque exists before we attach a paid subscription to it, so
-// typos can't produce orphaned payments. Fails open if Supabase env is absent
-// (UUID-format validation still applies).
 async function mosqueExists(mosqueId: string): Promise<boolean> {
   const url = process.env.SUPABASE_URL;
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -45,7 +41,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'invalid_json' }, { status: 400 });
   }
 
-  const { tier, interval = 'monthly', email } = body;
+  const { tier, interval = 'monthly' } = body;
   const mosqueId = body.mosqueId?.trim();
 
   if (!tier || (tier !== 'pro' && tier !== 'custom' && tier !== 'free')) {
@@ -58,8 +54,6 @@ export async function POST(req: Request) {
     return NextResponse.json({ url: '/contact' }, { status: 200 });
   }
 
-  // The mosque id links the payment to the entitlement; without a valid one
-  // the webhook can't unlock Pro and the customer pays for nothing.
   if (!mosqueId) {
     return NextResponse.json(
       { error: 'mosque_id_required', message: 'Please enter your Mosque ID (find it in the app under Admin).' },
@@ -87,42 +81,5 @@ export async function POST(req: Request) {
     );
   }
 
-  const origin =
-    req.headers.get('origin') ??
-    process.env.NEXT_PUBLIC_SITE_URL ??
-    'http://localhost:3001';
-
-  try {
-    const stripe = getStripe();
-    const session = await stripe.checkout.sessions.create({
-      mode: 'subscription',
-      line_items: [{ price: priceId, quantity: 1 }],
-      customer_email: email,
-      client_reference_id: mosqueId,
-      metadata: {
-        tier,
-        interval,
-        mosque_id: mosqueId,
-      },
-      subscription_data: {
-        metadata: {
-          tier,
-          interval,
-          mosque_id: mosqueId,
-        },
-      },
-      allow_promotion_codes: true,
-      automatic_tax: { enabled: true },
-      success_url: `${origin}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${origin}/checkout/cancelled`,
-    });
-
-    if (!session.url) {
-      return NextResponse.json({ error: 'no_session_url' }, { status: 500 });
-    }
-    return NextResponse.json({ url: session.url });
-  } catch (err) {
-    const message = err instanceof Error ? err.message : 'unknown';
-    return NextResponse.json({ error: 'stripe_error', message }, { status: 500 });
-  }
+  return NextResponse.json({ priceId, mosqueId });
 }

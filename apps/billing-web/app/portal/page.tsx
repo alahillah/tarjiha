@@ -4,10 +4,8 @@ import Link from 'next/link';
 export const metadata: Metadata = {
   title: 'Manage billing',
   description:
-    'Manage your Tarjiha Pro subscription — update payment details, change plan or cancel anytime from the customer portal.',
+    'Manage your Tarjiha Pro subscription — update payment details, change plan or cancel anytime.',
 };
-
-const PORTAL_LOGIN_URL = process.env.NEXT_PUBLIC_STRIPE_PORTAL_LOGIN_URL;
 
 export default function PortalPage() {
   return (
@@ -21,19 +19,11 @@ export default function PortalPage() {
       <p className="mt-4 text-neutral-600 dark:text-neutral-400">
         The fastest way to manage billing is from the Tarjiha app: open your
         mosque, go to <span className="font-medium text-neutral-900 dark:text-neutral-100">Admin → Manage billing</span>.
-        That opens a secure customer portal where you can update your card,
+        That opens a secure page where you can update your card,
         switch between monthly and yearly, download invoices, or cancel.
       </p>
 
       <div className="mt-8 space-y-4">
-        {PORTAL_LOGIN_URL ? (
-          <a
-            href={PORTAL_LOGIN_URL}
-            className="inline-flex items-center justify-center gap-2 rounded-full bg-neutral-900 px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-neutral-800 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200"
-          >
-            Open the customer portal
-          </a>
-        ) : null}
         <p className="text-sm text-neutral-600 dark:text-neutral-400">
           Can&apos;t access the app? Email{' '}
           <a
@@ -43,7 +33,7 @@ export default function PortalPage() {
             billing@tarjiha.com
           </a>{' '}
           from the address you used at checkout and we&apos;ll send you a
-          secure portal link.
+          subscription management link.
         </p>
       </div>
 

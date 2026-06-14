@@ -123,19 +123,20 @@ export function useMosqueEntitlement(mosqueId: string | undefined): {
 
 const DEFAULT_BILLING_HOST = 'https://tarjiha.com';
 
-export function checkoutUrl(tier: 'pro' | 'custom', mosqueId: string): string {
-  const host =
+function billingHost(): string {
+  return (
     (process.env.EXPO_PUBLIC_BILLING_URL as string | undefined)?.replace(/\/$/, '') ??
-    DEFAULT_BILLING_HOST;
+    DEFAULT_BILLING_HOST
+  );
+}
+
+export function checkoutUrl(tier: 'pro' | 'custom', mosqueId: string): string {
   if (tier === 'custom') {
-    return `${host}/contact?mosque_id=${encodeURIComponent(mosqueId)}`;
+    return `${billingHost()}/contact?mosque_id=${encodeURIComponent(mosqueId)}`;
   }
-  return `${host}/checkout/${tier}?mosque_id=${encodeURIComponent(mosqueId)}`;
+  return `${billingHost()}/checkout/${tier}?mosque_id=${encodeURIComponent(mosqueId)}`;
 }
 
 export function portalUrl(mosqueId: string): string {
-  const host =
-    (process.env.EXPO_PUBLIC_BILLING_URL as string | undefined)?.replace(/\/$/, '') ??
-    DEFAULT_BILLING_HOST;
-  return `${host}/portal?mosque_id=${encodeURIComponent(mosqueId)}`;
+  return `${billingHost()}/portal?mosque_id=${encodeURIComponent(mosqueId)}`;
 }

@@ -1287,8 +1287,8 @@ export type Database = {
           interval: string | null
           mosque_id: string
           status: Database["public"]["Enums"]["subscription_status"]
-          stripe_customer_id: string
-          stripe_subscription_id: string
+          paddle_customer_id: string
+          paddle_subscription_id: string
           tier: Database["public"]["Enums"]["plan_tier"]
           updated_at: string
         }
@@ -1301,8 +1301,8 @@ export type Database = {
           interval?: string | null
           mosque_id: string
           status: Database["public"]["Enums"]["subscription_status"]
-          stripe_customer_id: string
-          stripe_subscription_id: string
+          paddle_customer_id: string
+          paddle_subscription_id: string
           tier: Database["public"]["Enums"]["plan_tier"]
           updated_at?: string
         }
@@ -1315,8 +1315,8 @@ export type Database = {
           interval?: string | null
           mosque_id?: string
           status?: Database["public"]["Enums"]["subscription_status"]
-          stripe_customer_id?: string
-          stripe_subscription_id?: string
+          paddle_customer_id?: string
+          paddle_subscription_id?: string
           tier?: Database["public"]["Enums"]["plan_tier"]
           updated_at?: string
         }
