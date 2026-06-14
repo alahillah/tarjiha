@@ -10,5 +10,9 @@
   },
   "observability": {
     "enabled": true
+  },
+  "vars": {
+    "PADDLE_PRICE_PRO_MONTHLY": "pri_01kv384j7fvexh8dmq0cj4n7rx",
+    "PADDLE_PRICE_PRO_YEARLY": "pri_01kv384m6vm8dqvqrekdp4cdeg"
   }
 }
