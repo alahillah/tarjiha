@@ -10,6 +10,7 @@ import { Button, Card, Stack, Text } from '@tarjiha/ui';
 import { supabase } from '@/lib/supabase';
 import { can, getMyMosquePermissions, type MyPermissions } from '@/lib/permissions';
 import { updateMosqueBranding, uploadBrandingAsset, type BrandingKind } from '@/lib/branding';
+import { compressImage, IMAGE_PRESETS } from '@/lib/media-compress';
 import { ProGate } from '@/components/pro-gate';
 
 const PRESET_COLORS = ['#0F766E', '#15803D', '#1D4ED8', '#7C3AED', '#B45309', '#BE123C'];
@@ -72,9 +73,16 @@ export default function BrandingScreen() {
     const asset = res.assets[0];
     setBusy(kind);
     try {
+      const img = await compressImage(asset.uri, {
+        ...(kind === 'logo' ? IMAGE_PRESETS.logo : IMAGE_PRESETS.banner),
+        width: asset.width ?? undefined,
+        height: asset.height ?? undefined,
+      });
+      // Compressed output is always JPEG; drop the original filename so the
+      // stored extension matches the bytes (image/jpeg → .jpg).
       const url = await uploadBrandingAsset({
         kind, userId, mosqueId,
-        uri: asset.uri, mimeType: asset.mimeType, fileName: asset.fileName,
+        uri: img.uri, mimeType: img.mime, fileName: null,
       });
       await updateMosqueBranding({
         mosqueId,

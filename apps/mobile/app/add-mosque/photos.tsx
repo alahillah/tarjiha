@@ -7,6 +7,7 @@ import { useUnistyles } from 'react-native-unistyles';
 
 import { Box, Button, Stack, Text } from '@tarjiha/ui';
 import { useAddMosque } from '@/hooks/use-add-mosque';
+import { compressImage, IMAGE_PRESETS } from '@/lib/media-compress';
 
 const MAX_PHOTOS = 5;
 
@@ -41,11 +42,18 @@ export default function PhotosStep() {
         selectionLimit: slotsLeft,
       });
       if (result.canceled) return;
-      const added = result.assets.map((a) => ({
-        uri: a.uri,
-        mimeType: a.mimeType ?? null,
-        fileName: a.fileName ?? null,
-      }));
+      // Compress each pick before storing it in the draft so the preview and the
+      // eventual upload both use the lighter JPEG (Free-plan storage/egress).
+      const added = await Promise.all(
+        result.assets.map(async (a) => {
+          const img = await compressImage(a.uri, {
+            ...IMAGE_PRESETS.feed,
+            width: a.width ?? undefined,
+            height: a.height ?? undefined,
+          });
+          return { uri: img.uri, mimeType: img.mime, fileName: null };
+        }),
+      );
       patch({ photos: [...draft.photos, ...added].slice(0, MAX_PHOTOS) });
     } catch (e) {
       Alert.alert(String((e as Error)?.message ?? e));
