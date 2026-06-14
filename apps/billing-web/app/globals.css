@@ -149,6 +149,34 @@ body {
   animation: rise-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+/* In-phone prototype: push (forward) / pop (back) screen transitions. */
+@keyframes screen-in-fwd {
+  from {
+    opacity: 0.3;
+    transform: translateX(16%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+@keyframes screen-in-back {
+  from {
+    opacity: 0.3;
+    transform: translateX(-16%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+.screen-in-fwd {
+  animation: screen-in-fwd 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.screen-in-back {
+  animation: screen-in-back 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 .animate-rise-delayed {
   animation: rise-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
 }
@@ -158,7 +186,9 @@ body {
     scroll-behavior: auto;
   }
   .animate-rise,
-  .animate-rise-delayed {
+  .animate-rise-delayed,
+  .screen-in-fwd,
+  .screen-in-back {
     animation: none;
   }
 }
