@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Platform, View } from 'react-native';
 import { Stack as NavStack } from 'expo-router';
 import * as Location from 'expo-location';
+import * as Haptics from 'expo-haptics';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useTranslation } from 'react-i18next';
 import { useUnistyles } from 'react-native-unistyles';
@@ -121,19 +122,49 @@ function CompassFace({
 
   return (
     <View style={{ alignItems: 'center', justifyContent: 'center', paddingVertical: theme.spacing.xl }}>
-      <View
-        style={{
-          width: size,
-          height: size,
-          borderRadius: size / 2,
-          borderWidth: 2,
-          borderColor: theme.colors.border,
-          backgroundColor: theme.colors.surface,
-          alignItems: 'center',
-          justifyContent: 'center',
-          transform: [{ rotate: `${faceRotation}deg` }],
-        }}
-      >
+      <View style={{ width: size, height: size + 18, alignItems: 'center' }}>
+        {/* Fixed "facing" pointer at 12 o'clock — your forward direction. Rotate
+            the phone until the qibla needle swings up to meet it. Lights up the
+            moment you're aligned. */}
+        <View style={{ alignItems: 'center', zIndex: 2 }}>
+          <View
+            style={{
+              width: 0,
+              height: 0,
+              borderLeftWidth: 9,
+              borderRightWidth: 9,
+              borderTopWidth: 14,
+              borderLeftColor: 'transparent',
+              borderRightColor: 'transparent',
+              borderTopColor: aligned ? theme.colors.brand : theme.colors.textMuted,
+            }}
+          />
+          <View
+            style={{
+              width: 8,
+              height: 8,
+              borderRadius: 4,
+              marginTop: -1,
+              backgroundColor: aligned ? theme.colors.brand : theme.colors.textMuted,
+            }}
+          />
+        </View>
+
+        <View
+          style={{
+            position: 'absolute',
+            top: 18,
+            width: size,
+            height: size,
+            borderRadius: size / 2,
+            borderWidth: 2,
+            borderColor: aligned ? theme.colors.brand : theme.colors.border,
+            backgroundColor: theme.colors.surface,
+            alignItems: 'center',
+            justifyContent: 'center',
+            transform: [{ rotate: `${faceRotation}deg` }],
+          }}
+        >
         {/* Cardinal labels */}
         {[
           { label: 'N', rot: 0, color: theme.colors.danger },
@@ -189,6 +220,7 @@ function CompassFace({
               marginTop: -2,
             }}
           />
+        </View>
         </View>
       </View>
     </View>
@@ -273,6 +305,16 @@ export default function QiblaScreen() {
     qibla != null &&
     heading != null &&
     Math.abs(((qibla - heading.value + 540) % 360) - 180) < 5;
+
+  // A single success buzz the moment the needle locks onto the qibla, so the
+  // user knows without watching the screen. Re-arms once they turn away.
+  const wasAligned = useRef(false);
+  useEffect(() => {
+    if (aligned && !wasAligned.current) {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+    }
+    wasAligned.current = aligned;
+  }, [aligned]);
 
   return (
     <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
