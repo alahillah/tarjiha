@@ -107,7 +107,12 @@ export function useQuranAudio(options: {
   const player = useAudioPlayer(source ?? null);
   const status = useAudioPlayerStatus(player);
 
-  const playing = !!status?.playing;
+  // Gate on `surah`: stopping nulls the source, which makes expo-audio recreate
+  // the player. expo's useEvent only seeds its state on first mount, so the
+  // fresh (source-less) player never emits a PLAYBACK_STATUS_UPDATE and `status`
+  // stays stuck at the last `playing: true`. Keying off `surah` (null once
+  // stopped) keeps the play/pause button truthful.
+  const playing = surah != null && !!status?.playing;
   const loading = !!surah && !!source && !status?.isLoaded;
 
   // Apply a pending "play from ayah" seek + autoplay once loaded.

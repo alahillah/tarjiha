@@ -230,16 +230,28 @@ async function downloadAudioJob(
   ensureDir(tmpDir());
   ensureDir(audioDir(job.reciter));
   const tmpUri = `${tmpDir().uri}/audio_${job.reciter}_${pad3(job.surah)}.mp3`;
+  // The native progress callback fires per network chunk — hundreds per second
+  // for a large surah like Al-Baqarah. Each setState rebuilds the store and
+  // notifies every useSyncExternalStore subscriber synchronously, which for an
+  // unthrottled stream pins the JS thread and freezes the UI until the download
+  // ends. Coalesce to ~4 updates/sec (always emitting the final byte) so the
+  // progress bar stays smooth without flooding React.
+  let lastProgressAt = 0;
   const resumable = LegacyFileSystem.createDownloadResumable(
     remote.url,
     tmpUri,
     {},
     (progress) => {
+      const totalBytes = progress.totalBytesExpectedToWrite || remote.bytes;
+      const done = progress.totalBytesWritten >= totalBytes;
+      const now = Date.now();
+      if (!done && now - lastProgressAt < 250) return;
+      lastProgressAt = now;
       setState({
         active: {
           job,
           receivedBytes: progress.totalBytesWritten,
-          totalBytes: progress.totalBytesExpectedToWrite || remote.bytes,
+          totalBytes,
         },
       });
     },
