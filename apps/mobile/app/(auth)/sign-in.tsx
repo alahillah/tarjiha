@@ -1,8 +1,17 @@
 import { useCallback, useEffect, useState } from 'react';
-import { KeyboardAvoidingView, Platform, StyleSheet, TextInput, View } from 'react-native';
+import {
+  Image,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  TextInput,
+  View,
+} from 'react-native';
 import * as AppleAuthentication from 'expo-apple-authentication';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useUnistyles } from 'react-native-unistyles';
 
 import { Box, Button, Stack, Text } from '@tarjiha/ui';
@@ -22,6 +31,7 @@ export default function SignInScreen() {
   const { t } = useTranslation('auth');
   const { t: tCommon } = useTranslation('common');
   const { theme } = useUnistyles();
+  const insets = useSafeAreaInsets();
   const [email, setEmail] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -82,13 +92,39 @@ export default function SignInScreen() {
       style={{ flex: 1, backgroundColor: theme.colors.background }}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
-      <View style={{ flex: 1, paddingTop: 64 }}>
-        <Box paddingX="lg" paddingY="xl" gap="xl" flex={1}>
+      <ScrollView
+        contentContainerStyle={{
+          flexGrow: 1,
+          justifyContent: 'center',
+          paddingTop: insets.top + theme.spacing.xl,
+          paddingBottom: insets.bottom + theme.spacing.xl,
+        }}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+      >
+        <Box paddingX="lg" gap="2xl">
+          {/* Brand hero — the real two-tone app icon (ink square, cream ت,
+              green dots). Never tint it; it flattens the identity. */}
+          <Stack gap="lg" align="center">
+            <View style={[styles.logoWrap, { backgroundColor: theme.colors.surface }]}>
+              <Image
+                source={require('@/assets/brand/tarjiha-app-icon-512.png')}
+                style={styles.logo}
+                resizeMode="cover"
+              />
+            </View>
+            <Stack gap="xs" align="center">
+              <Text variant="displayMd" align="center">
+                {tCommon('appName')}
+              </Text>
+              <Text variant="bodyMuted" align="center">
+                {tCommon('tagline')}
+              </Text>
+            </Stack>
+          </Stack>
+
           <Stack gap="sm">
-            <Text variant="caption" color="brand">
-              {tCommon('appName')}
-            </Text>
-            <Text variant="displayMd">{t('signIn.title')}</Text>
+            <Text variant="headingMd">{t('signIn.title')}</Text>
             <Text variant="bodyMuted">{t('signIn.subtitle')}</Text>
           </Stack>
 
@@ -173,12 +209,30 @@ export default function SignInScreen() {
             </Stack>
           )}
         </Box>
-      </View>
+      </ScrollView>
     </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
+  logoWrap: {
+    width: 88,
+    height: 88,
+    borderRadius: 24,
+    alignItems: 'center',
+    justifyContent: 'center',
+    // Soft lift so the mark reads as the focal point of the screen.
+    shadowColor: '#000',
+    shadowOpacity: 0.12,
+    shadowOffset: { width: 0, height: 8 },
+    shadowRadius: 16,
+    elevation: 6,
+  },
+  logo: {
+    width: 88,
+    height: 88,
+    borderRadius: 24,
+  },
   input: {
     borderWidth: 1,
     paddingHorizontal: 14,
