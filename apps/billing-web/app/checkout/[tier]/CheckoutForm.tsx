@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import type { BillingInterval, PlanTier } from '@/lib/plans';
-import { PADDLE_CLIENT_TOKEN } from '@/lib/paddle';
+import { PADDLE_CLIENT_TOKEN, PADDLE_SANDBOX } from '@/lib/paddle';
 
 declare global {
   interface Window {
@@ -88,7 +88,10 @@ export function CheckoutForm({
         await loadPaddleScript();
 
         if (window.Paddle && !paddleReady.current) {
-          window.Paddle.Initialize({ token: PADDLE_CLIENT_TOKEN });
+          window.Paddle.Initialize({
+            token: PADDLE_CLIENT_TOKEN,
+            ...(PADDLE_SANDBOX ? { environment: 'sandbox' } : {}),
+          });
           paddleReady.current = true;
           setPaddleStatus('ready');
         }
