@@ -7,7 +7,8 @@ import { PADDLE_CLIENT_TOKEN, PADDLE_SANDBOX } from '@/lib/paddle';
 declare global {
   interface Window {
     Paddle?: {
-      Initialize: (opts: { token: string; environment?: string }) => void;
+      Environment: { set: (env: 'sandbox' | 'production') => void };
+      Initialize: (opts: { token: string }) => void;
       Checkout: {
         open: (opts: {
           items: Array<{ priceId: string; quantity: number }>;
@@ -88,10 +89,10 @@ export function CheckoutForm({
         await loadPaddleScript();
 
         if (window.Paddle && !paddleReady.current) {
-          window.Paddle.Initialize({
-            token: PADDLE_CLIENT_TOKEN,
-            ...(PADDLE_SANDBOX ? { environment: 'sandbox' } : {}),
-          });
+          if (PADDLE_SANDBOX) {
+            window.Paddle.Environment.set('sandbox');
+          }
+          window.Paddle.Initialize({ token: PADDLE_CLIENT_TOKEN });
           paddleReady.current = true;
           setPaddleStatus('ready');
         }
@@ -152,7 +153,7 @@ export function CheckoutForm({
 
       window.Paddle.Checkout.open({
         items: [{ priceId: data.priceId, quantity: 1 }],
-        customData: { mosque_id: data.mosqueId! },
+        customData: { mosque_id: data.mosqueId!, tier },
         customer: email.trim() ? { email: email.trim() } : undefined,
         settings: {
           displayMode: 'overlay',

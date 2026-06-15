@@ -36,7 +36,9 @@ const ACTIVE_STATUSES = new Set(['active', 'trialing', 'past_due']);
 
 function mapTier(value: string | undefined | null): PlanTier {
   if (value === 'pro' || value === 'custom') return value;
-  return 'free';
+  // Default to 'pro' for any active subscription — if someone went through
+  // checkout and paid, they purchased Pro. 'free' would be wrong here.
+  return 'pro';
 }
 
 function mapStatus(paddleStatus: string): string {
