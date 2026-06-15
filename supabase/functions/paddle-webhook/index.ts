@@ -175,7 +175,9 @@ Deno.serve(async (req) => {
   try {
     switch (event.event_type) {
       case 'subscription.created':
+      case 'subscription.activated':
       case 'subscription.updated':
+      case 'subscription.paused':
         await upsertFromSubscription(event.data);
         break;
       case 'subscription.canceled':
