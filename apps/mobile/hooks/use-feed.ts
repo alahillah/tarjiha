@@ -381,29 +381,43 @@ export function useSheikhProfile() {
   const { user } = useAuth();
   const [profile, setProfile] = useState<SheikhProfile | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const hasLoadedRef = useRef(false);
 
-  const load = useCallback(async () => {
-    if (!user) {
-      setProfile(null);
-      setIsLoading(false);
-      return;
-    }
-    setIsLoading(true);
-    try {
-      const data = await getSheikhProfile();
-      setProfile(data);
-    } catch {
-      setProfile(null);
-    } finally {
-      setIsLoading(false);
-    }
-  }, [user]);
+  const load = useCallback(
+    async (mode: 'initial' | 'silent') => {
+      if (!user) {
+        setProfile(null);
+        setIsLoading(false);
+        return;
+      }
+      if (mode === 'initial') setIsLoading(true);
+      try {
+        setProfile(await getSheikhProfile());
+      } catch {
+        // Keep the cached profile on silent revalidations (e.g. offline);
+        // only clear it on an explicit initial load.
+        if (mode === 'initial') setProfile(null);
+      } finally {
+        if (mode === 'initial') setIsLoading(false);
+      }
+    },
+    [user],
+  );
 
-  useEffect(() => {
-    void load();
-  }, [load]);
+  // Mount + refocus. Only the first load shows the loading state; refocusing
+  // the screen (e.g. returning to the feed after answering a question)
+  // revalidates the pending-questions count silently so the queue banner
+  // doesn't linger with a stale count until the next app launch.
+  useFocusEffect(
+    useCallback(() => {
+      void load(hasLoadedRef.current ? 'silent' : 'initial');
+      hasLoadedRef.current = true;
+    }, [load]),
+  );
 
   const isSheikh = profile?.verification_status === 'verified';
 
-  return { profile, isSheikh, isLoading, refresh: load };
+  const refresh = useCallback(() => load('initial'), [load]);
+
+  return { profile, isSheikh, isLoading, refresh };
 }
