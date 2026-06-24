@@ -24,7 +24,8 @@
     "applySheikh": "شیخ بننے کے لیے درخواست دیں",
     "staff": "اسٹاف ڈیش بورڈ",
     "version": "ورژن",
-    "appearance": "ظاہری شکل"
+    "appearance": "ظاہری شکل",
+    "blockedUsersList": "بلاک شدہ صارفین"
   },
   "signOut": {
     "action": "سائن آؤٹ",
@@ -91,6 +92,15 @@
     "leaveTitle": "مسجد چھوڑیں؟",
     "leaveMessage": "آپ کو {{name}} سے اطلاعات موصول نہیں ہوں گی۔",
     "leaveAction": "چھوڑیں"
+  },
+  "blockedUsers": {
+    "title": "بلاک شدہ صارفین",
+    "empty": "آپ نے کسی کو بلاک نہیں کیا۔",
+    "unknownUser": "نامعلوم صارف",
+    "unblock": "ان بلاک کریں",
+    "unblockTitle": "صارف کو ان بلاک کریں؟",
+    "unblockMessage": "آپ کو {{name}} کی پوسٹس اور تبصرے دوبارہ نظر آئیں گے۔",
+    "unblockFailed": "ان بلاک نہیں ہو سکا۔ دوبارہ کوشش کریں۔"
   },
   "appearance": {
     "intro": "ترجیحہ کی شکل کا انتخاب کریں۔",

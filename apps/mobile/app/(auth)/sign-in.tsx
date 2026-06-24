@@ -2,7 +2,9 @@ import { useCallback, useEffect, useState } from 'react';
 import {
   Image,
   KeyboardAvoidingView,
+  Linking,
   Platform,
+  Pressable,
   ScrollView,
   StyleSheet,
   TextInput,
@@ -185,6 +187,20 @@ export default function SignInScreen() {
               fullWidth
               size="lg"
             />
+
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center' }}>
+              <Text variant="caption" color="textMuted">
+                {t('terms.consent')}
+              </Text>
+              <Pressable
+                onPress={() => Linking.openURL(t('terms.url'))}
+                accessibilityRole="link"
+              >
+                <Text variant="caption" color="brand" style={{ textDecorationLine: 'underline' }}>
+                  {t('terms.link')}
+                </Text>
+              </Pressable>
+            </View>
           </Stack>
 
           {(appleAvailable || googleAvailable) && (

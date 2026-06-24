@@ -182,8 +182,16 @@ export default function MoreScreen() {
             label={t('rows.appearance')}
             trailing={themeLabel}
             onPress={() => router.push('/appearance')}
-            isLast
+            isLast={!isAuthenticated}
           />
+          {isAuthenticated ? (
+            <MenuRow
+              icon="block"
+              label={t('rows.blockedUsersList')}
+              onPress={() => router.push('/blocked-users')}
+              isLast
+            />
+          ) : null}
         </MenuSection>
 
         <MenuSection title={t('sections.tools')}>

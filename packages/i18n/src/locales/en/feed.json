@@ -121,6 +121,14 @@
     },
     "failed": "Could not submit the report. Try again."
   },
+  "block": {
+    "action": "Block user",
+    "confirmTitle": "Block this user?",
+    "confirmMessage": "You won't see their posts or comments. You can unblock them later from Settings.",
+    "confirm": "Block",
+    "done": "User blocked",
+    "failed": "Could not block this user. Try again."
+  },
   "search": {
     "title": "Search",
     "placeholder": "Search questions, answers, replies…",

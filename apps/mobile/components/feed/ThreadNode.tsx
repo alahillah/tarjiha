@@ -22,6 +22,7 @@ interface Props {
   onReply: (node: TNode) => void;
   onDelete: (node: TNode) => void;
   onReport: (node: TNode) => void;
+  onBlock?: (node: TNode) => void;
   onEditStart: (node: TNode) => void;
   onEditCancel: () => void;
   onEditSave: (node: TNode, body: string) => Promise<void>;
@@ -43,6 +44,7 @@ export function ThreadNode({
   onReply,
   onDelete,
   onReport,
+  onBlock,
   onEditStart,
   onEditCancel,
   onEditSave,
@@ -183,15 +185,28 @@ export function ThreadNode({
                   </Pressable>
                 </>
               ) : (
-                <Pressable
-                  onPress={() => onReport(node)}
-                  hitSlop={6}
-                  accessibilityRole="button"
-                  accessibilityLabel={t('report.action')}
-                  style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1 })}
-                >
-                  <MaterialIcons name="flag" size={15} color={theme.colors.textMuted} />
-                </Pressable>
+                <>
+                  <Pressable
+                    onPress={() => onReport(node)}
+                    hitSlop={6}
+                    accessibilityRole="button"
+                    accessibilityLabel={t('report.action')}
+                    style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1 })}
+                  >
+                    <MaterialIcons name="flag" size={15} color={theme.colors.textMuted} />
+                  </Pressable>
+                  {onBlock ? (
+                    <Pressable
+                      onPress={() => onBlock(node)}
+                      hitSlop={6}
+                      accessibilityRole="button"
+                      accessibilityLabel={t('block.action')}
+                      style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1 })}
+                    >
+                      <MaterialIcons name="block" size={15} color={theme.colors.textMuted} />
+                    </Pressable>
+                  ) : null}
+                </>
               )}
             </View>
           )}

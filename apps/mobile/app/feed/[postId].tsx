@@ -40,7 +40,9 @@ import {
   updateFeedPost,
   type FeedAttachment,
   type FeedContentType,
+  type ThreadNode as TNode,
 } from '@/lib/feed';
+import { blockUser } from '@/lib/blocks';
 
 export default function PostDetailScreen() {
   const { postId, anchor } = useLocalSearchParams<{ postId: string; anchor?: string }>();
@@ -70,6 +72,31 @@ export default function PostDetailScreen() {
       requireAuth('reportContent', () => setReportTarget(target));
     },
     [requireAuth],
+  );
+
+  const handleBlock = useCallback(
+    (node: TNode) => {
+      if (!node.user_id) return;
+      requireAuth('reportContent', () => {
+        Alert.alert(t('block.confirmTitle'), t('block.confirmMessage'), [
+          { text: tCommon('actions.cancel'), style: 'cancel' },
+          {
+            text: t('block.confirm'),
+            style: 'destructive',
+            onPress: async () => {
+              try {
+                await blockUser(node.user_id!);
+                Alert.alert(t('block.done'));
+                refresh();
+              } catch {
+                Alert.alert(t('block.failed'));
+              }
+            },
+          },
+        ]);
+      });
+    },
+    [requireAuth, t, tCommon, refresh],
   );
 
   // Author edit of the question's title/body, in place of the static text.
@@ -386,6 +413,30 @@ export default function PostDetailScreen() {
               onReport={() => {
                 if (post.answer_id) openReport({ type: 'answer', id: post.answer_id });
               }}
+              onBlock={
+                post.answer_sheikh_id && post.answer_sheikh_id !== user?.id
+                  ? () => {
+                      requireAuth('reportContent', () => {
+                        Alert.alert(t('block.confirmTitle'), t('block.confirmMessage'), [
+                          { text: tCommon('actions.cancel'), style: 'cancel' },
+                          {
+                            text: t('block.confirm'),
+                            style: 'destructive',
+                            onPress: async () => {
+                              try {
+                                await blockUser(post.answer_sheikh_id!);
+                                Alert.alert(t('block.done'));
+                                refresh();
+                              } catch {
+                                Alert.alert(t('block.failed'));
+                              }
+                            },
+                          },
+                        ]);
+                      });
+                    }
+                  : undefined
+              }
             />
           </VStack>
         ) : canAnswer && user ? (
@@ -421,6 +472,7 @@ export default function PostDetailScreen() {
               onReplyingToChange={setReplyingTo}
               onChanged={refresh}
               onReport={(n) => openReport({ type: 'comment', id: n.id })}
+              onBlock={handleBlock}
               onOpenMedia={setViewerMedia}
               anchorId={anchor ?? null}
               highlightId={highlightId}

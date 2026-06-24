@@ -24,7 +24,8 @@
     "applySheikh": "Apply to be a Sheikh",
     "staff": "Staff dashboard",
     "version": "Version",
-    "appearance": "Appearance"
+    "appearance": "Appearance",
+    "blockedUsersList": "Blocked users"
   },
   "signOut": {
     "action": "Sign out",
@@ -91,6 +92,15 @@
     "leaveTitle": "Leave mosque?",
     "leaveMessage": "You'll stop receiving notifications from {{name}}.",
     "leaveAction": "Leave"
+  },
+  "blockedUsers": {
+    "title": "Blocked users",
+    "empty": "You haven't blocked anyone.",
+    "unknownUser": "Unknown user",
+    "unblock": "Unblock",
+    "unblockTitle": "Unblock user?",
+    "unblockMessage": "You'll see posts and comments from {{name}} again.",
+    "unblockFailed": "Could not unblock. Try again."
   },
   "appearance": {
     "intro": "Choose how Tarjiha should look.",

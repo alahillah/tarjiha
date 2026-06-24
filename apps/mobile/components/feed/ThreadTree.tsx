@@ -30,6 +30,7 @@ interface Props {
   onReplyingToChange: (id: string | null) => void;
   onChanged: () => void;
   onReport: (node: TNode) => void;
+  onBlock?: (node: TNode) => void;
   onOpenMedia?: (attachment: FeedAttachment) => void;
   /** Comment id to deep-link to — its row reports its offset via onAnchorLayout. */
   anchorId?: string | null;
@@ -83,6 +84,7 @@ export function ThreadTree({
   onReplyingToChange,
   onChanged,
   onReport,
+  onBlock,
   onOpenMedia,
   anchorId,
   highlightId,
@@ -227,6 +229,7 @@ export function ThreadTree({
             onReply={handleReply}
             onDelete={handleDelete}
             onReport={onReport}
+            onBlock={onBlock}
             onEditStart={handleEditStart}
             onEditCancel={() => setEditingId(null)}
             onEditSave={handleEditSave}

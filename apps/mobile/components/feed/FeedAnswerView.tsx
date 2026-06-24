@@ -21,6 +21,7 @@ interface Props {
   post: FeedPostDetail;
   onOpenMedia?: (attachment: FeedAttachment) => void;
   onReport?: () => void;
+  onBlock?: () => void;
   /** The viewer authored this answer — shows the inline edit affordance. */
   canEdit?: boolean;
   onEdited?: () => void;
@@ -31,7 +32,7 @@ interface Props {
  * leads with the verified scholar's identity, then their written answer, voice
  * note, and (when ready) the transcript.
  */
-export function FeedAnswerView({ post, onOpenMedia, onReport, canEdit, onEdited }: Props) {
+export function FeedAnswerView({ post, onOpenMedia, onReport, onBlock, canEdit, onEdited }: Props) {
   const { t, i18n } = useTranslation('feed');
   const { theme } = useUnistyles();
 
@@ -222,6 +223,25 @@ export function FeedAnswerView({ post, onOpenMedia, onReport, canEdit, onEdited 
                   <MaterialIcons name="flag" size={13} color={theme.colors.textMuted} />
                   <Text variant="caption" color="textMuted" style={{ fontWeight: '600' }}>
                     {t('report.action')}
+                  </Text>
+                </Pressable>
+              ) : null}
+              {onBlock ? (
+                <Pressable
+                  onPress={onBlock}
+                  hitSlop={6}
+                  accessibilityRole="button"
+                  accessibilityLabel={t('block.action')}
+                  style={({ pressed }) => ({
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    gap: 5,
+                    opacity: pressed ? 0.6 : 1,
+                  })}
+                >
+                  <MaterialIcons name="block" size={13} color={theme.colors.textMuted} />
+                  <Text variant="caption" color="textMuted" style={{ fontWeight: '600' }}>
+                    {t('block.action')}
                   </Text>
                 </Pressable>
               ) : null}

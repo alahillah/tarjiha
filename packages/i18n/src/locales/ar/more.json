@@ -24,7 +24,8 @@
     "applySheikh": "تقدم لتكون شيخاً",
     "staff": "لوحة الإدارة",
     "version": "الإصدار",
-    "appearance": "المظهر"
+    "appearance": "المظهر",
+    "blockedUsersList": "المستخدمون المحظورون"
   },
   "signOut": {
     "action": "تسجيل الخروج",
@@ -91,6 +92,15 @@
     "leaveTitle": "مغادرة المسجد؟",
     "leaveMessage": "لن تتلقى إشعارات من {{name}}.",
     "leaveAction": "مغادرة"
+  },
+  "blockedUsers": {
+    "title": "المستخدمون المحظورون",
+    "empty": "لم تقم بحظر أي شخص.",
+    "unknownUser": "مستخدم مجهول",
+    "unblock": "إلغاء الحظر",
+    "unblockTitle": "إلغاء حظر المستخدم؟",
+    "unblockMessage": "ستظهر لك منشورات وتعليقات {{name}} مرة أخرى.",
+    "unblockFailed": "تعذّر إلغاء الحظر. حاول مرة أخرى."
   },
   "appearance": {
     "intro": "اختر شكل ترجيحة.",
