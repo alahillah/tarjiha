@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Image, Linking, ScrollView, View } from 'react-native';
-import { Link, Stack as NavStack, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { Link, Stack as NavStack, useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useUnistyles } from 'react-native-unistyles';
 
-import { Box, Button, Card, Stack, Text } from '@tarjiha/ui';
+import { Button, Card, Stack, Text } from '@tarjiha/ui';
 import type { AsrSchool, CalcMethod, IqamahRule, PrayerOverride } from '@tarjiha/core';
 
+import { useRequireAuth } from '@/hooks/use-require-auth';
 import { supabase } from '@/lib/supabase';
 import { pickLocalizedName } from '@/lib/mosques';
 import { fetchIqamahRules, isMosqueAdmin } from '@/lib/iqamah';
@@ -25,6 +26,8 @@ export default function MosqueDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { i18n, t } = useTranslation('mosque');
   const { theme } = useUnistyles();
+  const router = useRouter();
+  const { requireAuth } = useRequireAuth();
 
   const [mosque, setMosque] = useState<MosqueDetail | null>(null);
   const [loading, setLoading] = useState(true);
@@ -200,12 +203,15 @@ export default function MosqueDetailScreen() {
             ) : null}
             <MembershipCard mosqueId={mosque.id} />
             {!isAdmin && mosque.claim_status !== 'verified' ? (
-              <Link
-                href={{ pathname: '/mosque/[id]/claim', params: { id: mosque.id } }}
-                asChild
-              >
-                <Button label={t('claim.openClaim')} variant="secondary" />
-              </Link>
+              <Button
+                label={t('claim.openClaim')}
+                variant="secondary"
+                onPress={() =>
+                  requireAuth('claimMosque', () =>
+                    router.push({ pathname: '/mosque/[id]/claim', params: { id: mosque.id } }),
+                  )
+                }
+              />
             ) : null}
             <Link
               href={{ pathname: '/mosque/[id]/events', params: { id: mosque.id } }}
@@ -219,12 +225,15 @@ export default function MosqueDetailScreen() {
             >
               <Button label={t('announcements.title')} variant="secondary" />
             </Link>
-            <Link
-              href={{ pathname: '/mosque/flag', params: { mosqueId: mosque.id } }}
-              asChild
-            >
-              <Button label={t('flag.report')} variant="ghost" />
-            </Link>
+            <Button
+              label={t('flag.report')}
+              variant="ghost"
+              onPress={() =>
+                requireAuth('flagMosque', () =>
+                  router.push({ pathname: '/mosque/flag', params: { mosqueId: mosque.id } }),
+                )
+              }
+            />
           </Stack>
         )}
       </ScrollView>

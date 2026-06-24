@@ -44,6 +44,17 @@
     "asrSchool": "Asr school",
     "editPrayerCalc": "Edit calculation method"
   },
+  "deleteAccount": {
+    "title": "Delete account",
+    "hint": "Permanently delete your account and all associated data. This can't be undone.",
+    "button": "Delete my account",
+    "deleting": "Deleting…",
+    "confirmTitle": "Delete account?",
+    "confirmMessage": "This permanently deletes your account and all your data. This can't be undone.",
+    "confirm": "Delete",
+    "cancel": "Cancel",
+    "failed": "Couldn't delete your account. Please try again."
+  },
   "notifications": {
     "intro": "Choose which adhan and iqamah notifications you want to receive.",
     "master": "Master switches",

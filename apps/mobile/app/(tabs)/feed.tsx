@@ -21,6 +21,7 @@ import { FeedCategoryFilter } from '@/components/feed/FeedCategoryFilter';
 import { FeedListSkeleton } from '@/components/feed/FeedListSkeleton';
 import { FeedEmptyState } from '@/components/feed/FeedEmptyState';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
+import { useRequireAuth } from '@/hooks/use-require-auth';
 
 type Segment = 'all' | 'mine';
 
@@ -29,6 +30,7 @@ export default function FeedScreen() {
   const { theme } = useUnistyles();
   const insets = useSafeAreaInsets();
   const router = useRouter();
+  const { requireAuth } = useRequireAuth();
 
   const [segment, setSegment] = useState<Segment>('all');
   const [categoryId, setCategoryId] = useState<string | null>(null);
@@ -53,9 +55,12 @@ export default function FeedScreen() {
   const isAll = segment === 'all';
 
   const goAsk = useCallback(() => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
-    router.push('/feed/ask');
-  }, [router]);
+    // Browsing the feed is open to guests; posting requires a real account.
+    requireAuth('ask', () => {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+      router.push('/feed/ask');
+    });
+  }, [requireAuth, router]);
 
   const goSearch = useCallback(() => {
     router.push('/feed/search');

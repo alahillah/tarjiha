@@ -8,16 +8,18 @@ import { Box, Button, Card, Stack, Text } from '@tarjiha/ui';
 
 import { useAuth } from '@/hooks/use-auth';
 import { useProfile } from '@/hooks/use-profile';
+import { deleteAccount } from '@/lib/account';
 
 export default function ProfileScreen() {
   const { t } = useTranslation('more');
   const { theme } = useUnistyles();
   const router = useRouter();
-  const { user } = useAuth();
+  const { user, isAnonymous } = useAuth();
   const { profile, isLoading, updateProfile } = useProfile();
 
   const [displayName, setDisplayName] = useState('');
   const [saving, setSaving] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
     setDisplayName(profile?.display_name ?? '');
@@ -38,6 +40,29 @@ export default function ProfileScreen() {
     } finally {
       setSaving(false);
     }
+  };
+
+  const confirmDelete = () => {
+    Alert.alert(t('deleteAccount.confirmTitle'), t('deleteAccount.confirmMessage'), [
+      { text: t('deleteAccount.cancel'), style: 'cancel' },
+      {
+        text: t('deleteAccount.confirm'),
+        style: 'destructive',
+        onPress: async () => {
+          setDeleting(true);
+          try {
+            await deleteAccount();
+            // Session is cleared; AuthProvider re-bootstraps a guest session,
+            // so Home is browsable again immediately.
+            router.replace('/');
+          } catch (e) {
+            Alert.alert(t('deleteAccount.failed'), String((e as Error)?.message ?? e));
+          } finally {
+            setDeleting(false);
+          }
+        },
+      },
+    ]);
   };
 
   return (
@@ -104,6 +129,24 @@ export default function ProfileScreen() {
                 />
               </Stack>
             </Card>
+
+            {/* Account deletion — real accounts only; guests have nothing to
+                delete (their data is discarded by signing out). */}
+            {!isAnonymous ? (
+              <Card>
+                <Stack gap="sm">
+                  <Text variant="headingSm">{t('deleteAccount.title')}</Text>
+                  <Text variant="bodyMuted">{t('deleteAccount.hint')}</Text>
+                  <Button
+                    variant="danger"
+                    onPress={confirmDelete}
+                    loading={deleting}
+                    disabled={deleting}
+                    label={deleting ? t('deleteAccount.deleting') : t('deleteAccount.button')}
+                  />
+                </Stack>
+              </Card>
+            ) : null}
           </>
         )}
       </Box>

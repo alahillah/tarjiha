@@ -19,6 +19,7 @@ import { MaterialIcons } from '@expo/vector-icons';
 import { Button, Stack as VStack, Text } from '@tarjiha/ui';
 
 import { useAuth } from '@/hooks/use-auth';
+import { useRequireAuth } from '@/hooks/use-require-auth';
 import { useFeedPostDetail, useSheikhProfile } from '@/hooks/use-feed';
 import { useThreadReadReceipts } from '@/hooks/use-inbox';
 import { Avatar } from '@/components/ui/Avatar';
@@ -49,6 +50,7 @@ export default function PostDetailScreen() {
   const insets = useSafeAreaInsets();
   const headerHeight = useHeaderHeight();
   const { user } = useAuth();
+  const { requireAuth } = useRequireAuth();
   const { post, thread, isLoading, errored, refresh, retry } = useFeedPostDetail(postId);
   const { isSheikh } = useSheikhProfile();
 
@@ -59,6 +61,15 @@ export default function PostDetailScreen() {
   const [viewerMedia, setViewerMedia] = useState<FeedAttachment | null>(null);
   const [reportTarget, setReportTarget] = useState<{ type: FeedContentType; id: string } | null>(
     null,
+  );
+
+  // Reading is open to guests; reporting requires a real account. Gate before
+  // opening the report sheet so we never stack two modals.
+  const openReport = useCallback(
+    (target: { type: FeedContentType; id: string }) => {
+      requireAuth('reportContent', () => setReportTarget(target));
+    },
+    [requireAuth],
   );
 
   // Author edit of the question's title/body, in place of the static text.
@@ -373,7 +384,7 @@ export default function PostDetailScreen() {
               }
               onEdited={refresh}
               onReport={() => {
-                if (post.answer_id) setReportTarget({ type: 'answer', id: post.answer_id });
+                if (post.answer_id) openReport({ type: 'answer', id: post.answer_id });
               }}
             />
           </VStack>
@@ -409,7 +420,7 @@ export default function PostDetailScreen() {
               replyingTo={replyingTo}
               onReplyingToChange={setReplyingTo}
               onChanged={refresh}
-              onReport={(n) => setReportTarget({ type: 'comment', id: n.id })}
+              onReport={(n) => openReport({ type: 'comment', id: n.id })}
               onOpenMedia={setViewerMedia}
               anchorId={anchor ?? null}
               highlightId={highlightId}

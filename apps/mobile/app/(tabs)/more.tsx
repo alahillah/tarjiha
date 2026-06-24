@@ -6,10 +6,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useUnistyles } from 'react-native-unistyles';
 
-import { Box, Stack, Text } from '@tarjiha/ui';
+import { Box, Button, Stack, Text } from '@tarjiha/ui';
 
 import { MenuRow, MenuSection } from '@/components/menu/MenuRow';
 import { useAuth } from '@/hooks/use-auth';
+import { useRequireAuth } from '@/hooks/use-require-auth';
 import { useProfile } from '@/hooks/use-profile';
 import { useMyMosques } from '@/hooks/use-my-mosques';
 import { useThemePreference } from '@/hooks/use-theme-preference';
@@ -28,10 +29,12 @@ const LANG_LABELS: Record<string, string> = {
 export default function MoreScreen() {
   const { t, i18n } = useTranslation('more');
   const { t: tFeed } = useTranslation('feed');
+  const { t: tAuth } = useTranslation('auth');
   const { theme } = useUnistyles();
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { user } = useAuth();
+  const { isAuthenticated, requireAuth } = useRequireAuth();
   const { profile } = useProfile();
   const { mosques } = useMyMosques();
   const { preference: themePref } = useThemePreference();
@@ -112,13 +115,28 @@ export default function MoreScreen() {
       <Box paddingX="lg" paddingY="lg" gap="lg" style={{ paddingTop: 0 }}>
         <Stack gap="xs">
           <Text variant="displayMd">{t('title')}</Text>
-          <Text variant="bodyMuted">{displayName}</Text>
-          {email && email !== displayName ? (
-            <Text variant="caption" color="textMuted">
-              {email}
-            </Text>
-          ) : null}
+          {isAuthenticated ? (
+            <>
+              <Text variant="bodyMuted">{displayName}</Text>
+              {email && email !== displayName ? (
+                <Text variant="caption" color="textMuted">
+                  {email}
+                </Text>
+              ) : null}
+            </>
+          ) : (
+            <Text variant="bodyMuted">{tAuth('gate.accountSubtitle')}</Text>
+          )}
         </Stack>
+
+        {!isAuthenticated ? (
+          <Button
+            label={tAuth('gate.account')}
+            onPress={() => router.push('/(auth)/sign-in')}
+            fullWidth
+            size="lg"
+          />
+        ) : null}
 
         <MenuSection title={t('sections.account')}>
           <MenuRow
@@ -132,7 +150,7 @@ export default function MoreScreen() {
             icon="mosque"
             label={t('rows.myMosques')}
             trailing={mosques.length > 0 ? String(mosques.length) : undefined}
-            onPress={() => router.push('/my-mosques')}
+            onPress={() => requireAuth('myMosques', () => router.push('/my-mosques'))}
           />
           {inviteCount > 0 ? (
             <MenuRow
@@ -172,7 +190,7 @@ export default function MoreScreen() {
           <MenuRow
             icon="question-answer"
             label={t('rows.myQuestions')}
-            onPress={() => router.push('/feed/my-posts')}
+            onPress={() => requireAuth('myPosts', () => router.push('/feed/my-posts'))}
             isFirst
           />
           {isSheikh ? (
@@ -200,7 +218,7 @@ export default function MoreScreen() {
             <MenuRow
               icon="school"
               label={t('rows.applySheikh')}
-              onPress={() => router.push('/sheikh/apply')}
+              onPress={() => requireAuth('applySheikh', () => router.push('/sheikh/apply'))}
             />
           )}
           <MenuRow
@@ -240,16 +258,18 @@ export default function MoreScreen() {
           />
         </MenuSection>
 
-        <View style={{ marginTop: 8 }}>
-          <MenuRow
-            icon="logout"
-            label={t('signOut.action')}
-            destructive
-            onPress={signOut}
-            isFirst
-            isLast
-          />
-        </View>
+        {isAuthenticated ? (
+          <View style={{ marginTop: 8 }}>
+            <MenuRow
+              icon="logout"
+              label={t('signOut.action')}
+              destructive
+              onPress={signOut}
+              isFirst
+              isLast
+            />
+          </View>
+        ) : null}
       </Box>
     </ScrollView>
   );

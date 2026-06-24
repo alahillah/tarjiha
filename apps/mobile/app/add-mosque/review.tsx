@@ -7,6 +7,7 @@ import { useUnistyles } from 'react-native-unistyles';
 import { Box, Button, Card, Stack, Text } from '@tarjiha/ui';
 import { useAddMosque } from '@/hooks/use-add-mosque';
 import { useAuth } from '@/hooks/use-auth';
+import { useRequireAuth } from '@/hooks/use-require-auth';
 import { createMosque, setPrimaryPhoto, uploadMosquePhoto } from '@/lib/mosques';
 
 export default function ReviewStep() {
@@ -14,11 +15,14 @@ export default function ReviewStep() {
   const { theme } = useUnistyles();
   const { draft, reset } = useAddMosque();
   const { session } = useAuth();
+  const { requireAuth } = useRequireAuth();
   const [submitting, setSubmitting] = useState(false);
 
   const userId = session?.user?.id;
 
   const handleSubmit = async () => {
+    // Guests have an anonymous userId, so gate on a *real* account here too.
+    if (!requireAuth('addMosque')) return;
     if (!userId) {
       Alert.alert(t('add.errors.notSignedIn'));
       return;

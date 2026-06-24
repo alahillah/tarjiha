@@ -1,13 +1,18 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Alert, ScrollView, Switch, View } from 'react-native';
+import { Alert, Platform, ScrollView, Switch, View } from 'react-native';
 import { Stack as NavStack } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useUnistyles } from 'react-native-unistyles';
+import * as Notifications from 'expo-notifications';
+import * as Location from 'expo-location';
 
 import { Box, Button, Card, Stack, Text } from '@tarjiha/ui';
 
+import { useAuth } from '@/hooks/use-auth';
 import { useProfile } from '@/hooks/use-profile';
 import { registerDeviceForUser } from '@/lib/notifications';
+import { ensureBackgroundLocationPermission } from '@/lib/geofencing';
+import { syncPrayerNotifications } from '@/lib/schedule-sync';
 import { DEFAULT_NOTIF_PREFS, type NotifPrefs } from '@/lib/onboarding-state';
 
 type PrayerKey = keyof NotifPrefs['perPrayer'];
@@ -26,6 +31,7 @@ const readPrefs = (raw: unknown): NotifPrefs => {
 export default function NotificationsScreen() {
   const { t } = useTranslation('more');
   const { theme } = useUnistyles();
+  const { isAnonymous } = useAuth();
   const { profile, updateProfile } = useProfile();
   const [prefs, setPrefs] = useState<NotifPrefs>(DEFAULT_NOTIF_PREFS);
   const [saving, setSaving] = useState(false);
@@ -48,7 +54,23 @@ export default function NotificationsScreen() {
       const wantsNotifs =
         prefs.adhan || prefs.iqamah || prefs.sunrise || Object.values(prefs.perPrayer).some(Boolean);
       if (wantsNotifs && profile?.id) {
+        // Opt-in: request notification permission + register the push token.
+        // Works for guests too — they have an anonymous profile.
         await registerDeviceForUser(profile.id, { requestIfNeeded: true });
+        if (Platform.OS !== 'web') {
+          const perm = await Notifications.getPermissionsAsync().catch(() => null);
+          if (perm?.status === 'granted') {
+            // Guests have no joined mosque, so prayer times come from device
+            // location — request it here. (Real users already granted it via
+            // onboarding / Discover, and joined mosques use mosque coordinates.)
+            if (isAnonymous) {
+              await Location.requestForegroundPermissionsAsync().catch(() => null);
+            }
+            await ensureBackgroundLocationPermission().catch(() => false);
+            // Schedule now instead of waiting for the next app foreground.
+            await syncPrayerNotifications(profile.id);
+          }
+        }
       }
       setDirty(false);
       Alert.alert(t('notifications.saved'));
@@ -57,7 +79,7 @@ export default function NotificationsScreen() {
     } finally {
       setSaving(false);
     }
-  }, [prefs, updateProfile, profile?.id, t]);
+  }, [prefs, updateProfile, profile?.id, isAnonymous, t]);
 
   const switchTrack = { false: theme.colors.border, true: theme.colors.brand };
 
