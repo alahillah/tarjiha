@@ -12,6 +12,7 @@ import { Box, Button, Card, Stack, Text } from '@tarjiha/ui';
 import { fetchNearbyMosques, pickLocalizedName, type NearbyMosque } from '@/lib/mosques';
 import { openDirectionsTo } from '@/lib/maps/directions';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
+import { useRequireAuth } from '@/hooks/use-require-auth';
 
 type Coords = { lat: number; lng: number };
 type Mode = 'find' | 'add';
@@ -70,6 +71,12 @@ export default function DiscoverScreen() {
   const { theme } = useUnistyles();
   const insets = useSafeAreaInsets();
   const router = useRouter();
+  const { requireAuth } = useRequireAuth();
+
+  // Browsing/finding mosques is open to guests; adding one requires an account.
+  const goAddMosque = useCallback(() => {
+    requireAuth('addMosque', () => router.push('/add-mosque'));
+  }, [requireAuth, router]);
 
   const [mode, setMode] = useState<Mode>('find');
   const [coords, setCoords] = useState<Coords | null>(null);
@@ -190,7 +197,7 @@ export default function DiscoverScreen() {
             label={t('nearby.addStart')}
             size="lg"
             fullWidth
-            onPress={() => router.push('/add-mosque')}
+            onPress={goAddMosque}
           />
         </Stack>
       </Card>
@@ -260,9 +267,7 @@ export default function DiscoverScreen() {
           {t('nearby.empty', { km: Math.round(DEFAULT_RADIUS_M / 1000) })}
         </Text>
         <Text variant="bodyMuted">{t('nearby.emptyHint')}</Text>
-        <Link href="/add-mosque" asChild>
-          <Button label={t('nearby.addCta')} />
-        </Link>
+        <Button label={t('nearby.addCta')} onPress={goAddMosque} />
       </Box>
     );
   };

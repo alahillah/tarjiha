@@ -6,6 +6,7 @@ import { useUnistyles } from 'react-native-unistyles';
 import { Box, Button, Card, Stack, Text } from '@tarjiha/ui';
 
 import { useAuth } from '@/hooks/use-auth';
+import { useRequireAuth } from '@/hooks/use-require-auth';
 import {
   getMembership,
   joinMosque,
@@ -47,6 +48,7 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
 
 export function MembershipCard({ mosqueId }: Props) {
   const { user } = useAuth();
+  const { requireAuth } = useRequireAuth();
   const { t } = useTranslation('mosque');
   const { theme } = useUnistyles();
 
@@ -79,6 +81,9 @@ export function MembershipCard({ mosqueId }: Props) {
 
   const handleJoin = useCallback(async () => {
     if (!userId) return;
+    // Guests can browse the mosque + prayer times; joining (a durable account
+    // membership) requires a real account — prompt sign-in instead of joining.
+    if (!requireAuth('joinMosque')) return;
     setBusy(true);
     try {
       const m = await joinMosque(mosqueId, userId);
@@ -90,7 +95,7 @@ export function MembershipCard({ mosqueId }: Props) {
     } finally {
       setBusy(false);
     }
-  }, [mosqueId, userId]);
+  }, [mosqueId, userId, requireAuth]);
 
   const handleLeave = useCallback(async () => {
     if (!userId) return;

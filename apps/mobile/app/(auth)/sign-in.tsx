@@ -52,16 +52,32 @@ export default function SignInScreen() {
     setError(null);
     setIsSubmitting(true);
     try {
-      const { error: signInError } = await supabase.auth.signInWithOtp({
-        email: normalized,
-        options: { shouldCreateUser: true },
-      });
-      if (signInError) {
-        if (signInError.status === 429) setError(t('errors.rateLimited'));
-        else setError(signInError.message || t('errors.unknown'));
-        return;
+      // If we're currently a guest, link the email to the existing anonymous
+      // account (same user id, so prefs/state carry over) via updateUser, which
+      // sends an email-change OTP. If the email already belongs to an account
+      // (or linking is unavailable), fall back to a normal sign-in into it.
+      const { data: sessionData } = await supabase.auth.getSession();
+      const isGuest = sessionData.session?.user?.is_anonymous === true;
+
+      let mode: 'signin' | 'link' = 'signin';
+      if (isGuest) {
+        const { error: linkErr } = await supabase.auth.updateUser({ email: normalized });
+        if (!linkErr) {
+          mode = 'link';
+        }
       }
-      router.push({ pathname: '/(auth)/verify', params: { email: normalized } });
+      if (mode === 'signin') {
+        const { error: otpErr } = await supabase.auth.signInWithOtp({
+          email: normalized,
+          options: { shouldCreateUser: true },
+        });
+        if (otpErr) {
+          if (otpErr.status === 429) setError(t('errors.rateLimited'));
+          else setError(otpErr.message || t('errors.unknown'));
+          return;
+        }
+      }
+      router.push({ pathname: '/(auth)/verify', params: { email: normalized, mode } });
     } catch {
       setError(t('errors.network'));
     } finally {

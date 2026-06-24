@@ -7,6 +7,7 @@ import { MaterialIcons } from '@expo/vector-icons';
 import { Text } from '@tarjiha/ui';
 
 import { useUnreadThreadCount } from '@/hooks/use-inbox';
+import { useRequireAuth } from '@/hooks/use-require-auth';
 
 /**
  * Home-header bell → the notification inbox. The badge counts questions with
@@ -17,11 +18,12 @@ export function NotificationBell() {
   const { t } = useTranslation('feed');
   const { theme } = useUnistyles();
   const router = useRouter();
+  const { requireAuth } = useRequireAuth();
   const { count } = useUnreadThreadCount();
 
   return (
     <Pressable
-      onPress={() => router.push('/inbox')}
+      onPress={() => requireAuth('inbox', () => router.push('/inbox'))}
       hitSlop={10}
       accessibilityRole="button"
       accessibilityLabel={t('inbox.title')}

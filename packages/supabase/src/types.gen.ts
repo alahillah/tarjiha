@@ -1286,9 +1286,9 @@ export type Database = {
           id: string
           interval: string | null
           mosque_id: string
-          status: Database["public"]["Enums"]["subscription_status"]
           paddle_customer_id: string
           paddle_subscription_id: string
+          status: Database["public"]["Enums"]["subscription_status"]
           tier: Database["public"]["Enums"]["plan_tier"]
           updated_at: string
         }
@@ -1300,9 +1300,9 @@ export type Database = {
           id?: string
           interval?: string | null
           mosque_id: string
-          status: Database["public"]["Enums"]["subscription_status"]
           paddle_customer_id: string
           paddle_subscription_id: string
+          status: Database["public"]["Enums"]["subscription_status"]
           tier: Database["public"]["Enums"]["plan_tier"]
           updated_at?: string
         }
@@ -1314,9 +1314,9 @@ export type Database = {
           id?: string
           interval?: string | null
           mosque_id?: string
-          status?: Database["public"]["Enums"]["subscription_status"]
           paddle_customer_id?: string
           paddle_subscription_id?: string
+          status?: Database["public"]["Enums"]["subscription_status"]
           tier?: Database["public"]["Enums"]["plan_tier"]
           updated_at?: string
         }
@@ -1647,6 +1647,7 @@ export type Database = {
         }
       }
       decline_team_invite: { Args: { p_invite: string }; Returns: undefined }
+      delete_account: { Args: never; Returns: undefined }
       delete_announcement: { Args: { p_id: string }; Returns: undefined }
       delete_event: { Args: { p_event: string }; Returns: undefined }
       delete_feed_comment: {
@@ -1755,7 +1756,9 @@ export type Database = {
       }
       is_mosque_claim_verified: { Args: { p_mosque: string }; Returns: boolean }
       is_pro_gated_permission: { Args: { p_perm: string }; Returns: boolean }
+      is_real_user: { Args: never; Returns: boolean }
       is_staff: { Args: { p_user: string }; Returns: boolean }
+      jwt_is_anonymous: { Args: never; Returns: boolean }
       list_available_sheikhs: {
         Args: never
         Returns: {

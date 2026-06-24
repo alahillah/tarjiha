@@ -7,14 +7,18 @@ import { useUnistyles } from 'react-native-unistyles';
 import { Box, Button, Stack, Text } from '@tarjiha/ui';
 
 import { supabase } from '@/lib/supabase';
+import { applyGuestPrefsIfFresh, snapshotGuestPrefs } from '@/lib/account-linking';
 
 const RESEND_COOLDOWN_SECONDS = 30;
 
 export default function VerifyScreen() {
   const { t } = useTranslation('auth');
   const { theme } = useUnistyles();
-  const params = useLocalSearchParams<{ email?: string }>();
+  const params = useLocalSearchParams<{ email?: string; mode?: string }>();
   const email = (params.email ?? '').toString();
+  // 'link' upgrades the current guest account in place (email_change OTP);
+  // 'signin' is a normal sign-in (email OTP) into a separate account.
+  const mode: 'link' | 'signin' = params.mode === 'link' ? 'link' : 'signin';
 
   const [code, setCode] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -42,10 +46,14 @@ export default function VerifyScreen() {
       setError(null);
       setIsSubmitting(true);
       try {
+        // Capture guest prefs before a 'signin' switches the session, so we can
+        // carry them onto a brand-new account. 'link' keeps the same uid, so
+        // nothing to migrate.
+        const snap = mode === 'signin' ? await snapshotGuestPrefs() : null;
         const { error: verifyError } = await supabase.auth.verifyOtp({
           email,
           token: codeToVerify,
-          type: 'email',
+          type: mode === 'link' ? 'email_change' : 'email',
         });
         if (verifyError) {
           if (verifyError.status === 429) setError(t('errors.rateLimited'));
@@ -53,6 +61,7 @@ export default function VerifyScreen() {
           setCode('');
           return;
         }
+        if (mode === 'signin') await applyGuestPrefsIfFresh(snap);
         // onAuthStateChange in AuthProvider will pick up the new session and
         // the root guard will redirect to (tabs).
         router.replace('/');
@@ -62,7 +71,7 @@ export default function VerifyScreen() {
         setIsSubmitting(false);
       }
     },
-    [email, t],
+    [email, mode, t],
   );
 
   const handleCodeChange = (raw: string) => {
@@ -77,16 +86,18 @@ export default function VerifyScreen() {
   const handleResend = useCallback(async () => {
     if (cooldown > 0 || !email) return;
     setError(null);
-    const { error: resendError } = await supabase.auth.signInWithOtp({
-      email,
-      options: { shouldCreateUser: true },
-    });
+    // Re-trigger the same OTP type the flow started with: an email-change OTP
+    // for the guest-linking path, a normal sign-in OTP otherwise.
+    const { error: resendError } =
+      mode === 'link'
+        ? await supabase.auth.updateUser({ email })
+        : await supabase.auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
     if (resendError) {
       setError(resendError.status === 429 ? t('errors.rateLimited') : t('errors.unknown'));
       return;
     }
     setCooldown(RESEND_COOLDOWN_SECONDS);
-  }, [cooldown, email, t]);
+  }, [cooldown, email, mode, t]);
 
   return (
     <KeyboardAvoidingView

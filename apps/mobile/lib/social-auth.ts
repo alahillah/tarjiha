@@ -29,7 +29,7 @@ import {
   isSuccessResponse,
 } from '@react-native-google-signin/google-signin';
 
-import { supabase } from '@/lib/supabase';
+import { linkOrSignInWithIdToken, linkOrSignInWithOAuth } from '@/lib/account-linking';
 
 const GOOGLE_WEB_CLIENT_ID = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID;
 const GOOGLE_IOS_CLIENT_ID = process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID;
@@ -72,11 +72,8 @@ export const isGoogleSignInAvailable = (): boolean => {
 
 export const signInWithApple = async (): Promise<void> => {
   if (Platform.OS === 'web') {
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: 'apple',
-      options: { redirectTo: window.location.origin },
-    });
-    if (error) throw error;
+    // Upgrades a guest in place when possible (see account-linking.ts).
+    await linkOrSignInWithOAuth('apple', window.location.origin);
     return;
   }
 
@@ -104,12 +101,11 @@ export const signInWithApple = async (): Promise<void> => {
       throw new Error('No identityToken returned from Apple');
     }
 
-    const { error } = await supabase.auth.signInWithIdToken({
+    await linkOrSignInWithIdToken({
       provider: 'apple',
       token: credential.identityToken,
       nonce: rawNonce,
     });
-    if (error) throw error;
   } catch (err) {
     if (
       err instanceof Error &&
@@ -124,11 +120,7 @@ export const signInWithApple = async (): Promise<void> => {
 
 export const signInWithGoogle = async (): Promise<void> => {
   if (Platform.OS === 'web') {
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: 'google',
-      options: { redirectTo: window.location.origin },
-    });
-    if (error) throw error;
+    await linkOrSignInWithOAuth('google', window.location.origin);
     return;
   }
 
@@ -144,11 +136,7 @@ export const signInWithGoogle = async (): Promise<void> => {
     const idToken = response.data.idToken;
     if (!idToken) throw new Error('No idToken returned from Google');
 
-    const { error } = await supabase.auth.signInWithIdToken({
-      provider: 'google',
-      token: idToken,
-    });
-    if (error) throw error;
+    await linkOrSignInWithIdToken({ provider: 'google', token: idToken });
   } catch (err) {
     if (isErrorWithCode(err) && err.code === statusCodes.SIGN_IN_CANCELLED) {
       throw new SocialAuthCancelled();

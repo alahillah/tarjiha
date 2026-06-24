@@ -6,6 +6,7 @@ import { MaterialIcons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 
 import { useAuth } from '@/hooks/use-auth';
+import { useRequireAuth } from '@/hooks/use-require-auth';
 import { createFeedComment, type FeedAttachmentInput } from '@/lib/feed';
 import { MediaPickerRow } from './MediaPickerRow';
 
@@ -36,6 +37,7 @@ export function CommentComposer({
   const { t } = useTranslation('feed');
   const { theme } = useUnistyles();
   const { user } = useAuth();
+  const { requireAuth } = useRequireAuth();
   const [text, setText] = useState('');
   const [sending, setSending] = useState(false);
   const [attachments, setAttachments] = useState<FeedAttachmentInput[]>([]);
@@ -50,6 +52,8 @@ export function CommentComposer({
   const canSend = (text.trim().length > 0 || attachments.length > 0) && !sending && !mediaUploading;
 
   const send = useCallback(async () => {
+    // Reading the discussion is open to guests; posting requires a real account.
+    if (!requireAuth('comment')) return;
     const body = text.trim();
     if ((!body && attachments.length === 0) || sending || mediaUploading) return;
     setSending(true);
@@ -66,7 +70,7 @@ export function CommentComposer({
     } finally {
       setSending(false);
     }
-  }, [text, attachments, mediaUploading, sending, postId, parentCommentId, onSent, t]);
+  }, [requireAuth, text, attachments, mediaUploading, sending, postId, parentCommentId, onSent, t]);
 
   return (
     <View style={{ gap: 8 }}>

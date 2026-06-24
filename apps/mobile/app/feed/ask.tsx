@@ -20,6 +20,7 @@ import * as Haptics from 'expo-haptics';
 import { Button, Stack as VStack, Text } from '@tarjiha/ui';
 
 import { useAuth } from '@/hooks/use-auth';
+import { useRequireAuth } from '@/hooks/use-require-auth';
 import { useAvailableSheikhs, useFeedCategories } from '@/hooks/use-feed';
 import { SheikhSelector } from '@/components/feed/SheikhSelector';
 import { MediaPickerRow } from '@/components/feed/MediaPickerRow';
@@ -48,6 +49,7 @@ export default function AskScreen() {
   const { sheikhs } = useAvailableSheikhs();
   const { categories } = useFeedCategories();
   const { user } = useAuth();
+  const { requireAuth } = useRequireAuth();
 
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
@@ -80,6 +82,9 @@ export default function AskScreen() {
   } as const;
 
   const submit = useCallback(async () => {
+    // Defense-in-depth: the entry point is already gated, but a guest could
+    // reach this screen via a deep link. Prompt sign-in instead of failing.
+    if (!requireAuth('ask')) return;
     if (!title.trim()) {
       Alert.alert(t('post.error'), t('post.titleRequired'));
       return;
@@ -103,7 +108,7 @@ export default function AskScreen() {
     } finally {
       setSubmitting(false);
     }
-  }, [title, body, categoryId, selectedSheikh, isPublic, language, attachments, t, router]);
+  }, [requireAuth, title, body, categoryId, selectedSheikh, isPublic, language, attachments, t, router]);
 
   return (
     <KeyboardAvoidingView

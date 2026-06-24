@@ -2,7 +2,7 @@ import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native
 import { Stack, useRouter, useSegments, type Href } from 'expo-router';
 import { useFonts } from 'expo-font';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AppState, Platform, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import * as Notifications from 'expo-notifications';
@@ -23,6 +23,7 @@ import { themes as tarjihaThemes } from '@tarjiha/ui';
 import { I18nProvider } from '@/i18n/I18nProvider';
 import { ProfileLocaleSync } from '@/i18n/ProfileLocaleSync';
 import { AuthProvider, useAuth } from '@/hooks/use-auth';
+import { AuthPromptProvider } from '@/hooks/use-require-auth';
 import { useNetworkStatus } from '@/hooks/use-network-status';
 import { ProfileProvider, useProfile } from '@/hooks/use-profile';
 import { ThemePreferenceProvider, useThemePreference } from '@/hooks/use-theme-preference';
@@ -87,7 +88,7 @@ function notificationTarget(data: Record<string, unknown>): Href | null {
 }
 
 function AuthGate({ children }: { children: React.ReactNode }) {
-  const { session, isLoading: authLoading } = useAuth();
+  const { session, isLoading: authLoading, isAnonymous, ensureGuestSession } = useAuth();
   const { profile, isLoading: profileLoading, isHydrated: profileHydrated } = useProfile();
   const { isOnline, isResolved } = useNetworkStatus();
   const segments = useSegments();
@@ -97,6 +98,19 @@ function AuthGate({ children }: { children: React.ReactNode }) {
   const inAuthGroup = group === '(auth)';
   const inOnboardingGroup = group === '(onboarding)';
   const inNoNetworkScreen = group === 'no-network';
+
+  // We're session-less only transiently while AuthProvider bootstraps a guest
+  // session. Cap the wait so a failure (e.g. anonymous sign-ins disabled on the
+  // server, or rate-limiting) never hard-locks the UI on a blank screen.
+  const [guestBootstrapTimedOut, setGuestBootstrapTimedOut] = useState(false);
+  useEffect(() => {
+    if (authLoading || session) {
+      setGuestBootstrapTimedOut(false);
+      return;
+    }
+    const id = setTimeout(() => setGuestBootstrapTimedOut(true), 6000);
+    return () => clearTimeout(id);
+  }, [authLoading, session]);
 
   useEffect(() => {
     if (!isResolved) return;
@@ -113,11 +127,18 @@ function AuthGate({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const uid = session?.user?.id;
     if (!uid) return;
-    void registerDeviceForUser(uid);
+    if (Platform.OS === 'web') return;
     void (async () => {
+      // Never surface a permission prompt on launch — especially for fresh
+      // guests who skip onboarding. Only do push registration, background-
+      // location escalation, and scheduling once notifications are ALREADY
+      // granted (via onboarding or the in-app opt-in in notifications.tsx).
+      // syncPrayerNotifications() would otherwise call requestPermissionsAsync.
+      const perm = await Notifications.getPermissionsAsync().catch(() => null);
+      if (perm?.status !== 'granted') return;
+      await registerDeviceForUser(uid);
       // Escalate to background ("Always") location so the proximity gate keeps
-      // working with the app closed, then sync (which registers geofences) once
-      // we know whether it was granted.
+      // working with the app closed, then sync (which registers geofences).
       await ensureBackgroundLocationPermission().catch(() => false);
       const r = await syncPrayerNotifications(uid);
       if (__DEV__) console.log('[schedule-sync] startup', r);
@@ -132,12 +153,17 @@ function AuthGate({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const userId = session?.user?.id;
     if (!userId) return;
+    if (Platform.OS === 'web') return;
     const sub = AppState.addEventListener('change', (state) => {
-      if (state === 'active') {
-        void syncPrayerNotifications(userId).then((r) => {
-          if (__DEV__) console.log('[schedule-sync] foreground', r);
-        });
-      }
+      if (state !== 'active') return;
+      void (async () => {
+        // Guard so re-foregrounding never prompts a guest for notifications
+        // (syncPrayerNotifications requests permission when it isn't granted).
+        const perm = await Notifications.getPermissionsAsync().catch(() => null);
+        if (perm?.status !== 'granted') return;
+        const r = await syncPrayerNotifications(userId);
+        if (__DEV__) console.log('[schedule-sync] foreground', r);
+      })();
     });
     return () => sub.remove();
   }, [session?.user?.id]);
@@ -173,32 +199,44 @@ function AuthGate({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (authLoading) return;
 
+    // No session yet: AuthProvider is bootstrapping a silent guest session.
+    // There is NO login wall anymore — content is browsable as a guest. Just
+    // retry the bootstrap when we're online and wait; local-only content
+    // (Quran/Adhkar/Qibla) still renders if a guest session can't be obtained.
     if (!session) {
-      if (!inAuthGroup && !inNoNetworkScreen) router.replace('/(auth)/sign-in');
+      if (isOnline) void ensureGuestSession();
       return;
     }
 
-    // Authenticated: wait for the profile fetch before deciding onboarding.
+    // Signed in (guest or real): wait for the profile fetch before deciding.
     if (profileLoading) return;
     // Don't push the user to /(onboarding) just because we couldn't read the
     // profile (e.g. device is offline and we have nothing cached). Only act
     // once we have a definitive answer.
     if (!profileHydrated) return;
 
-    const needsOnboarding = !profile?.onboarded_at;
+    // Guests skip onboarding and browse with device defaults; onboarding runs
+    // once they upgrade to a real account (their profile.onboarded_at is still
+    // null after linking, so this fires exactly once on first real sign-in).
+    const needsOnboarding = !isAnonymous && !profile?.onboarded_at;
     if (needsOnboarding) {
       if (!inOnboardingGroup && !inNoNetworkScreen) router.replace('/(onboarding)/welcome');
       return;
     }
 
-    if (inAuthGroup || inOnboardingGroup || inNoNetworkScreen) {
+    // Don't leave anyone stranded on onboarding/no-network. A guest MAY sit on
+    // (auth) intentionally to upgrade, so only bounce a *real* user out of it.
+    if (inOnboardingGroup || inNoNetworkScreen || (inAuthGroup && !isAnonymous)) {
       router.replace('/');
     }
   }, [
     authLoading,
+    ensureGuestSession,
     inAuthGroup,
     inNoNetworkScreen,
     inOnboardingGroup,
+    isAnonymous,
+    isOnline,
     profile,
     profileHydrated,
     profileLoading,
@@ -207,6 +245,11 @@ function AuthGate({ children }: { children: React.ReactNode }) {
   ]);
 
   if (authLoading) return <View style={{ flex: 1 }} />;
+  // Hold briefly while the guest session is created so content screens mount
+  // with a session (avoids a flash of empty/failed reads). Offline, no guest
+  // session is possible, so fall through and render local-only content. The
+  // timeout guards against a permanent blank screen if guest sign-in fails.
+  if (!session && isOnline && !guestBootstrapTimedOut) return <View style={{ flex: 1 }} />;
   // Wait for profile too (when signed in) so we don't briefly render
   // (tabs)/(onboarding) before the AuthGate decides where to send the user.
   if (session && profileLoading && !profileHydrated) return <View style={{ flex: 1 }} />;
@@ -268,7 +311,8 @@ function ThemedRoot() {
   return (
     <ThemeProvider value={navThemes[effective]}>
       <ProfileLocaleSync />
-      <AuthGate>
+      <AuthPromptProvider>
+        <AuthGate>
         <Stack screenOptions={{ headerBackButtonDisplayMode: 'minimal', headerBackTitle: '' }}>
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
           <Stack.Screen name="(auth)" options={{ headerShown: false }} />
@@ -297,7 +341,8 @@ function ThemedRoot() {
           <Stack.Screen name="feed/sheikh-queue" options={{ headerShown: true, title: t('sheikh.queue') }} />
           <Stack.Screen name="sheikh/apply" options={{ headerShown: true, presentation: 'modal', title: tMore('rows.applySheikh') }} />
         </Stack>
-      </AuthGate>
+        </AuthGate>
+      </AuthPromptProvider>
       <StatusBar style={effective === 'dark' ? 'light' : 'dark'} />
     </ThemeProvider>
   );
