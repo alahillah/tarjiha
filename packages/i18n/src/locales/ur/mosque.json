@@ -29,9 +29,28 @@
       "title": "فوری اعمال",
       "quran": "قرآن",
       "adhkar": "اذکار",
-      "qibla": "قبلہ"
+      "qibla": "قبلہ",
+      "kahf": "سورۃ الکہف",
+      "ramadanReading": "آج رات کی تلاوت"
     },
-    "notFound": "مسجد نہیں ملی۔"
+    "notFound": "مسجد نہیں ملی۔",
+    "hero": {
+      "now": "ابھی",
+      "adhanAt": "اذان {{time}} پر",
+      "atTime": "{{time}} پر",
+      "remaining": "باقی",
+      "allTimes": "تمام اوقات",
+      "jumuah": "جمعہ",
+      "ishaComplete": "عشاء مکمل",
+      "ramadan": "رمضان",
+      "iftar": "افطار",
+      "suhoor": "سحری",
+      "maghribAt": "مغرب {{time}} پر",
+      "suhoorEndsAt": "فجر پر ختم · {{time}}",
+      "fromLocation": "آپ کے مقام کے اوقات",
+      "iqamahIn": "اقامت {{duration}} میں · {{mosque}}",
+      "iqamahAt": "اقامت {{time}} · {{mosque}}"
+    }
   },
   "add": {
     "title": "مسجد شامل کریں",
@@ -621,5 +640,8 @@
       "forgiveness": "استغفار",
       "common": "عام دعائیں"
     }
+  },
+  "prayer": {
+    "title": "نماز کے اوقات"
   }
 }

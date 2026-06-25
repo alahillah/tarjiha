@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
+import Animated, { FadeInDown, useReducedMotion } from 'react-native-reanimated';
 import { useUnistyles } from 'react-native-unistyles';
 import { MaterialIcons } from '@expo/vector-icons';
 
 import { Card, Stack, Text } from '@tarjiha/ui';
 
+import { PressableScale } from '@/components/ui/PressableScale';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { listAnnouncements, subscribeToAnnouncements, type Announcement } from '@/lib/announcements';
 import { listMosqueEvents, subscribeToEvents, type EventListItem } from '@/lib/events';
@@ -68,6 +70,10 @@ export function HomeFeed({ mosques, mosquesReady }: Props) {
   const { t, i18n } = useTranslation('mosque');
   const { theme } = useUnistyles();
   const router = useRouter();
+  const reduced = useReducedMotion();
+
+  const entering = (i: number) =>
+    reduced ? undefined : FadeInDown.duration(theme.motion.duration.base).delay(i * 50);
 
   const [announcements, setAnnouncements] = useState<AnnouncementWithMosque[]>([]);
   const [events, setEvents] = useState<EventWithMosque[]>([]);
@@ -175,10 +181,11 @@ export function HomeFeed({ mosques, mosquesReady }: Props) {
             <Text variant="bodyMuted">{t('home.feed.emptyAnnouncements')}</Text>
           </Card>
         ) : (
-          announcements.map((a) => (
-            <Pressable key={a.id} onPress={() => goAnnouncement(a)} accessibilityRole="button">
-              <Card>
-                <Stack gap="xs">
+          announcements.map((a, i) => (
+            <Animated.View key={a.id} entering={entering(i)}>
+              <PressableScale onPress={() => goAnnouncement(a)} accessibilityRole="button">
+                <Card elevation="low">
+                  <Stack gap="xs">
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                     {a.pinned ? (
                       <MaterialIcons name="push-pin" size={14} color={theme.colors.brand} />
@@ -191,14 +198,15 @@ export function HomeFeed({ mosques, mosquesReady }: Props) {
                   {showMosqueName && a.mosqueName ? (
                     <Text variant="caption" color="brand">{a.mosqueName}</Text>
                   ) : null}
-                  {a.body ? (
-                    <Text variant="bodyMuted" numberOfLines={2}>
-                      {pickI18n(a.body, i18n.language)}
-                    </Text>
-                  ) : null}
-                </Stack>
-              </Card>
-            </Pressable>
+                    {a.body ? (
+                      <Text variant="bodyMuted" numberOfLines={2}>
+                        {pickI18n(a.body, i18n.language)}
+                      </Text>
+                    ) : null}
+                  </Stack>
+                </Card>
+              </PressableScale>
+            </Animated.View>
           ))
         )}
       </Stack>
@@ -215,12 +223,13 @@ export function HomeFeed({ mosques, mosquesReady }: Props) {
             <Text variant="bodyMuted">{t('home.feed.emptyEvents')}</Text>
           </Card>
         ) : (
-          events.map((e) => {
+          events.map((e, i) => {
             const ongoing = new Date(e.start_at).getTime() <= Date.now();
             return (
-              <Pressable key={e.id} onPress={() => goEvent(e)} accessibilityRole="button">
-                <Card>
-                  <Stack gap="xs">
+              <Animated.View key={e.id} entering={entering(i)}>
+                <PressableScale onPress={() => goEvent(e)} accessibilityRole="button">
+                  <Card elevation="low">
+                    <Stack gap="xs">
                     <Text variant="headingSm" numberOfLines={1}>
                       {pickI18n(e.title, i18n.language) || t('home.feed.untitled')}
                     </Text>
@@ -246,15 +255,16 @@ export function HomeFeed({ mosques, mosquesReady }: Props) {
                       )}
                       <Text variant="caption">{formatEventTime(e.start_at, i18n.language)}</Text>
                     </View>
-                    {e.location ? (
-                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                        <MaterialIcons name="place" size={14} color={theme.colors.textMuted} />
-                        <Text variant="caption" numberOfLines={1}>{e.location}</Text>
-                      </View>
-                    ) : null}
-                  </Stack>
-                </Card>
-              </Pressable>
+                      {e.location ? (
+                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                          <MaterialIcons name="place" size={14} color={theme.colors.textMuted} />
+                          <Text variant="caption" numberOfLines={1}>{e.location}</Text>
+                        </View>
+                      ) : null}
+                    </Stack>
+                  </Card>
+                </PressableScale>
+              </Animated.View>
             );
           })
         )}

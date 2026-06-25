@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useState } from 'react';
 import { Modal, Pressable, View } from 'react-native';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { useTranslation } from 'react-i18next';
@@ -6,23 +6,16 @@ import { useUnistyles } from 'react-native-unistyles';
 
 import { Card, Stack, Text } from '@tarjiha/ui';
 import {
-  applyAdhanOverride,
-  applyIqamahOverride,
-  calculatePrayerTimes,
-  computeIqamahUtc,
-  findOverride,
   formatInTimezone,
-  isoDateToLocalKey,
-  pickRuleFor,
   type AsrSchool,
   type CalcMethod,
-  type DailyPrayerTimes,
   type IqamahRule,
   type PrayerName,
   type PrayerOverride,
 } from '@tarjiha/core';
 
-import { addDaysIso, localeTag, todayIsoInTimezone } from '@/lib/datetime';
+import { usePrayerSchedule } from '@/hooks/use-prayer-schedule';
+import { localeTag } from '@/lib/datetime';
 
 type Props = {
   lat: number;
@@ -37,150 +30,29 @@ type Props = {
   onIqamahPress?: (prayer: PrayerName) => void;
 };
 
-type PrayerRow = {
-  key: keyof DailyPrayerTimes;
-  /** Display label — 'jumuah' replaces 'dhuhr' on Fridays with Jumu'ah rules. */
-  labelKey: keyof DailyPrayerTimes | 'jumuah';
-  /** Which iqamah rule set this row reads/edits (undefined = sunrise). */
-  iqamahKey: PrayerName | undefined;
-  date: Date;
-  iqamah: Date | null;
-  overridden: boolean;
-};
-
-type NextInfo = PrayerRow & { tomorrow: boolean };
-
-const PRAYER_ORDER: readonly (keyof DailyPrayerTimes)[] = [
-  'fajr',
-  'sunrise',
-  'dhuhr',
-  'asr',
-  'maghrib',
-  'isha',
-];
-
-// Sunrise is not a prayer for Iqamah purposes.
-const IQAMAH_PRAYERS: Record<string, PrayerName | undefined> = {
-  fajr: 'fajr',
-  dhuhr: 'dhuhr',
-  asr: 'asr',
-  maghrib: 'maghrib',
-  isha: 'isha',
-};
-
 export function PrayerTimesCard(props: Props) {
   const { t, i18n } = useTranslation('mosque');
   const { theme } = useUnistyles();
-  const [now, setNow] = useState(() => new Date());
   const [infoOpen, setInfoOpen] = useState(false);
-
-  useEffect(() => {
-    const id = setInterval(() => setNow(new Date()), 60_000);
-    return () => clearInterval(id);
-  }, []);
 
   const locale = localeTag(i18n.language);
 
-  const { rows, nextKey, nextRow } = useMemo(() => {
-    const dateIso = todayIsoInTimezone(props.timezone);
-    const calcInput = {
-      lat: props.lat,
-      lng: props.lng,
-      calcMethod: props.calcMethod,
-      asrSchool: props.asrSchool,
-      fajrAngle: props.fajrAngle ?? undefined,
-      ishaAngle: props.ishaAngle ?? undefined,
-    };
-    const times = calculatePrayerTimes({ ...calcInput, date: dateIso });
-    const rules = props.iqamahRules ?? [];
-    const overrides = props.overrides ?? [];
-    // Friday in the mosque's calendar: a Jumu'ah rule/override takes over the
-    // Dhuhr row (label + iqamah). Without one, the regular Dhuhr rule applies.
-    const localKey = isoDateToLocalKey(dateIso);
-    const useJumuah =
-      props.iqamahRules != null &&
-      localKey.getUTCDay() === 5 &&
-      (pickRuleFor(rules, 'jumuah', localKey) != null ||
-        findOverride(overrides, 'jumuah', dateIso) != null);
-    const rs: PrayerRow[] = PRAYER_ORDER.map((k) => {
-      const baseAdhan = times[k];
-      const iqamahKey = k === 'dhuhr' && useJumuah ? 'jumuah' : IQAMAH_PRAYERS[k];
-      const ov = iqamahKey ? findOverride(overrides, iqamahKey, dateIso) : null;
-      const adhan = iqamahKey
-        ? applyAdhanOverride(ov, dateIso, props.timezone, baseAdhan)
-        : baseAdhan;
-      let iqamah: Date | null = null;
-      if (iqamahKey) {
-        const ruleIqamah = computeIqamahUtc({
-          rules,
-          prayer: iqamahKey,
-          dateIso,
-          adhanUtc: adhan,
-          timezone: props.timezone,
-        });
-        iqamah = applyIqamahOverride(ov, dateIso, props.timezone, ruleIqamah);
-      }
-      return {
-        key: k,
-        labelKey: iqamahKey === 'jumuah' ? 'jumuah' : k,
-        iqamahKey,
-        date: adhan,
-        iqamah,
-        overridden: ov != null,
-      };
-    });
-    const todayNext = rs.find((r) => r.date.getTime() > now.getTime()) ?? null;
-    let next: NextInfo | null = todayNext ? { ...todayNext, tomorrow: false } : null;
-    if (!next) {
-      // Everything today has passed (post-Isha) — count down to tomorrow's Fajr.
-      const tomorrowIso = addDaysIso(dateIso, 1);
-      const tTimes = calculatePrayerTimes({ ...calcInput, date: tomorrowIso });
-      const ov = findOverride(overrides, 'fajr', tomorrowIso);
-      const adhan = applyAdhanOverride(ov, tomorrowIso, props.timezone, tTimes.fajr);
-      const ruleIqamah = computeIqamahUtc({
-        rules,
-        prayer: 'fajr',
-        dateIso: tomorrowIso,
-        adhanUtc: adhan,
-        timezone: props.timezone,
-      });
-      next = {
-        key: 'fajr',
-        labelKey: 'fajr',
-        iqamahKey: 'fajr',
-        date: adhan,
-        iqamah: applyIqamahOverride(ov, tomorrowIso, props.timezone, ruleIqamah),
-        overridden: ov != null,
-        tomorrow: true,
-      };
-    }
-    return { rows: rs, nextKey: todayNext?.key ?? null, nextRow: next };
-  }, [
-    props.lat,
-    props.lng,
-    props.timezone,
-    props.calcMethod,
-    props.asrSchool,
-    props.fajrAngle,
-    props.ishaAngle,
-    props.iqamahRules,
-    props.overrides,
-    now,
-  ]);
+  // Single source of truth for the schedule — identical output to the Horizon
+  // hero, which consumes the same hook.
+  const { rows, nextKey, nextRow, nextCountdown } = usePrayerSchedule({
+    lat: props.lat,
+    lng: props.lng,
+    timezone: props.timezone,
+    calcMethod: props.calcMethod,
+    asrSchool: props.asrSchool,
+    fajrAngle: props.fajrAngle,
+    ishaAngle: props.ishaAngle,
+    iqamahRules: props.iqamahRules,
+    overrides: props.overrides,
+  });
 
   const hasIqamah = rows.some((r) => r.iqamah != null);
   const showIqamahColumn = hasIqamah || !!props.onIqamahPress;
-
-  const nextCountdown = useMemo(() => {
-    if (!nextRow) return null;
-    const ms = nextRow.date.getTime() - now.getTime();
-    if (ms <= 0) return null;
-    // Clamp to ≥1 so the banner never reads "in 0m" in the final minute.
-    const totalMin = Math.max(1, Math.floor(ms / 60000));
-    const h = Math.floor(totalMin / 60);
-    const m = totalMin % 60;
-    return { h, m };
-  }, [nextRow, now]);
 
   return (
     <Card>

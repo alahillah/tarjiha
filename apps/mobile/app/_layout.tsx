@@ -325,6 +325,7 @@ function ThemedRoot() {
           <Stack.Screen name="language" options={{ headerShown: true }} />
           <Stack.Screen name="appearance" options={{ headerShown: true }} />
           <Stack.Screen name="qibla" options={{ headerShown: false }} />
+          <Stack.Screen name="prayer" options={{ headerShown: true }} />
           <Stack.Screen name="quran/index" options={{ headerShown: true }} />
           <Stack.Screen name="quran/reader" options={{ headerShown: false }} />
           <Stack.Screen name="quran/downloads" options={{ headerShown: true }} />

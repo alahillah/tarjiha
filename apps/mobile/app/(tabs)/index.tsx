@@ -1,8 +1,14 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Image, RefreshControl, ScrollView, View } from 'react-native';
+import { Image, RefreshControl, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Link, useFocusEffect } from 'expo-router';
 import { useTranslation } from 'react-i18next';
+import Animated, {
+  interpolateColor,
+  useAnimatedScrollHandler,
+  useAnimatedStyle,
+  useSharedValue,
+} from 'react-native-reanimated';
 import { useUnistyles } from 'react-native-unistyles';
 
 import { Box, Button, Text } from '@tarjiha/ui';
@@ -56,63 +62,101 @@ export default function HomeScreen() {
     }
   }, [refresh, loadInvites]);
 
+  // Scroll-linked translucent "glass" header: transparent at the top, fading to
+  // a frosted bar with a hairline once content scrolls beneath it.
+  const scrollY = useSharedValue(0);
+  const onScroll = useAnimatedScrollHandler((e) => {
+    scrollY.value = e.contentOffset.y;
+  });
+  const glassFrom = theme.name === 'dark' ? 'rgba(7,9,8,0)' : 'rgba(247,248,247,0)';
+  const glassTo = theme.name === 'dark' ? 'rgba(7,9,8,0.86)' : 'rgba(247,248,247,0.88)';
+  const headerBgStyle = useAnimatedStyle(() => ({
+    backgroundColor: interpolateColor(scrollY.value, [0, 36], [glassFrom, glassTo]),
+  }));
+  const hairlineStyle = useAnimatedStyle(() => ({
+    opacity: Math.min(1, Math.max(0, (scrollY.value - 8) / 28)),
+  }));
+
   return (
-    <ScrollView
-      style={{ flex: 1, backgroundColor: theme.colors.background }}
-      contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: 24 }}
-      refreshControl={
-        <RefreshControl
-          refreshing={refreshing}
-          onRefresh={() => void onRefresh()}
-          tintColor={theme.colors.brand}
-          colors={[theme.colors.brand]}
-          progressViewOffset={insets.top}
-        />
-      }
-    >
-      {/* Top inset already comes from the ScrollView's contentContainerStyle —
-          no extra top padding here so the header lines up with the Q&A feed. */}
-      <Box paddingX="lg" paddingY="md" gap="md" style={{ paddingTop: 0 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          {/* The real app icon (ink square, cream ت, green dots) — never tint
-              the brand mark, it flattens the two-tone identity. */}
-          <Image
-            source={require('@/assets/brand/tarjiha-app-icon-512.png')}
-            style={{ width: 44, height: 44, borderRadius: 12 }}
-            resizeMode="cover"
+    <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
+      <Animated.ScrollView
+        style={{ flex: 1 }}
+        onScroll={onScroll}
+        scrollEventThrottle={16}
+        stickyHeaderIndices={[0]}
+        contentContainerStyle={{ paddingBottom: 24 }}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={() => void onRefresh()}
+            tintColor={theme.colors.brand}
+            colors={[theme.colors.brand]}
+            progressViewOffset={insets.top + 56}
           />
-          <View style={{ flex: 1 }}>
-            <Text variant="headingLg">Tarjiha</Text>
-            <Text variant="caption" color="textMuted" numberOfLines={1}>
-              {t('home.greeting')}
-            </Text>
-          </View>
-          {/* Last child of the flex row → top-right in LTR, top-left in RTL. */}
-          <NotificationBell />
-        </View>
-
-        <HomePrayerTimes
-          mosques={mosques}
-          primary={primary}
-          mosquesReady={mosquesReady}
-          selectPrimary={selectPrimary}
-          refreshToken={refreshToken}
-        />
-
-        <QuickActions />
-
-        <HomeFeed mosques={mosques} mosquesReady={mosquesReady} />
-
-        {inviteCount > 0 ? (
-          <Link href="/invites" asChild>
-            <Button
-              label={`${t('team.myInvites')} (${inviteCount})`}
-              variant="secondary"
-              fullWidth
+        }
+      >
+        {/* Sticky brand header — pinned, gains a glass background on scroll. */}
+        <Animated.View style={[{ paddingTop: insets.top + 6 }, headerBgStyle]}>
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: 12,
+              paddingHorizontal: 16,
+              paddingBottom: 10,
+            }}
+          >
+            {/* The real app icon (ink square, cream ت, green dots) — never tint
+                the brand mark, it flattens the two-tone identity. */}
+            <Image
+              source={require('@/assets/brand/tarjiha-app-icon-512.png')}
+              style={{ width: 40, height: 40, borderRadius: 11 }}
+              resizeMode="cover"
             />
-          </Link>
-        ) : null}
-      </Box>
-    </ScrollView>
+            <View style={{ flex: 1 }}>
+              <Text variant="headingLg">Tarjiha</Text>
+              <Text variant="caption" color="textMuted" numberOfLines={1}>
+                {t('home.greeting')}
+              </Text>
+            </View>
+            {/* Last child of the flex row → top-right in LTR, top-left in RTL. */}
+            <NotificationBell />
+          </View>
+          <Animated.View
+            style={[
+              {
+                height: StyleSheet.hairlineWidth,
+                backgroundColor: theme.colors.border,
+              },
+              hairlineStyle,
+            ]}
+          />
+        </Animated.View>
+
+        <Box paddingX="lg" paddingY="md" gap="lg">
+          <HomePrayerTimes
+            mosques={mosques}
+            primary={primary}
+            mosquesReady={mosquesReady}
+            selectPrimary={selectPrimary}
+            refreshToken={refreshToken}
+          />
+
+          <QuickActions />
+
+          <HomeFeed mosques={mosques} mosquesReady={mosquesReady} />
+
+          {inviteCount > 0 ? (
+            <Link href="/invites" asChild>
+              <Button
+                label={`${t('team.myInvites')} (${inviteCount})`}
+                variant="secondary"
+                fullWidth
+              />
+            </Link>
+          ) : null}
+        </Box>
+      </Animated.ScrollView>
+    </View>
   );
 }

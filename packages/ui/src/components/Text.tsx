@@ -8,6 +8,7 @@ type FontSize = keyof AppTheme['fontSizes'];
 type FontWeight = keyof AppTheme['fontWeights'];
 type LineHeight = keyof AppTheme['lineHeights'];
 type ColorKey = keyof AppTheme['colors'];
+type Tracking = keyof AppTheme['type']['tracking'];
 
 export type TextVariant =
   | 'displayLg'
@@ -22,17 +23,23 @@ export type TextVariant =
 
 const variantMap: Record<
   TextVariant,
-  { size: FontSize; weight: FontWeight; color: ColorKey; lineHeight: LineHeight }
+  {
+    size: FontSize;
+    weight: FontWeight;
+    color: ColorKey;
+    lineHeight: LineHeight;
+    tracking?: Tracking;
+  }
 > = {
-  displayLg: { size: '4xl', weight: 'bold', color: 'text', lineHeight: '4xl' },
-  displayMd: { size: '3xl', weight: 'bold', color: 'text', lineHeight: '3xl' },
-  headingLg: { size: '2xl', weight: 'semibold', color: 'text', lineHeight: '2xl' },
-  headingMd: { size: 'xl', weight: 'semibold', color: 'text', lineHeight: 'xl' },
-  headingSm: { size: 'lg', weight: 'semibold', color: 'text', lineHeight: 'lg' },
+  displayLg: { size: '4xl', weight: 'bold', color: 'text', lineHeight: '4xl', tracking: 'tighter' },
+  displayMd: { size: '3xl', weight: 'bold', color: 'text', lineHeight: '3xl', tracking: 'tight' },
+  headingLg: { size: '2xl', weight: 'semibold', color: 'text', lineHeight: '2xl', tracking: 'tight' },
+  headingMd: { size: 'xl', weight: 'semibold', color: 'text', lineHeight: 'xl', tracking: 'snug' },
+  headingSm: { size: 'lg', weight: 'semibold', color: 'text', lineHeight: 'lg', tracking: 'snug' },
   body: { size: 'md', weight: 'regular', color: 'text', lineHeight: 'md' },
   bodyMuted: { size: 'md', weight: 'regular', color: 'textMuted', lineHeight: 'md' },
   caption: { size: 'sm', weight: 'regular', color: 'textMuted', lineHeight: 'sm' },
-  label: { size: 'sm', weight: 'medium', color: 'text', lineHeight: 'sm' },
+  label: { size: 'sm', weight: 'medium', color: 'text', lineHeight: 'sm', tracking: 'wide' },
 };
 
 export interface TextProps extends RNTextProps {
@@ -40,6 +47,7 @@ export interface TextProps extends RNTextProps {
   color?: ColorKey;
   weight?: FontWeight;
   size?: FontSize;
+  tracking?: Tracking;
   align?: 'auto' | 'left' | 'right' | 'center' | 'justify';
 }
 
@@ -49,12 +57,13 @@ export interface TextProps extends RNTextProps {
  * `align="auto"` is the RTL-aware default.
  */
 export const Text = forwardRef<RNText, TextProps>(function Text(
-  { variant = 'body', color, weight, size, align, style, ...rest },
+  { variant = 'body', color, weight, size, tracking, align, style, ...rest },
   ref,
 ) {
   const { theme } = useUnistyles();
   const computed = useMemo<TextStyle>(() => {
     const v = variantMap[variant];
+    const track = tracking ?? v.tracking;
     const s: TextStyle = {
       fontSize: theme.fontSizes[size ?? v.size],
       lineHeight: theme.lineHeights[v.lineHeight],
@@ -62,9 +71,10 @@ export const Text = forwardRef<RNText, TextProps>(function Text(
       color: theme.colors[color ?? v.color],
       textAlign: align ?? 'auto',
     };
+    if (track) s.letterSpacing = theme.type.tracking[track];
     if (theme.fonts.body) s.fontFamily = theme.fonts.body;
     return s;
-  }, [theme, variant, color, weight, size, align]);
+  }, [theme, variant, color, weight, size, tracking, align]);
 
   return <RNText ref={ref} style={[computed, style]} {...rest} />;
 });

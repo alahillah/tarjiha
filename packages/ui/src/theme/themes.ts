@@ -3,9 +3,12 @@ import {
   fontWeights,
   fonts,
   lineHeights,
+  motion,
   palette,
   radii,
+  shadows,
   spacing,
+  type,
 } from './tokens';
 
 /**
@@ -20,6 +23,9 @@ const sharedTheme = {
   fontWeights,
   fonts,
   palette,
+  motion,
+  shadows,
+  type,
 } as const;
 
 export const lightTheme = {

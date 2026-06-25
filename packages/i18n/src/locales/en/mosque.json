@@ -29,9 +29,28 @@
       "title": "Quick actions",
       "quran": "Quran",
       "adhkar": "Adhkar",
-      "qibla": "Qibla"
+      "qibla": "Qibla",
+      "kahf": "Surah Al-Kahf",
+      "ramadanReading": "Tonight's reading"
     },
-    "notFound": "Mosque not found."
+    "notFound": "Mosque not found.",
+    "hero": {
+      "now": "Now",
+      "adhanAt": "Adhan at {{time}}",
+      "atTime": "at {{time}}",
+      "remaining": "remaining",
+      "allTimes": "All times",
+      "jumuah": "Jumuʿah",
+      "ishaComplete": "Isha complete",
+      "ramadan": "Ramadan",
+      "iftar": "Iftar",
+      "suhoor": "Suhoor",
+      "maghribAt": "Maghrib at {{time}}",
+      "suhoorEndsAt": "Ends at Fajr · {{time}}",
+      "fromLocation": "Times from your location",
+      "iqamahIn": "Iqamah in {{duration}} · {{mosque}}",
+      "iqamahAt": "Iqamah {{time}} · {{mosque}}"
+    }
   },
   "add": {
     "title": "Add a mosque",
@@ -621,5 +640,8 @@
       "forgiveness": "Forgiveness",
       "common": "Common duas"
     }
+  },
+  "prayer": {
+    "title": "Prayer times"
   }
 }

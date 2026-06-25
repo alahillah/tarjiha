@@ -110,6 +110,92 @@ export const fonts: {
   mono: undefined,
 };
 
+/**
+ * Motion tokens — the app's animation grammar. Springs are authored against
+ * Reanimated's `withSpring` config (damping/stiffness/mass); pick by intent:
+ *  - `snappy`     critically damped, no overshoot → presses, toggles, badges.
+ *  - `gentle`     soft settle, barely-there overshoot → entrances, layout.
+ *  - `expressive` visible overshoot, reserved for the ONE hero moment.
+ * Durations + the ease-out `standard` bezier feed `withTiming`. Keep enters
+ * ≤300ms and animate transform/opacity only (60fps on the UI thread).
+ */
+export const motion = {
+  duration: {
+    fast: 120,
+    base: 220,
+    slow: 300,
+  },
+  spring: {
+    snappy: { damping: 36, stiffness: 320, mass: 1 },
+    gentle: { damping: 22, stiffness: 170, mass: 1 },
+    expressive: { damping: 15, stiffness: 150, mass: 1 },
+  },
+  /** Ease-out cubic-bezier control points → `Easing.bezier(...standard)`. */
+  easing: {
+    standard: [0.22, 1, 0.36, 1] as const,
+  },
+} as const;
+
+/**
+ * Elevation tokens — a small, deliberate depth ramp so shadows stop being
+ * ad-hoc. `glow` is a brand-tinted halo reserved for the luminous hero / CTAs.
+ * Spread directly into a RN view style (`...theme.shadows.md`).
+ */
+export const shadows = {
+  sm: {
+    shadowColor: '#000',
+    shadowOpacity: 0.06,
+    shadowRadius: 6,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 1,
+  },
+  md: {
+    shadowColor: '#000',
+    shadowOpacity: 0.1,
+    shadowRadius: 14,
+    shadowOffset: { width: 0, height: 6 },
+    elevation: 3,
+  },
+  lg: {
+    shadowColor: '#000',
+    shadowOpacity: 0.16,
+    shadowRadius: 28,
+    shadowOffset: { width: 0, height: 12 },
+    elevation: 8,
+  },
+  glow: {
+    shadowColor: palette.green500,
+    shadowOpacity: 0.3,
+    shadowRadius: 22,
+    shadowOffset: { width: 0, height: 10 },
+    elevation: 6,
+  },
+} as const;
+
+/**
+ * Typographic finishing — letter-spacing (tracking) and line-height multipliers
+ * the `Text` primitive applies per variant. Negative tracking tightens large
+ * display/heading type the way a typographer would; body stays open & readable.
+ */
+export const type = {
+  tracking: {
+    tighter: -0.6,
+    tight: -0.3,
+    snug: -0.15,
+    normal: 0,
+    wide: 0.4,
+  },
+  leading: {
+    tight: 1.1,
+    snug: 1.25,
+    normal: 1.35,
+    relaxed: 1.45,
+  },
+} as const;
+
 export type Palette = typeof palette;
 export type Spacing = typeof spacing;
 export type Radii = typeof radii;
+export type Motion = typeof motion;
+export type Shadows = typeof shadows;
+export type TypeTokens = typeof type;

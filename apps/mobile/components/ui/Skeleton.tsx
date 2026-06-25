@@ -1,6 +1,22 @@
-import { useEffect, useRef } from 'react';
-import { Animated, type DimensionValue, type ViewStyle } from 'react-native';
+import { useEffect, useState } from 'react';
+import {
+  View,
+  type DimensionValue,
+  type LayoutChangeEvent,
+  type ViewStyle,
+} from 'react-native';
+import Animated, {
+  Easing,
+  interpolate,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withRepeat,
+  withTiming,
+} from 'react-native-reanimated';
 import { useUnistyles } from 'react-native-unistyles';
+
+import { Gradient } from './Gradient';
 
 interface SkeletonProps {
   width?: DimensionValue;
@@ -9,38 +25,67 @@ interface SkeletonProps {
   style?: ViewStyle;
 }
 
+const SHIMMER_DURATION = 1150;
+
 /**
- * Pulsing placeholder block. Uses the RN Animated driver (no extra deps) for a
- * smooth, low-cost shimmer while content loads — far better than a "Loading…"
- * string for perceived performance.
+ * Loading placeholder with a light highlight that sweeps across the block —
+ * a more alive, premium read than a flat pulse. The sweep runs on the UI
+ * thread (Reanimated) and degrades to a static muted block when the OS
+ * "Reduce Motion" setting is on.
  */
 export function Skeleton({ width = '100%', height = 14, radius = 8, style }: SkeletonProps) {
   const { theme } = useUnistyles();
-  const opacity = useRef(new Animated.Value(0.5)).current;
+  const reduced = useReducedMotion();
+  const [measuredWidth, setMeasuredWidth] = useState(0);
+  const progress = useSharedValue(0);
 
   useEffect(() => {
-    const loop = Animated.loop(
-      Animated.sequence([
-        Animated.timing(opacity, { toValue: 1, duration: 750, useNativeDriver: true }),
-        Animated.timing(opacity, { toValue: 0.4, duration: 750, useNativeDriver: true }),
-      ]),
+    if (reduced) return;
+    progress.value = withRepeat(
+      withTiming(1, { duration: SHIMMER_DURATION, easing: Easing.inOut(Easing.ease) }),
+      -1,
+      false,
     );
-    loop.start();
-    return () => loop.stop();
-  }, [opacity]);
+  }, [reduced, progress]);
+
+  const bandStyle = useAnimatedStyle(() => ({
+    transform: [{ translateX: interpolate(progress.value, [0, 1], [-measuredWidth, measuredWidth]) }],
+  }));
+
+  const highlight =
+    theme.name === 'dark'
+      ? (['rgba(255,255,255,0)', 'rgba(255,255,255,0.08)', 'rgba(255,255,255,0)'] as const)
+      : (['rgba(255,255,255,0)', 'rgba(255,255,255,0.65)', 'rgba(255,255,255,0)'] as const);
 
   return (
-    <Animated.View
+    <View
+      onLayout={(e: LayoutChangeEvent) => setMeasuredWidth(e.nativeEvent.layout.width)}
       style={[
         {
           width,
           height,
           borderRadius: radius,
           backgroundColor: theme.colors.surfaceMuted,
-          opacity,
+          overflow: 'hidden',
         },
         style,
       ]}
-    />
+    >
+      {!reduced && measuredWidth > 0 ? (
+        <Animated.View
+          style={[
+            { position: 'absolute', top: 0, bottom: 0, width: measuredWidth * 0.6 },
+            bandStyle,
+          ]}
+        >
+          <Gradient
+            colors={highlight}
+            start={{ x: 0, y: 0.5 }}
+            end={{ x: 1, y: 0.5 }}
+            style={{ flex: 1 }}
+          />
+        </Animated.View>
+      ) : null}
+    </View>
   );
 }

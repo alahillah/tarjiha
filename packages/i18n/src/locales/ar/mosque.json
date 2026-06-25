@@ -29,9 +29,28 @@
       "title": "الإجراءات السريعة",
       "quran": "القرآن",
       "adhkar": "الأذكار",
-      "qibla": "القبلة"
+      "qibla": "القبلة",
+      "kahf": "سورة الكهف",
+      "ramadanReading": "قراءة الليلة"
     },
-    "notFound": "المسجد غير موجود."
+    "notFound": "المسجد غير موجود.",
+    "hero": {
+      "now": "الآن",
+      "adhanAt": "الأذان في {{time}}",
+      "atTime": "في {{time}}",
+      "remaining": "متبقٍ",
+      "allTimes": "كل الأوقات",
+      "jumuah": "الجمعة",
+      "ishaComplete": "انتهت العشاء",
+      "ramadan": "رمضان",
+      "iftar": "الإفطار",
+      "suhoor": "السحور",
+      "maghribAt": "المغرب في {{time}}",
+      "suhoorEndsAt": "ينتهي عند الفجر · {{time}}",
+      "fromLocation": "الأوقات من موقعك",
+      "iqamahIn": "الإقامة بعد {{duration}} · {{mosque}}",
+      "iqamahAt": "الإقامة {{time}} · {{mosque}}"
+    }
   },
   "add": {
     "title": "إضافة مسجد",
@@ -624,5 +643,8 @@
       "forgiveness": "الاستغفار",
       "common": "أدعية عامة"
     }
+  },
+  "prayer": {
+    "title": "أوقات الصلاة"
   }
 }
