@@ -87,6 +87,14 @@ export default function SignInScreen() {
     }
   }, [email, t]);
 
+  // The app already holds an anonymous (guest) session by the time this screen
+  // is reached, so "continue as guest" simply dismisses the sign-in flow and
+  // returns the user to browsing — never dead-ending them on a login wall.
+  const handleContinueAsGuest = useCallback(() => {
+    if (router.canGoBack()) router.back();
+    else router.replace('/');
+  }, []);
+
   const handleSocial = useCallback(
     async (provider: 'google' | 'apple') => {
       setError(null);
@@ -240,6 +248,14 @@ export default function SignInScreen() {
               )}
             </Stack>
           )}
+
+          <Button
+            label={t('signIn.continueAsGuest')}
+            onPress={handleContinueAsGuest}
+            variant="ghost"
+            size="lg"
+            fullWidth
+          />
         </Box>
       </ScrollView>
     </KeyboardAvoidingView>
